@@ -366,7 +366,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.22 測試版',
+            txtVersion: 'v1.23 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -448,7 +448,7 @@
             echoLevelLbl: '關卡（每一關都可以直接選）',
             cmpLegend: '上排是原題，下排是你打的',
             cmpHit: '準', cmpNear: '差一點', cmpEarly: '早', cmpLate: '晚', cmpMiss: '漏打', cmpExtra: '多打', cmpGap: '節拍器消失',
-            tchartLbl: '每一下一個點：中線＝剛好，往上＝早，往下＝晚（左邊數字是毫秒；位置用實際時間，跟上面的毫秒數同一個算法）',
+            tchartLbl: '每一下一個點：中線＝剛好，往上＝早，往下＝晚（左邊是毫秒；已扣掉裝置延遲與整場偏移，跟分數和顏色同一個算法）',
             cmpCycle: '第 {n} 圈',
             cmpBar: '第 {n} 小節',
             echoLevels: ['1 · 四分音符，1 小節', '2 · 四分音符，2 小節',
@@ -553,7 +553,7 @@
             echoLevelLbl: 'Level (any level can be picked directly)',
             cmpLegend: 'Top row: the pattern. Bottom row: your taps',
             cmpHit: 'on time', cmpNear: 'close', cmpEarly: 'early', cmpLate: 'late', cmpMiss: 'missed', cmpExtra: 'extra', cmpGap: 'metronome off',
-            tchartLbl: 'One dot per hit: centre line = on the beat, above = early, below = late (ms on the left; positions use the raw time, the same basis as the ms numbers above)',
+            tchartLbl: 'One dot per hit: centre line = on the beat, above = early, below = late (ms on the left; device delay and the run offset are already removed, the same basis as the score and the colours)',
             cmpCycle: 'cycle {n}',
             cmpBar: 'bar {n}',
             echoLevels: ['1 · quarter notes, 1 bar', '2 · quarter notes, 2 bars',
@@ -1093,11 +1093,12 @@
     }
 
     // one dot per hit: above the centre line = early, below = late, in milliseconds
-    function timingChartHTML(match, st, cardW) {
+    function timingChartHTML(match, st, cardW, offset) {
         const m = runMeta, t = STRINGS[lang];
         if (!m || !m.chart || m.cells.length < 3) return '';
         const pts = [];
-        m.cells.forEach((c, i) => { const v = match[i]; if (v) pts.push({ t: c, err: v.err * 1000, st: st[i] }); });
+        const off = offset || 0;
+        m.cells.forEach((c, i) => { const v = match[i]; if (v) pts.push({ t: c, err: (v.err - off) * 1000, st: st[i] }); });
         if (pts.length < 2) return '';
         // the viewBox is as wide as the box it sits in, so one unit is one pixel on any screen
         const VW = Math.max(280, Math.round(cardW || 600)), VH = 200, ML = 44, MR = 10, MT = 18, MB = 14;
@@ -1177,7 +1178,7 @@
             html += '<span class="cmp-row">' + st.slice(a, b).map(v => '<i class="p-' + v + '"></i>').join('') + '</span>';
             html += '</span></span>';
         }
-        if (m.chart) html += timingChartHTML(match, st, cardW);
+        if (m.chart) html += timingChartHTML(match, st, cardW, r.offset);
         return html + '</span>';
     }
 
@@ -1286,8 +1287,9 @@
             vanishStop();
             const onS = [], offS = [];
             runMeta.cells.forEach((c, i) => {
-                const e = r.signedByIndex[i];
-                if (e === null || e === undefined) return;
+                const raw = r.signedByIndex[i];
+                if (raw === null || raw === undefined) return;
+                const e = raw - r.offset;
                 (vanish.phases[i] === 'off' ? offS : onS).push(e);
             });
             const ms = arr => arr.length ? Math.round(1000 * medianOf(arr)) : 0;
