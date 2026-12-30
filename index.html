@@ -42,6 +42,9 @@
         .tap-result { font-size: 14px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
         #beatGrid { margin: 10px 0 4px 0; }
         #appTitle, #eucTitle, #beatTitle, #vanishTitle, #echoTitle { font-size: 21px !important; line-height: 1.3; }
+        .play-row.three { grid-template-columns: 1fr 1fr 1fr; }
+        .play-row.three button { font-size: 13px; }
+        .beat-new { width: auto; padding: 3px 9px; font-size: 12px; background: #2a2a2a; color: #f1c40f; border: 1px solid #555; margin: 0; border-radius: 6px; }
         .beat-split { display: grid; grid-template-columns: 42% 1fr; gap: 8px; align-items: start; margin: 10px 0 6px 0; }
         .beat-list { max-height: 268px; overflow-y: auto; background: #181818; border: 1px solid #333; border-radius: 8px; padding: 6px; }
         .beat-item { display: flex; align-items: center; gap: 3px; margin: 0 0 4px 0; padding: 2px; opacity: 0.7; border-radius: 4px; }
@@ -190,7 +193,10 @@
 
     <div class="beat-split">
         <div>
-            <div id="beatListLbl" style="font-size:12px;color:#8FA3A0;margin:0 0 4px 2px;">音型</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 4px 2px;">
+                <div id="beatListLbl" style="font-size:12px;color:#8FA3A0;">音型</div>
+                <button id="beatNew" class="beat-new" type="button" onclick="beatNewSequence()">換題</button>
+            </div>
             <div id="beatList" class="beat-list"></div>
         </div>
         <div>
@@ -199,9 +205,10 @@
         </div>
     </div>
 
-    <div class="play-row">
+    <div class="play-row three">
         <button id="beatPlay" class="btn-play" type="button" onclick="beatTogglePlay()">▶ 播放</button>
-        <button id="beatTap" class="btn-tap" type="button" onclick="beatTapToggle()">🎯 自己打（評分）</button>
+        <button id="beatTap" class="btn-tap" type="button" onclick="beatTapToggle()">🎯 自己打</button>
+        <button id="beatTempo" class="btn-tap" type="button" onclick="beatTempoOnly()">🥁 聽速度</button>
     </div>
     <button id="tapPadBeat" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultBeat" class="tap-result"></p>
@@ -246,6 +253,25 @@
 
 <script>
     let isPlaying = false, step = 0, nextStepTime = 0, timer = null, audioCtx = null;
+    let runGain = null;   // every run plays through this, so stop can silence sounds already queued
+
+    function newRunGain() {
+        if (!audioCtx) return null;
+        const g = audioCtx.createGain();
+        g.gain.value = 1;
+        g.connect(audioCtx.destination);
+        return g;
+    }
+
+    function stopRunAudio() {
+        if (!runGain || !audioCtx) { runGain = null; return; }
+        try {
+            runGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            runGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            runGain.disconnect();
+        } catch (e) {}
+        runGain = null;
+    }
 
     const latinStyles = {
         son32:[1,0,0,1,0,0,1,0,0,0,1,0,1,0,0,0], son23:[0,0,1,0,1,0,0,0,1,0,0,1,0,0,1,0],
@@ -308,6 +334,10 @@
             beatPlay: '▶ 播放',
             beatStop: '■ 停止',
             beatListLbl: '音型', beatNowLbl: '現在打',
+            beatTapBtn: '🎯 自己打',
+            beatNew: '換題',
+            beatTempo: '🥁 聽速度',
+            beatTempoStatus: '只聽速度，共 8 拍',
             beatHint: '每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。',
             vanishTitle: '消失的節拍器',
             vanishBpm: 'BPM 速度',
@@ -388,6 +418,10 @@
             beatPlay: '▶ Play',
             beatStop: '■ Stop',
             beatListLbl: 'Patterns', beatNowLbl: 'Now',
+            beatTapBtn: '🎯 Tap it',
+            beatNew: 'New set',
+            beatTempo: '🥁 Tempo only',
+            beatTempoStatus: 'Tempo only, eight beats',
             beatHint: 'One new rhythm per beat, eight beats at a time; 15 patterns at 4 cells, 7 at 3 cells, 63 at 6 cells. Press play to hear it once, then tap it yourself.',
             vanishTitle: 'Vanishing metronome',
             vanishBpm: 'Tempo (BPM)',
@@ -465,6 +499,8 @@
         document.getElementById('beatBpmLbl').innerText = t.beatBpm;
         document.getElementById('beatHint').innerText = t.beatHint;
         document.getElementById('beatListLbl').innerText = t.beatListLbl;
+        document.getElementById('beatNew').innerText = t.beatNew;
+        document.getElementById('beatTempo').innerText = t.beatTempo;
         document.getElementById('beatNowLbl').innerText = t.beatNowLbl;
         const bs = document.getElementById('beatSub');
         for (let i = 0; i < bs.options.length; i++) if (t.beatSubOpts[i]) bs.options[i].text = t.beatSubOpts[i];
@@ -539,7 +575,7 @@
             const cell = document.getElementById('s' + step);
             if (cell) {
                 const isNote = cell.classList.contains('note');
-                createClick(audioCtx, isNote?document.getElementById('strongSound').value:document.getElementById('weakSound').value, nextStepTime, parseFloat(isNote?document.getElementById('strongVol').value:document.getElementById('weakVol').value), audioCtx.destination);
+                createClick(audioCtx, isNote?document.getElementById('strongSound').value:document.getElementById('weakSound').value, nextStepTime, parseFloat(isNote?document.getElementById('strongVol').value:document.getElementById('weakVol').value), (runGain || audioCtx.destination));
             }
             let s = step; 
             setTimeout(() => {
@@ -691,7 +727,7 @@
             c.onclick = () => {
                 if (!pat[i]) return;
                 resumeAudio();
-                createClick(audioCtx, document.getElementById('strongSound').value, audioCtx.currentTime + 0.01, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+                createClick(audioCtx, document.getElementById('strongSound').value, audioCtx.currentTime + 0.01, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
             };
             g.appendChild(c);
         }
@@ -718,7 +754,7 @@
             const idx = euc.step;
             const pat = eucPattern(euc.k, euc.n);
             if (pat[idx]) {
-                createClick(audioCtx, document.getElementById('strongSound').value, euc.nextTime, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+                createClick(audioCtx, document.getElementById('strongSound').value, euc.nextTime, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
             }
             const when = euc.nextTime;
             setTimeout(() => {
@@ -810,7 +846,7 @@
 
     function tapSetLabels() {
         const t = STRINGS[lang];
-        const idle = { main: t.tapBtn, euc: t.tapBtn, beat: t.tapBtn, vanish: t.vanishStart, echo: t.echoStart };
+        const idle = { main: t.tapBtn, euc: t.tapBtn, beat: t.beatTapBtn, vanish: t.vanishStart, echo: t.echoStart };
         const stop = { main: t.tapStop, euc: t.tapStop, beat: t.tapStop, vanish: t.vanishStop, echo: t.vanishStop };
         Object.keys(TAP_IDS).forEach(card => {
             tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : idle[card];
@@ -830,6 +866,8 @@
     function tapStart(card) {
         resumeAudio();
         stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
         tap.expected = []; tap.taps = []; tap.timers = [];
         tap.active = true; tap.card = card;
         tapResultEl(card).innerText = '';
@@ -851,8 +889,8 @@
             const step = (i < countIn) ? (i % 16) : ((i - countIn) % n);
             if (step % 4 === 0) {
                 // the four beats before the exercise sound different from the beats of the exercise
-                if (i < countIn) createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.32, audioCtx.destination);
-                else createClick(audioCtx, 'highClick', when, (step === 0) ? 0.5 : 0.3, audioCtx.destination);
+                if (i < countIn) createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+                else createClick(audioCtx, 'highClick', when, (step === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
             }
             if (i >= countIn && pat[step]) tap.expected.push(when);
             tap.timers.push(setTimeout(() => {
@@ -869,13 +907,14 @@
         if (ev && ev.preventDefault) ev.preventDefault();
         if (!tap.active) return;
         tap.taps.push(typeof at === 'number' ? at : audioCtx.currentTime);
-        createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, audioCtx.destination);
+        createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, (runGain || audioCtx.destination));
         const pad = tapPadEl(tap.card);
         pad.classList.add('hit');
         setTimeout(() => pad.classList.remove('hit'), 90);
     }
 
     function tapAbort() {
+        stopRunAudio();
         tap.timers.forEach(clearTimeout); tap.timers = [];
         if (tap.card === 'beat') beatStop();
         if (tap.card === 'vanish') vanishStop();
@@ -1027,7 +1066,7 @@
             c.onclick = () => {
                 if (!pat[i]) return;
                 resumeAudio();
-                createClick(audioCtx, document.getElementById('strongSound').value, audioCtx.currentTime + 0.01, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+                createClick(audioCtx, document.getElementById('strongSound').value, audioCtx.currentTime + 0.01, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
             };
             g.appendChild(c);
         }
@@ -1076,6 +1115,8 @@
         if (tap.active) tapAbort();
         beatStop();
         beat.sub = parseInt(document.getElementById('beatSub').value);
+        beat.patterns = [];
+        beat.seqSub = null;
         beatShowPreview();
         echoPreview();
     }
@@ -1086,9 +1127,34 @@
     }
 
     function beatStop() {
+        stopRunAudio();
         beat.timers.forEach(clearTimeout); beat.timers = [];
         beat.playing = false;
         beatSetLabels();
+    }
+
+    function beatNewSequence() {
+        if (tap.active) tapAbort();
+        beatStop();
+        beat.patterns = [];
+        for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
+        beat.seqSub = beat.sub;
+        beatListRender(beat.patterns, -1);
+        tapResultEl('beat').innerText = '';
+    }
+
+    function beatTempoOnly() {
+        resumeAudio();
+        stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
+        const bpm = beat.bpm, beatDur = 60 / bpm, beats = 8;
+        const t0 = audioCtx.currentTime + 0.15;
+        for (let b = 0; b < beats; b++) {
+            createClick(audioCtx, 'highClick', t0 + b * beatDur, (b % 4 === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+        }
+        tapResultEl('beat').innerText = STRINGS[lang].beatTempoStatus;
+        beat.timers.push(setTimeout(() => { stopRunAudio(); tapResultEl('beat').innerText = ''; }, (beats * beatDur + 0.25) * 1000));
     }
 
     function beatTapToggle() {
@@ -1104,11 +1170,16 @@
     function beatRun(scored) {
         resumeAudio();
         stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
         const sub = beat.sub, bpm = beat.bpm;
         const beatDur = 60 / bpm, cellDur = beatDur / sub;
         const countIn = 4;
-        beat.patterns = [];
-        for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
+        if (!beat.patterns.length || beat.seqSub !== sub) {
+            beat.patterns = [];
+            for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
+            beat.seqSub = sub;
+        }
         beat.playing = !scored;
         beat.timers = [];
         beatListRender(beat.patterns, -1);
@@ -1123,8 +1194,8 @@
 
         for (let b = 0; b < countIn + BEAT_COUNT; b++) {
             const bt = t0 + b * beatDur;
-            if (b < countIn) createClick(audioCtx, 'lowClick', bt, (b === 0) ? 0.45 : 0.32, audioCtx.destination);
-            else createClick(audioCtx, 'highClick', bt, (b === countIn) ? 0.5 : 0.3, audioCtx.destination);
+            if (b < countIn) createClick(audioCtx, 'lowClick', bt, (b === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+            else createClick(audioCtx, 'highClick', bt, (b === countIn) ? 0.5 : 0.3, (runGain || audioCtx.destination));
             const pi = b - countIn;
             if (pi < 0) continue;
             const pat = beat.patterns[pi];
@@ -1133,7 +1204,7 @@
                 const when = bt + c * cellDur;
                 if (pat[c]) {
                     if (scored) tap.expected.push(when);
-                    else createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+                    else createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
                 }
                 beat.timers.push(setTimeout(() => {
                     document.querySelectorAll('#beatGrid .cell').forEach(el => el.classList.remove('active-step'));
@@ -1157,6 +1228,7 @@
     }
 
     function vanishStop() {
+        stopRunAudio();
         vanish.timers.forEach(clearTimeout); vanish.timers = [];
         vanish.running = false;
         tapSetLabels();
@@ -1170,6 +1242,8 @@
     function vanishStart() {
         resumeAudio();
         stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
         const bpm = vanish.bpm, beatDur = 60 / bpm;
         const countIn = 4;              // one bar to get ready
         const onBeats = 8;              // two bars with the metronome
@@ -1194,9 +1268,9 @@
             if (inExercise && k >= onBeats && k < onBeats + offBeats) phase = 'off';
             if (!inExercise) {
                 // count-in beats sound different from the metronome that follows
-                createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.3, audioCtx.destination);
+                createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.3, (runGain || audioCtx.destination));
             } else if (phase === 'on') {
-                createClick(audioCtx, 'highClick', when, (k % 4 === 0) ? 0.5 : 0.3, audioCtx.destination);
+                createClick(audioCtx, 'highClick', when, (k % 4 === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
             }
             if (inExercise) { tap.expected.push(when); vanish.phases.push(phase); }
 
@@ -1257,6 +1331,7 @@
     }
 
     function echoStop() {
+        stopRunAudio();
         echo.timers.forEach(clearTimeout); echo.timers = [];
         echo.running = false;
         tapSetLabels();
@@ -1270,6 +1345,8 @@
     function echoStart(level) {
         resumeAudio();
         stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
         echo.level = level;
         echo.running = true;
         echo.timers = [];
@@ -1297,14 +1374,14 @@
         // listen
         for (let s = 0; s < totalSteps; s++) {
             const when = t0 + s * stepDur;
-            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.5 : 0.3, audioCtx.destination);
-            if (echo.pat[s]) createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+            if (echo.pat[s]) createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
             echo.timers.push(setTimeout(() => highlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
         // gap
         for (let g = 0; g < gapSteps; g++) {
             const when = t0 + (totalSteps + g) * stepDur;
-            if (g % 4 === 0) createClick(audioCtx, 'lowClick', when, 0.32, audioCtx.destination);
+            if (g % 4 === 0) createClick(audioCtx, 'lowClick', when, 0.32, (runGain || audioCtx.destination));
             echo.timers.push(setTimeout(() => highlight(g, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
         // your turn
@@ -1312,7 +1389,7 @@
         echo.timers.push(setTimeout(() => { tapResultEl('echo').innerText = STRINGS[lang].echoYourTurn.replace('{n}', bars); echoDraw(-1, false); }, Math.max(0, (t0 + tapStart * stepDur - audioCtx.currentTime) * 1000)));
         for (let s = 0; s < totalSteps; s++) {
             const when = t0 + (tapStart + s) * stepDur;
-            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, 0.3, audioCtx.destination);
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, 0.3, (runGain || audioCtx.destination));
             if (echo.pat[s]) tap.expected.push(when);
             echo.timers.push(setTimeout(() => highlight(s, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
