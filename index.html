@@ -283,7 +283,7 @@
         <button id="echoRetry" class="btn-play" type="button" onclick="echoTapBack()">重打（同一題）</button>
         <button id="echoNext" class="btn-play" type="button" onclick="echoNext()">下一題</button>
     </div>
-    <p id="echoHint" class="euc-hint">先按「播放」聽 4 下預備拍＋題目，可以多聽幾次；再按「打回去」，一樣有 4 下預備拍，聽完題目換你打。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。</p>
+    <p id="echoHint" class="euc-hint">先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。</p>
 </div>
 
 <footer>
@@ -337,7 +337,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.8 測試版',
+            txtVersion: 'v1.9 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -404,13 +404,13 @@
             echoTitle: '聽了打回去',
             echoBpm: 'BPM 速度',
             echoStart: '▶ 開始',
-            echoHint: '先按「播放」聽 4 下預備拍＋題目，可以多聽幾次；再按「打回去」，一樣有 4 下預備拍，聽完題目換你打。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。',
+            echoHint: '先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。',
             echoPlayBtn: '▶ 播放（先聽）',
             echoTapBtnLbl: '🎯 打回去（評分）',
             echoRetryBtn: '重打（同一題）',
             echoNextBtn: '下一題',
             echoHeard: '聽完了，按「打回去」換你打',
-            echoListen: '先聽 {n} 小節',
+            echoListen: '預備 4 下，換你打（{n} 小節）',
             echoYourTurn: '換你打（{n} 小節）',
             echoRound: '第 {n} 關',
             echoNext: '過了，下一關：{name}',
@@ -441,7 +441,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.8 test build',
+            txtVersion: 'v1.9 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -508,13 +508,13 @@
             echoTitle: 'Listen and tap it back',
             echoBpm: 'Tempo (BPM)',
             echoStart: '▶ Start',
-            echoHint: 'Press Play to hear four count-in beats and the pattern - listen as often as you like. Then press Tap it back: it also gives four count-in beats, plays the pattern, and then it is your turn. Five levels: quarter notes 1 to 2 bars, eighths 1 to 2 bars, then sixteenths for 1 bar. Any level can be picked directly.',
+            echoHint: 'Press Play to hear four count-in beats and the pattern - listen as often as you like (this is the only place the question is played). Then press Tap it back: four count-in beats and it is your turn straight away, with the pattern still shown in the grid. Five levels: quarter notes 1 to 2 bars, eighths 1 to 2 bars, then sixteenths for 1 bar. Any level can be picked directly.',
             echoPlayBtn: '▶ Play (listen)',
             echoTapBtnLbl: '🎯 Tap it back (scored)',
             echoRetryBtn: 'Retry (same)',
             echoNextBtn: 'New pattern',
             echoHeard: 'Heard it - press Tap it back when ready',
-            echoListen: 'Listen to {n} bar(s)',
+            echoListen: 'Four count-in beats, then your turn ({n} bar(s))',
             echoYourTurn: 'Your turn ({n} bar(s))',
             echoRound: 'Round {n}',
             echoNext: 'Passed - next: {name}',
@@ -952,6 +952,7 @@
     }
 
     function tapStart(card) {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
         stopRunAudio();
@@ -1336,6 +1337,7 @@
     }
 
     function beatRun(scored) {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
         stopRunAudio();
@@ -1579,6 +1581,7 @@
     // 播放: four count-in beats in the count-in sound, then the pattern. No scoring; press it as often as you like.
     function echoPlayPattern() {
         if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
         stopRunAudio();
@@ -1611,9 +1614,10 @@
         }, Math.max(0, (t0 + (countInSteps + totalSteps) * stepDur - audioCtx.currentTime) * 1000) + 120));
     }
 
-    // 打回去: four count-in beats, the pattern once, one count-in beat to get set, then the scored taps.
+    // 打回去: four count-in beats, then it is his turn straight away. 播放 is the only place the question is heard.
     function echoTapBack() {
         if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
         stopRunAudio();
@@ -1623,7 +1627,7 @@
         echo.timers = [];
         const bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
         const totalSteps = echo.pat.length, bars = Math.round(totalSteps / 16);
-        const countInSteps = 16, gapSteps = 4;
+        const countInSteps = 16;
         const t0 = audioCtx.currentTime + 0.2;
 
         tap.active = true; tap.card = 'echo';
@@ -1638,28 +1642,12 @@
             const when = t0 + s * stepDur;
             if (s % 4 === 0) createClick(audioCtx, 'lowClick', when, (s === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
         }
-        for (let s = 0; s < totalSteps; s++) {
-            const when = t0 + (countInSteps + s) * stepDur;
-            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
-            if (echo.pat[s]) createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
-            echo.timers.push(setTimeout(() => echoHighlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
-        }
-        const gapAt = countInSteps + totalSteps;
-        for (let g = 0; g < gapSteps; g++) {
-            const when = t0 + (gapAt + g) * stepDur;
-            if (g % 4 === 0) createClick(audioCtx, 'lowClick', when, 0.32, (runGain || audioCtx.destination));
-            echo.timers.push(setTimeout(() => echoHighlight(g, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
-        }
-        const tapStart = gapAt + gapSteps;
-        echo.timers.push(setTimeout(() => {
-            tapResultEl('echo').innerText = STRINGS[lang].echoYourTurn.replace('{n}', bars);
-            echoDraw(-1, false);
-        }, Math.max(0, (t0 + tapStart * stepDur - audioCtx.currentTime) * 1000)));
+        const tapStart = countInSteps;
         for (let s = 0; s < totalSteps; s++) {
             const when = t0 + (tapStart + s) * stepDur;
-            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, 0.3, (runGain || audioCtx.destination));
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.4 : 0.26, (runGain || audioCtx.destination));
             if (echo.pat[s]) tap.expected.push(when);
-            echo.timers.push(setTimeout(() => echoHighlight(s, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+            echo.timers.push(setTimeout(() => echoHighlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
         const eCells = [], eWant = [];
         for (let s = 0; s < totalSteps; s++) {
