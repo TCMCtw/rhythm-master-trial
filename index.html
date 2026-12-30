@@ -40,6 +40,7 @@
         .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
         .tap-result .ri { white-space: nowrap; }
         .tap-result.gap { font-size: 19px; color: #ffffff; font-weight: bold; }
+        .tap-result .rw { display: block; white-space: normal; font-size: 13px; color: #d8d8d8; margin-top: 3px; }
         .tap-result { font-size: 14px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
         #beatGrid { margin: 10px 0 4px 0; }
         #appTitle, #eucTitle, #beatTitle, #vanishTitle, #echoTitle { font-size: 21px !important; line-height: 1.3; }
@@ -223,10 +224,11 @@
         <div class="euc-stepper"><button id="vanishBMinus" type="button">−</button><span class="val" id="vanishBVal">90</span><button id="vanishBPlus" type="button">+</button></div>
     </div>
 
+    <p id="vanishLead" style="font-size:14px;color:#f1c40f;margin:8px 0 6px 0;text-align:center;">預備 4 下後，從頭打到尾（共 24 下）</p>
     <button id="vanishPlay" class="btn-play" type="button" onclick="vanishToggle()">▶ 開始（自己打）</button>
     <button id="tapPadVanish" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultVanish" class="tap-result"></p>
-    <p id="vanishHint" class="euc-hint">一小節 4 拍：先預備 4 拍（聲音不一樣），接著有節拍器 2 小節，然後節拍器消失 2 小節，再回來 2 小節。節拍器消失的時候要繼續打，不要停；最後看誤差有沒有變大。</p>
+    <p id="vanishHint" class="euc-hint">一小節 4 拍。預備 4 拍（聲音不一樣）之後就開始打，每拍一下，一共 24 下；節拍器消失時不要停。</p>
 </div>
 
 <div class="container" id="echoCard">
@@ -342,7 +344,7 @@
             vanishBpm: 'BPM 速度',
             vanishStart: '▶ 開始（自己打）',
             vanishStop: '■ 停止',
-            vanishHint: '一小節 4 拍：先預備 4 拍（聲音不一樣），接著有節拍器 2 小節，然後節拍器消失 2 小節，再回來 2 小節。節拍器消失的時候要繼續打，不要停；最後看誤差有沒有變大。',
+            vanishHint: '一小節 4 拍。預備 4 拍（聲音不一樣）之後就開始打，每拍一下，一共 24 下；節拍器消失時不要停。',
             vanishPh1: '有節拍器',
             vanishPh2: '節拍器消失',
             vanishPh3: '節拍器回來',
@@ -350,6 +352,11 @@
             vanishGapBig: '節拍器消失，繼續打！',
             vanishNoGap: '消失那段沒有打',
             vanishNoData: '沒有打',
+            vanishStartBig: '開始打！',
+            vanishLead: '預備 4 下後，從頭打到尾（共 24 下）',
+            vanishSteady: '消失那段跟有節拍器時差不多。',
+            vanishRush: '消失那段比有節拍器時早了 {d} ms，有一點趕。',
+            vanishDrag: '消失那段比有節拍器時晚了 {d} ms，有一點拖。',
             vanishBar: '第 {b} 小節',
             vanishBeat: '第 {n} 拍',
             vanishHint2: '一小節 4 拍：先預備 4 拍（聲音不一樣），接著有節拍器 2 小節，然後節拍器消失 2 小節，再回來 2 小節。',
@@ -428,7 +435,7 @@
             vanishBpm: 'Tempo (BPM)',
             vanishStart: '▶ Start (tap it yourself)',
             vanishStop: '■ Stop',
-            vanishHint: 'Four beats to a bar: four beats to get ready (they sound different), then two bars with the metronome, two bars without it, two bars with it again. Keep tapping while it is gone — do not stop — then see whether your error grows.',
+            vanishHint: 'Four beats to a bar. After four beats to get ready (they sound different) start tapping, one per beat, 24 in all; do not stop when the metronome goes away.',
             vanishPh1: 'metronome on',
             vanishPh2: 'metronome gone',
             vanishPh3: 'metronome back',
@@ -436,6 +443,11 @@
             vanishGapBig: 'Metronome gone — keep tapping!',
             vanishNoGap: 'nothing tapped while the metronome was gone',
             vanishNoData: 'no taps',
+            vanishStartBig: 'Start tapping!',
+            vanishLead: 'After four beats to get ready, tap from start to finish (24 taps)',
+            vanishSteady: 'The silent bars matched the metronome bars.',
+            vanishRush: 'In the silent bars you were {d} ms early — slightly rushing.',
+            vanishDrag: 'In the silent bars you were {d} ms late — slightly dragging.',
             vanishBar: 'bar {b}',
             vanishBeat: 'beat {n}',
             vanishHint2: 'Four beats to a bar: four beats to get ready (they sound different), then two bars with the metronome, two bars without it, two bars with it again.',
@@ -511,6 +523,7 @@
         document.getElementById('vanishTitle').innerText = t.vanishTitle;
         document.getElementById('vanishBpmLbl').innerText = t.vanishBpm;
         document.getElementById('vanishHint').innerText = t.vanishHint;
+        document.getElementById('vanishLead').innerText = t.vanishLead;
         document.getElementById('echoTitle').innerText = t.echoTitle;
         document.getElementById('echoBpmLbl').innerText = t.echoBpm;
         document.getElementById('echoHint').innerText = t.echoHint;
@@ -1003,16 +1016,25 @@
             });
             const ms = arr => arr.length ? Math.round(1000 * medianOf(arr)) : 0;
             const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v);
-            const onText = onS.length ? signed(ms(onS)) + ' ms' : t.vanishNoData;
-            const offText = offS.length ? signed(ms(offS)) + ' ms' : t.vanishNoData;
-            tapResultEl(card).classList.remove('gap');
-            tapResultEl(card).innerHTML = resultHTML([
+            const word = v => (v >= 0 ? t.tapLate : t.tapEarly) + ' ' + Math.abs(v) + ' ms';
+            const onText = onS.length ? word(ms(onS)) : t.vanishNoData;
+            const offText = offS.length ? word(ms(offS)) : t.vanishNoData;
+            let sentence = '';
+            if (onS.length && offS.length) {
+                const d = ms(offS) - ms(onS);
+                if (Math.abs(d) < 25) sentence = t.vanishSteady;
+                else if (d < 0) sentence = t.vanishRush.replace('{d}', Math.abs(d));
+                else sentence = t.vanishDrag.replace('{d}', Math.abs(d));
+            }
+            const el = tapResultEl(card);
+            el.classList.remove('gap');
+            el.innerHTML = resultHTML([
                 offS.length ? '' : t.vanishNoGap,
                 t.tapAccuracy + ' ' + r.acc + '%',
                 t.vanishOn + ' ' + onText,
                 t.vanishOff + ' ' + offText,
                 t.tapMiss + ' ' + r.miss + t.tapTimes
-            ]);
+            ]) + (sentence ? '<span class="rw">' + sentence + '</span>' : '');
             return;
         }
         const offMs = Math.round(r.offset * 1000);
@@ -1279,10 +1301,14 @@
                 label = ph + ' · ' + t2.vanishBar.replace('{b}', bar) + ' ' + t2.vanishBeat.replace('{n}', beat);
             }
             const isGap = inExercise && phase === 'off';
+            const isStart = inExercise && k === 0;
             vanish.timers.push(setTimeout(() => {
                 const el = tapResultEl('vanish');
-                el.classList.toggle('gap', isGap);
-                el.innerText = isGap ? (t2.vanishGapBig + '　' + t2.vanishBar.replace('{b}', Math.floor(k / 4) + 1) + ' ' + t2.vanishBeat.replace('{n}', (k % 4) + 1)) : label;
+                el.classList.toggle('gap', isGap || isStart);
+                const head = isGap ? t2.vanishGapBig : (isStart ? t2.vanishStartBig : label);
+                el.innerText = (isGap || isStart)
+                    ? (head + '　' + t2.vanishBar.replace('{b}', Math.floor(k / 4) + 1) + ' ' + t2.vanishBeat.replace('{n}', (k % 4) + 1))
+                    : label;
             }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
 
