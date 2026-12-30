@@ -205,10 +205,9 @@
         </div>
     </div>
 
-    <div class="play-row three">
+    <div class="play-row">
         <button id="beatPlay" class="btn-play" type="button" onclick="beatTogglePlay()">▶ 播放</button>
         <button id="beatTap" class="btn-tap" type="button" onclick="beatTapToggle()">🎯 自己打</button>
-        <button id="beatTempo" class="btn-tap" type="button" onclick="beatTempoOnly()">🥁 聽速度</button>
     </div>
     <button id="tapPadBeat" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultBeat" class="tap-result"></p>
@@ -336,8 +335,7 @@
             beatListLbl: '音型', beatNowLbl: '現在打',
             beatTapBtn: '🎯 自己打',
             beatNew: '換題',
-            beatTempo: '🥁 聽速度',
-            beatTempoStatus: '只聽速度，共 8 拍',
+
             beatHint: '每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。',
             vanishTitle: '消失的節拍器',
             vanishBpm: 'BPM 速度',
@@ -420,8 +418,7 @@
             beatListLbl: 'Patterns', beatNowLbl: 'Now',
             beatTapBtn: '🎯 Tap it',
             beatNew: 'New set',
-            beatTempo: '🥁 Tempo only',
-            beatTempoStatus: 'Tempo only, eight beats',
+
             beatHint: 'One new rhythm per beat, eight beats at a time; 15 patterns at 4 cells, 7 at 3 cells, 63 at 6 cells. Press play to hear it once, then tap it yourself.',
             vanishTitle: 'Vanishing metronome',
             vanishBpm: 'Tempo (BPM)',
@@ -500,7 +497,6 @@
         document.getElementById('beatHint').innerText = t.beatHint;
         document.getElementById('beatListLbl').innerText = t.beatListLbl;
         document.getElementById('beatNew').innerText = t.beatNew;
-        document.getElementById('beatTempo').innerText = t.beatTempo;
         document.getElementById('beatNowLbl').innerText = t.beatNowLbl;
         const bs = document.getElementById('beatSub');
         for (let i = 0; i < bs.options.length; i++) if (t.beatSubOpts[i]) bs.options[i].text = t.beatSubOpts[i];
@@ -1141,20 +1137,6 @@
         beat.seqSub = beat.sub;
         beatListRender(beat.patterns, -1);
         tapResultEl('beat').innerText = '';
-    }
-
-    function beatTempoOnly() {
-        resumeAudio();
-        stopAllPlayback();
-        stopRunAudio();
-        runGain = newRunGain();
-        const bpm = beat.bpm, beatDur = 60 / bpm, beats = 8;
-        const t0 = audioCtx.currentTime + 0.15;
-        for (let b = 0; b < beats; b++) {
-            createClick(audioCtx, 'highClick', t0 + b * beatDur, (b % 4 === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
-        }
-        tapResultEl('beat').innerText = STRINGS[lang].beatTempoStatus;
-        beat.timers.push(setTimeout(() => { stopRunAudio(); tapResultEl('beat').innerText = ''; }, (beats * beatDur + 0.25) * 1000));
     }
 
     function beatTapToggle() {
