@@ -251,7 +251,7 @@
     <button id="echoPlay" class="btn-play" type="button" onclick="echoToggle()">▶ 開始</button>
     <button id="tapPadEcho" class="tap-pad" type="button" onpointerdown="tapHit(event)">換你打（點這裡）</button>
     <p id="tapResultEcho" class="tap-result"></p>
-    <p id="echoHint" class="euc-hint">先聽，再打回去。從四分音符開始，過了就換下一關：先加小節，再換成八分、十六分。</p>
+    <p id="echoHint" class="euc-hint">先聽，再打回去。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。過了就多一小節，每一關都可以直接選。</p>
 </div>
 
 <footer>
@@ -305,7 +305,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.2 測試版',
+            txtVersion: 'v1.3 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -372,15 +372,17 @@
             echoTitle: '聽了打回去',
             echoBpm: 'BPM 速度',
             echoStart: '▶ 開始',
-            echoHint: '先聽，再打回去。從四分音符開始，過了就換下一關：先加小節，再換成八分、十六分。',
+            echoHint: '先聽，再打回去。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。過了就多一小節，每一關都可以直接選。',
             echoListen: '先聽 {n} 小節',
             echoYourTurn: '換你打（{n} 小節）',
             echoRound: '第 {n} 關',
-            echoNext: '下一關 {m} 小節',
-            echoCleared: '全部通過（{n} 小節）',
+            echoNext: '過了，下一關：{name}',
+            echoCleared: '全部 {n} 關通過，很穩！',
             echoFail: '第 {n} 關再來一次會更順',
             echoLevelLbl: '關卡（每一關都可以直接選）',
-            echoLevels: ['1 · 四分音符，1 小節', '2 · 四分音符，2 小節', '3 · 八分音符，1 小節', '4 · 八分音符，2 小節', '5 · 十六分音符，1 小節', '6 · 十六分音符，2 小節'],
+            echoLevels: ['1 · 四分音符，1 小節', '2 · 四分音符，2 小節',
+                         '3 · 八分音符，1 小節', '4 · 八分音符，2 小節',
+                         '5 · 十六分音符，1 小節'],
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -398,7 +400,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.2 test build',
+            txtVersion: 'v1.3 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -465,15 +467,17 @@
             echoTitle: 'Listen and tap it back',
             echoBpm: 'Tempo (BPM)',
             echoStart: '▶ Start',
-            echoHint: 'Listen, then tap it back. Start with quarter notes; each pass moves to the next level — first more bars, then eighths, then sixteenths.',
+            echoHint: 'Listen, then tap it back. Five levels: quarter notes for 1 to 2 bars, eighths for 1 to 2 bars, then sixteenths for 1 bar. Each pass adds a bar; any level can be picked directly.',
             echoListen: 'Listen to {n} bar(s)',
             echoYourTurn: 'Your turn ({n} bar(s))',
             echoRound: 'Round {n}',
-            echoNext: 'next round {m} bar(s)',
-            echoCleared: 'All cleared ({n} bar(s))',
+            echoNext: 'Passed - next: {name}',
+            echoCleared: 'All {n} levels cleared - steady work!',
             echoFail: 'Round {n}: one more go will be smoother',
             echoLevelLbl: 'Level (any level can be picked directly)',
-            echoLevels: ['1 · quarter notes, 1 bar', '2 · quarter notes, 2 bars', '3 · eighth notes, 1 bar', '4 · eighth notes, 2 bars', '5 · sixteenth notes, 1 bar', '6 · sixteenth notes, 2 bars'],
+            echoLevels: ['1 · quarter notes, 1 bar', '2 · quarter notes, 2 bars',
+                         '3 · eighth notes, 1 bar', '4 · eighth notes, 2 bars',
+                         '5 · sixteenth notes, 1 bar'],
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -1330,11 +1334,12 @@
 
 
     // ---------- 聽了打回去（第五張卡） ----------
-    const ECHO_LEVELS = [
-        { step: 4, bars: 1 }, { step: 4, bars: 2 },
-        { step: 2, bars: 1 }, { step: 2, bars: 2 },
-        { step: 1, bars: 1 }, { step: 1, bars: 2 }
-    ];
+    // Levels: quarter notes 1-2 bars, eighths 1-2 bars, sixteenths 1 bar only.
+    // Passing a level adds one bar; after 2 bars the subdivision gets finer and the count drops back to 1.
+    const ECHO_LEVELS = [];
+    [[4, 2], [2, 2], [1, 1]].forEach(([st, maxBars]) => {
+        for (let b = 1; b <= maxBars; b++) ECHO_LEVELS.push({ step: st, bars: b });
+    });
     const echo = { bpm: 80, level: 1, maxLevel: ECHO_LEVELS.length, running: false, pat: [], timers: [] };
 
     function echoRandomBar(step) {
@@ -1474,11 +1479,11 @@
         const done = tap.expected.filter(x => x <= now + 0.05);
         const r = scoreRun(done, tap.taps);
         if (r.acc >= 70 && echo.level < echo.maxLevel) {
+            const next = echo.level + 1;
             tapResultEl('echo').innerHTML = resultHTML([
                 t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%',
-                t.echoNext.replace('{m}', echo.level + 1)
+                t.echoNext.replace('{name}', STRINGS[lang].echoLevels[next - 1] || '')
             ]);
-            const next = echo.level + 1;
             const sel = document.getElementById('echoLevel');
             if (sel) sel.value = String(next);
             echo.timers.push(setTimeout(() => { if (echo.running) echoStart(next); }, 1700));
@@ -1489,7 +1494,7 @@
         tapPadEl('echo').classList.remove('on');
         tapSetLabels();
         tapResultEl('echo').innerHTML = (r.acc >= 70)
-            ? resultHTML([t.echoCleared.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%'])
+            ? resultHTML([t.echoCleared.replace('{n}', echo.maxLevel), t.tapAccuracy + ' ' + r.acc + '%'])
             : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']);
     }
 
