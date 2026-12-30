@@ -100,7 +100,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.9 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.10 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -389,20 +389,17 @@
         var notes = G.notes;
         var assigned = {};
         var freeTaps = [];
-        (G.taps || []).forEach(function (tp) {
-            if (tp.note >= 0 && !assigned[tp.note]) assigned[tp.note] = tp;
-            else freeTaps.push(tp);          // a tap on a note already taken, or on nothing
-        });
-        // a stray tap is far more often a hit that drifted than a real extra:
-        // give it the nearest note that has no tap yet, within a third of a second
-        notes.forEach(function (n, i) {
-            if (assigned[i]) return;
-            var bestK = -1, bestD = 0.35;
-            freeTaps.forEach(function (tp, k) {
+        // the whole run is paired at the end, from the press times alone: a drifted press takes the note it is
+        // nearest to that nobody has taken yet, so one loose press can never turn into a miss plus an extra
+        var taps = (G.taps || []).slice().sort(function (a, b) { return a.at - b.at; });
+        taps.forEach(function (tp) {
+            var best = -1, bestD = 0.35;
+            notes.forEach(function (n, i) {
+                if (assigned[i]) return;
                 var d = Math.abs(tp.at - n.t);
-                if (d < bestD) { bestD = d; bestK = k; }
+                if (d < bestD) { bestD = d; best = i; }
             });
-            if (bestK >= 0) assigned[i] = freeTaps.splice(bestK, 1)[0];
+            if (best >= 0) assigned[best] = tp; else freeTaps.push(tp);
         });
         var errs = [];
         notes.forEach(function (n, i) { if (assigned[i]) errs.push(assigned[i].at - n.t - deviceDelay()); });
