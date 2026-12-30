@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>節奏大師 · 遊戲版（測試）</title>
+<style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #0d1220; color: #eef2f7;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
+        overflow: hidden; }
+    #app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; }
+    #hud { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px 14px; font-size: 14px; }
+    #lvName { color: #ffd166; font-weight: bold; }
+    #acc { color: #9be7c4; font-variant-numeric: tabular-nums; }
+    #bar { height: 6px; margin: 0 14px; background: #1b2336; border-radius: 3px; overflow: hidden; }
+    #barFill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #57d9a3, #ffd166); transition: width 0.12s linear; }
+    #stageWrap { position: relative; flex: 1; margin: 8px 10px 0 10px; border-radius: 18px; overflow: hidden;
+        background: radial-gradient(120% 80% at 50% 0%, #1d2a4a 0%, #121a2e 55%, #0b1020 100%); }
+    canvas { display: block; width: 100%; height: 100%; }
+    #combo { position: absolute; left: 0; right: 0; top: 18%; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+    #combo.on { opacity: 1; }
+    #comboN { display: block; font-size: 44px; font-weight: 800; color: #ffd166; text-shadow: 0 3px 0 #a8761f, 0 0 24px rgba(255,209,102,0.45); }
+    #combo small { font-size: 12px; letter-spacing: 3px; color: #9fb3d1; }
+    #combo.pop #comboN { animation: pop 0.18s ease-out; }
+    @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.28); } 100% { transform: scale(1); } }
+    #judge { position: absolute; left: 0; right: 0; bottom: 26%; text-align: center; font-size: 20px; font-weight: 800;
+        pointer-events: none; opacity: 0; }
+    #judge.show { animation: judgeIn 0.5s ease-out; }
+    @keyframes judgeIn { 0% { opacity: 1; transform: translateY(6px) scale(0.9); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+    #tapZone { margin: 8px 10px 12px 10px; height: 74px; border-radius: 16px; border: 2px dashed #3d5378; background: #131b2d;
+        display: flex; align-items: center; justify-content: center; font-size: 15px; color: #9fb3d1; user-select: none; }
+    #tapZone.hit { background: #1b3a2f; border-color: #57d9a3; color: #d8ffe9; }
+    .panel { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+        background: rgba(8,12,22,0.86); backdrop-filter: blur(3px); padding: 22px; text-align: center; }
+    .panel.on { display: flex; }
+    .panel h1 { font-size: 26px; margin: 0 0 6px 0; color: #ffd166; }
+    .panel p { margin: 4px 0; font-size: 14px; color: #b9c8de; line-height: 1.6; }
+    .panel .big { font-size: 40px; font-weight: 800; color: #57d9a3; margin: 6px 0; }
+    .btn { margin-top: 14px; min-width: 190px; height: 50px; border: none; border-radius: 14px; font-size: 17px; font-weight: bold;
+        background: linear-gradient(180deg, #57d9a3, #2fb37c); color: #06231a; }
+    .btn.alt { background: linear-gradient(180deg, #6fa8ff, #3f6fd6); color: #04122e; }
+    .btn[disabled] { background: #2a3450; color: #6f7f9c; }
+    .stars { font-size: 34px; letter-spacing: 6px; margin: 8px 0 2px 0; }
+    .stars i { font-style: normal; color: #33405c; }
+    .stars i.on { color: #ffd166; text-shadow: 0 0 18px rgba(255,209,102,0.6); }
+    #lvRow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+    #lvRow button { min-width: 0; width: auto; padding: 0 14px; height: 40px; font-size: 14px; }
+    #foot { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 10px; color: #44536e; }
+</style>
+</head>
+<body>
+<div id="app">
+    <div id="hud">
+        <div id="lvName">第 1 關 · 四分音符</div>
+        <div id="acc">準確度 100%</div>
+    </div>
+    <div id="bar"><i id="barFill"></i></div>
+    <div id="stageWrap">
+        <canvas id="stage"></canvas>
+        <div id="combo"><span id="comboN">0</span><small>COMBO</small></div>
+        <div id="judge"></div>
+    </div>
+    <div id="tapZone">點這裡 ／ 按空白鍵</div>
+
+    <div id="startPanel" class="panel on">
+        <h1>節奏大師 · 遊戲版</h1>
+        <p>音符從上面掉到發光線，到線上的時候點一下（電腦按空白鍵）。</p>
+        <p>連續打對會累積 COMBO，過關會解鎖下一關。</p>
+        <button class="btn" id="btnStart">▶ 開始（預備 4 拍）</button>
+        <div id="lvRow"></div>
+    </div>
+
+    <div id="clearPanel" class="panel">
+        <h1 id="clearTitle">過關！</h1>
+        <div class="stars" id="clearStars"><i>★</i><i>★</i><i>★</i></div>
+        <div class="big" id="clearAcc">100%</div>
+        <p id="clearLine"></p>
+        <button class="btn" id="btnNext">下一關 →</button>
+        <button class="btn alt" id="btnRetry">再玩一次</button>
+    </div>
+    <div id="foot">v0.1 測試版 · 設計：朱元雷</div>
+</div>
+<script>
+(function () {
+    'use strict';
+
+    var LEVELS = [
+        { name: '四分音符', bpm: 80, bars: 4, pat: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0] },
+        { name: '八分音符', bpm: 80, bars: 4, pat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0] },
+        { name: '十六分音符', bpm: 76, bars: 4, pat: [1,0,1,1, 1,0,1,0, 1,1,1,0, 1,0,1,0] },
+        { name: '混合', bpm: 76, bars: 4, pat: [1,0,1,0, 1,1,1,0, 1,0,1,0, 1,1,0,1] }
+    ];
+
+    var el = {
+        canvas: document.getElementById('stage'),
+        combo: document.getElementById('combo'),
+        comboN: document.getElementById('comboN'),
+        judge: document.getElementById('judge'),
+        acc: document.getElementById('acc'),
+        lvName: document.getElementById('lvName'),
+        barFill: document.getElementById('barFill'),
+        tapZone: document.getElementById('tapZone'),
+        startPanel: document.getElementById('startPanel'),
+        clearPanel: document.getElementById('clearPanel'),
+        clearTitle: document.getElementById('clearTitle'),
+        clearStars: document.getElementById('clearStars'),
+        clearAcc: document.getElementById('clearAcc'),
+        clearLine: document.getElementById('clearLine'),
+        btnNext: document.getElementById('btnNext'),
+        btnRetry: document.getElementById('btnRetry'),
+        lvRow: document.getElementById('lvRow')
+    };
+
+    var ctx = el.canvas.getContext('2d');
+    var W = 0, H = 0, DPR = 1;
+    var audio = null;
+
+    var G = {
+        level: 1,
+        unlocked: 1,
+        playing: false,
+        started: false,
+        notes: [],
+        t0: 0,
+        now: 0,
+        combo: 0,
+        maxCombo: 0,
+        perfect: 0,
+        good: 0,
+        miss: 0,
+        total: 0,
+        lastTs: 0,
+        fx: [],
+        mascot: { squash: 0, mood: 'idle' },
+        bubbles: []
+    };
+
+    try { G.unlocked = Math.min(LEVELS.length, parseInt(localStorage.getItem('rmGameUnlocked') || '1', 10) || 1); } catch (e) { G.unlocked = 1; }
+    try { G.level = Math.min(G.unlocked, parseInt(localStorage.getItem('rmGameLevel') || '1', 10) || 1); } catch (e) { G.level = 1; }
+
+    function resize() {
+        var r = el.canvas.getBoundingClientRect();
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        W = Math.round(r.width);
+        H = Math.round(r.height);
+        el.canvas.width = Math.round(W * DPR);
+        el.canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        G.bubbles = [];
+        for (var i = 0; i < 18; i++) {
+            G.bubbles.push({ x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 26, s: 0.08 + Math.random() * 0.25, a: 0.03 + Math.random() * 0.05 });
+        }
+    }
+
+    // ---------- sound ----------
+    function ensureAudio() {
+        if (!audio) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audio = new AC();
+        }
+        if (audio && audio.state === 'suspended') audio.resume();
+        return audio;
+    }
+    function blip(freq, when, dur, vol, type) {
+        if (!audio) return;
+        var o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || 'triangle';
+        o.frequency.setValueAtTime(freq, when);
+        g.gain.setValueAtTime(0, when);
+        g.gain.linearRampToValueAtTime(vol, when + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+        o.connect(g); g.connect(audio.destination);
+        o.start(when); o.stop(when + dur + 0.02);
+    }
+    function hitSound(combo) {
+        if (!audio) return;
+        var step = Math.min(12, combo) ;
+        var f = 520 * Math.pow(2, step / 12);
+        blip(f, audio.currentTime + 0.001, 0.12, 0.22, 'triangle');
+        blip(f * 2, audio.currentTime + 0.001, 0.07, 0.08, 'sine');
+    }
+    function tickSound(accent) {
+        if (!audio) return;
+        var t = audio.currentTime + 0.001;
+        blip(accent ? 1200 : 760, t, 0.06, accent ? 0.22 : 0.12, 'square');
+    }
+    function missSound() {
+        if (!audio) return;
+        blip(150, audio.currentTime + 0.001, 0.14, 0.16, 'sawtooth');
+    }
+
+    // ---------- level building ----------
+    function buildNotes(level) {
+        var cfg = LEVELS[level - 1];
+        var beat = 60 / cfg.bpm;
+        var step = beat / 4;                       // one 16th
+        var notes = [];
+        var countIn = 4 * beat;
+        for (var b = 0; b < cfg.bars; b++) {
+            for (var i = 0; i < 16; i++) {
+                if (!cfg.pat[i]) continue;
+                var t = countIn + b * 4 * beat + i * step;
+                notes.push({ t: t, lane: (i % 4), hit: false, missed: false, judge: '', accent: (i % 4 === 0) });
+            }
+        }
+        return { notes: notes, countIn: countIn, beat: beat, cfg: cfg, endAt: notes.length ? notes[notes.length - 1].t + 1.6 : countIn + 2 };
+    }
+
+    function judgeY() { return H - Math.max(70, H * 0.22); }
+    function pxPerSec() { return (judgeY() + 60) / 2.1; }
+
+    function reset() {
+        var b = buildNotes(G.level);
+        G.notes = b.notes;
+        G.countIn = b.countIn;
+        G.beat = b.beat;
+        G.endAt = b.endAt;
+        G.total = b.notes.length;
+        G.perfect = 0; G.good = 0; G.miss = 0; G.combo = 0; G.maxCombo = 0;
+        G.fx = [];
+        G.playing = false; G.started = false;
+        el.combo.classList.remove('on', 'pop');
+        el.lvName.textContent = '第 ' + G.level + ' 關 · ' + b.cfg.name;
+        el.acc.textContent = '準確度 100%';
+        el.barFill.style.width = '0%';
+        render();
+    }
+
+    function start() {
+        ensureAudio();
+        reset();
+        el.startPanel.classList.remove('on');
+        el.clearPanel.classList.remove('on');
+        G.t0 = performance.now() / 1000 + 0.35;
+        G.playing = true; G.started = true;
+        G.lastTs = performance.now();
+        scheduleCountIn();
+        requestAnimationFrame(loop);
+    }
+
+    function scheduleCountIn() {
+        // four count-in beats, scheduled once at start
+        if (!audio) return;
+        var t = G.t0 - audio.currentTime;
+        for (var i = 0; i < 4; i++) {
+            var when = audio.currentTime + t + i * G.beat;
+            blip(i === 0 ? 900 : 700, when, 0.07, i === 0 ? 0.22 : 0.14, 'square');
+        }
+    }
+
+    function nowSec() { return performance.now() / 1000 - G.t0; }
+
+    function loop() {
+        if (!G.playing) { render(); return; }
+        var now = nowSec();
+        G.now = now;
+
+        // misses
+        for (var i = 0; i < G.notes.length; i++) {
+            var n = G.notes[i];
+            if (!n.hit && !n.missed && now - n.t > 0.16) {
+                n.missed = true;
+                G.miss++;
+                G.combo = 0;
+                updateCombo(true);
+                missSound();
+                el.tapZone.classList.remove('hit');
+            }
+        }
+        // progress
+        var pct = Math.max(0, Math.min(1, now / G.endAt));
+        el.barFill.style.width = (pct * 100).toFixed(1) + '%';
+
+        render();
+
+        if (now > G.endAt) { finish(); return; }
+        requestAnimationFrame(loop);
+    }
+
+    function finish() {
+        G.playing = false;
+        var acc = G.total ? Math.round(100 * (G.perfect + G.good * 0.6) / G.total) : 0;
+        el.acc.textContent = '準確度 ' + acc + '%';
+        var stars = acc >= 95 ? 3 : (acc >= 85 ? 2 : (acc >= 70 ? 1 : 0));
+        var kids = el.clearStars.children;
+        for (var i = 0; i < kids.length; i++) kids[i].className = (i < stars) ? 'on' : '';
+        el.clearAcc.textContent = acc + '%';
+        el.clearTitle.textContent = acc >= 70 ? '過關！' : '再來一次會更順';
+        var line = 'COMBO 最高 ' + G.maxCombo + '　完美 ' + G.perfect + '　不錯 ' + G.good + '　漏掉 ' + G.miss;
+        if (acc >= 70 && G.level < LEVELS.length && G.unlocked <= G.level) {
+            G.unlocked = Math.min(LEVELS.length, G.level + 1);
+            try { localStorage.setItem('rmGameUnlocked', String(G.unlocked)); } catch (e) {}
+            line += '\n解鎖第 ' + G.unlocked + ' 關！';
+        }
+        el.clearLine.textContent = line;
+        el.btnNext.disabled = !(acc >= 70 && G.level < LEVELS.length);
+        el.btnNext.textContent = G.level < LEVELS.length ? '下一關 →' : '全部玩完了';
+        el.clearPanel.classList.add('on');
+        render();
+    }
+
+    function updateCombo(reset) {
+        el.comboN.textContent = G.combo;
+        if (G.combo >= 2) el.combo.classList.add('on'); else el.combo.classList.remove('on');
+        el.combo.classList.remove('pop');
+        void el.combo.offsetWidth;
+        el.combo.classList.add('pop');
+        G.mascot.squash = 1;
+        G.mascot.mood = G.combo >= 10 ? 'happy' : 'idle';
+    }
+
+    function showJudge(text, color) {
+        el.judge.textContent = text;
+        el.judge.style.color = color;
+        el.judge.classList.remove('show');
+        void el.judge.offsetWidth;
+        el.judge.classList.add('show');
+    }
+
+    function tap() {
+        if (!G.playing) return;
+        ensureAudio();
+        var now = nowSec();
+        var best = null, bestErr = 9;
+        for (var i = 0; i < G.notes.length; i++) {
+            var n = G.notes[i];
+            if (n.hit || n.missed) continue;
+            var e = Math.abs(n.t - now);
+            if (e < bestErr) { bestErr = e; best = n; }
+        }
+        el.tapZone.classList.add('hit');
+        setTimeout(function () { el.tapZone.classList.remove('hit'); }, 90);
+        if (!best || bestErr > 0.15) {
+            // an early tap with nothing near: no penalty, just a soft tick
+            if (audio) blip(300, audio.currentTime + 0.001, 0.05, 0.06, 'sine');
+            return;
+        }
+        best.hit = true;
+        best.judge = bestErr <= 0.06 ? 'perfect' : 'good';
+        if (best.judge === 'perfect') { G.perfect++; G.combo++; } else { G.good++; G.combo++; }
+        G.maxCombo = Math.max(G.maxCombo, G.combo);
+        hitSound(G.combo);
+        updateCombo();
+        showJudge(best.judge === 'perfect' ? '完美' : '不錯', best.judge === 'perfect' ? '#ffd166' : '#57d9a3');
+        G.fx.push({ t: 0, x: W / 2, y: judgeY(), color: best.judge === 'perfect' ? '#ffd166' : '#57d9a3' });
+        var acc = G.total ? Math.round(100 * (G.perfect + G.good * 0.6) / G.total) : 100;
+        el.acc.textContent = '準確度 ' + acc + '%';
+    }
+
+    // ---------- drawing ----------
+    function render() {
+        if (!W || !H) return;
+        var jy = judgeY();
+        ctx.clearRect(0, 0, W, H);
+
+        // drifting bubbles
+        for (var i = 0; i < G.bubbles.length; i++) {
+            var b = G.bubbles[i];
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(120,180,255,' + b.a + ')';
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // judge line
+        var grad = ctx.createLinearGradient(0, jy - 26, 0, jy + 26);
+        grad.addColorStop(0, 'rgba(87,217,163,0)');
+        grad.addColorStop(0.5, 'rgba(87,217,163,0.22)');
+        grad.addColorStop(1, 'rgba(87,217,163,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, jy - 26, W, 52);
+        ctx.beginPath();
+        ctx.strokeStyle = '#57d9a3';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#57d9a3';
+        ctx.shadowBlur = 16;
+        ctx.moveTo(14, jy); ctx.lineTo(W - 14, jy);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // mascot above the line
+        drawMascot(W / 2, jy - 74);
+
+        // notes
+        var pps = pxPerSec();
+        var laneW = Math.min(120, W / 5);
+        for (var k = 0; k < G.notes.length; k++) {
+            var n = G.notes[k];
+            var y = jy - (n.t - (G.now || 0)) * pps;
+            if (y < -80 || y > H + 80) continue;
+            var x = W / 2 + (n.lane - 1.5) * laneW * 0.9;
+            var w = laneW * 0.72, h = 26;
+            if (n.hit) {
+                ctx.globalAlpha = 0.25;
+            } else if (n.missed) {
+                ctx.globalAlpha = 0.18;
+            } else {
+                ctx.globalAlpha = 1;
+            }
+            var g2 = ctx.createLinearGradient(x - w / 2, y - h / 2, x - w / 2, y + h / 2);
+            if (n.accent) { g2.addColorStop(0, '#ffe39a'); g2.addColorStop(1, '#ffb340'); }
+            else { g2.addColorStop(0, '#a6f3d3'); g2.addColorStop(1, '#3fc79a'); }
+            ctx.fillStyle = g2;
+            roundRect(x - w / 2, y - h / 2, w, h, 10);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        // hit fx rings
+        for (var f = G.fx.length - 1; f >= 0; f--) {
+            var p = G.fx[f];
+            p.t += 0.06;
+            if (p.t > 1) { G.fx.splice(f, 1); continue; }
+            ctx.beginPath();
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = 1 - p.t;
+            ctx.lineWidth = 3;
+            ctx.arc(p.x, p.y, 12 + p.t * 46, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+        }
+
+        // count-in hint
+        if (G.playing && (G.now || 0) < 0) {
+            ctx.fillStyle = 'rgba(238,242,247,0.85)';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(Math.ceil(-(G.now || 0) / G.beat)), W / 2, jy + 74);
+        }
+    }
+
+    function drawMascot(cx, cy) {
+        var s = 1 + (G.mascot.squash || 0) * 0.12;
+        var sy = 1 - (G.mascot.squash || 0) * 0.12;
+        G.mascot.squash = Math.max(0, (G.mascot.squash || 0) - 0.08);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(s, sy);
+        var g = ctx.createRadialGradient(-8, -10, 4, 0, 0, 34);
+        g.addColorStop(0, '#8fd8ff');
+        g.addColorStop(1, '#3f7fd6');
+        ctx.beginPath();
+        ctx.fillStyle = g;
+        ctx.arc(0, 0, 30, 0, Math.PI * 2);
+        ctx.fill();
+        // eyes
+        ctx.fillStyle = '#0b1020';
+        var ey = G.mascot.mood === 'happy' ? -4 : 0;
+        ctx.beginPath(); ctx.arc(-10, ey - 2, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(10, ey - 2, 3.6, 0, Math.PI * 2); ctx.fill();
+        // mouth
+        ctx.beginPath();
+        ctx.strokeStyle = '#0b1020';
+        ctx.lineWidth = 2.4;
+        ctx.arc(0, 8, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+
+    // ---------- ui ----------
+    function buildLevelRow() {
+        el.lvRow.innerHTML = '';
+        for (var i = 0; i < LEVELS.length; i++) {
+            (function (idx) {
+                var b = document.createElement('button');
+                b.className = 'btn alt';
+                b.textContent = (idx + 1) + ' · ' + LEVELS[idx].name;
+                if (idx + 1 > G.unlocked) { b.disabled = true; b.textContent = '🔒 ' + LEVELS[idx].name; }
+                b.onclick = function () { G.level = idx + 1; reset(); start(); };
+                el.lvRow.appendChild(b);
+            })(i);
+        }
+    }
+
+    function pickLevel(n) {
+        G.level = n;
+        try { localStorage.setItem('rmGameLevel', String(n)); } catch (e) {}
+        reset();
+        buildLevelRow();
+    }
+
+    document.getElementById('btnStart').addEventListener('click', function () { start(); });
+    el.btnRetry.addEventListener('click', function () { start(); });
+    el.btnNext.addEventListener('click', function () {
+        if (G.level < LEVELS.length) { pickLevel(G.level + 1); start(); }
+    });
+    el.tapZone.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tap(); });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); tap(); }
+    });
+    window.addEventListener('resize', function () { resize(); render(); });
+
+    // tap anywhere on the stage too
+    el.canvas.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tap(); });
+
+    resize();
+    reset();
+    buildLevelRow();
+    render();
+    requestAnimationFrame(function tick() { if (!G.playing) render(); requestAnimationFrame(tick); });
+
+    // exposed for testing
+    window.__game = { G: G, start: start, tap: tap, reset: reset, pickLevel: pickLevel, LEVELS: LEVELS };
+})();
+</script>
+</body>
+</html>
