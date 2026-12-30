@@ -961,11 +961,12 @@
         }
         const offMs = Math.round(r.offset * 1000);
         const offNote = (Math.abs(offMs) >= 30)
-            ? '　' + t.tapOffset + ' ' + (offMs > 0 ? t.tapLate : t.tapEarly) + ' ' + Math.abs(offMs) + ' ms' + t.tapRemoved
+            ? t.tapOffset + ' ' + (offMs > 0 ? t.tapLate : t.tapEarly) + ' ' + Math.abs(offMs) + ' ms' + t.tapRemoved
             : '';
         tapResultEl(card).innerHTML = resultHTML([
             t.tapAccuracy + ' ' + r.acc + '%',
-            t.tapAvg + ' ' + r.avg + ' ms' + offNote,
+            t.tapAvg + ' ' + r.avg + ' ms',
+            offNote,
             t.tapMiss + ' ' + r.miss + t.tapTimes,
             t.tapExtra + ' ' + r.extra + t.tapTimes
         ]);
