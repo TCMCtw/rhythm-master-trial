@@ -48,8 +48,8 @@
         .cmp-glab { display: block; font-size: 10px; color: #888; margin-bottom: 1px; }
         .cmp-pair { display: block; }
         .cmp-row { display: flex; gap: 2px; margin-top: 2px; }
-        .cmp-row i { display: block; width: 14px; height: 12px; border-radius: 2px; background: #222; }
-        .cmp.wide .cmp-row i { width: 11px; height: 10px; }
+        .cmp-row i { display: block; flex: 0 0 14px; width: 14px; height: 12px; box-sizing: border-box; border-radius: 2px; background: #222; }
+        .cmp.wide .cmp-row i { flex-basis: 11px; width: 11px; height: 10px; }
         .cmp-row i.o-on { background: #f1c40f; }
         .cmp-row i.o-off { background: #2b2b2b; border: 1px solid #3a3a3a; }
         .cmp-row i.p-hit { background: #2ecc71; }
@@ -330,7 +330,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.6 測試版',
+            txtVersion: 'v1.7 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -433,7 +433,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.6 test build',
+            txtVersion: 'v1.7 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
