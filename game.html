@@ -75,12 +75,14 @@
         <div id="setRow">
             <span>你的裝置</span>
             <button class="sbtn" id="gDevPhone" onclick="__game.setDevice('phone')">手機</button>
-            <button class="sbtn" id="gDevPc" onclick="__game.setDevice('pc')">電腦</button>
+            <button class="sbtn" id="gDevMac" onclick="__game.setDevice('mac')">Mac</button>
+            <button class="sbtn" id="gDevWin" onclick="__game.setDevice('win')">Windows</button>
             <span>容許度</span>
             <button class="sbtn" onclick="__game.setTol(-10)">−</button>
             <span id="gTolVal">60 ms</span>
             <button class="sbtn" onclick="__game.setTol(10)">＋</button>
         </div>
+        <p id="gDevNote" style="color:#e67e22; font-size:12px;"></p>
         <button class="btn" id="btnStart">▶ 開始（預備 4 拍）</button>
         <div id="lvRow"></div>
     </div>
@@ -94,7 +96,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.4 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.5 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -120,15 +122,21 @@
     // 你的裝置與容許度（跟練習頁共用同一個設定）
     var SETTINGS = { device: 'phone', tol: 60 };
     try { SETTINGS.device = localStorage.getItem('rmDevice') || 'phone'; } catch (e) {}
+    if (SETTINGS.device === 'pc') SETTINGS.device = 'mac';
     try { SETTINGS.tol = parseInt(localStorage.getItem('rmTol') || '60', 10) || 60; } catch (e) {}
-    function deviceDelay() { return SETTINGS.device === 'pc' ? 0.085 : 0; }
+    var MAC_DELAY = 0.085;               // Mac 實測約 85 ms；Windows 還沒量過，不扣
+    function deviceDelay() { return SETTINGS.device === 'mac' ? MAC_DELAY : 0; }
     function tolOn() { return SETTINGS.tol / 1000; }
     function tolClose() { return (SETTINGS.tol * 2) / 1000; }
     function refreshSettings() {
-        var ph = document.getElementById('gDevPhone'), pc = document.getElementById('gDevPc'), tv = document.getElementById('gTolVal');
-        if (ph) ph.className = 'sbtn' + (SETTINGS.device === 'phone' ? ' on' : '');
-        if (pc) pc.className = 'sbtn' + (SETTINGS.device === 'pc' ? ' on' : '');
+        ['phone', 'mac', 'win'].forEach(function (d) {
+            var el = document.getElementById('gDev' + d.charAt(0).toUpperCase() + d.slice(1));
+            if (el) el.className = 'sbtn' + (SETTINGS.device === d ? ' on' : '');
+        });
+        var tv = document.getElementById('gTolVal');
         if (tv) tv.textContent = SETTINGS.tol + ' ms';
+        var nt = document.getElementById('gDevNote');
+        if (nt) nt.textContent = SETTINGS.device === 'win' ? 'Windows 的延遲還沒量過，先不扣（數字是原始時間）' : '';
     }
     function setDevice(d) { SETTINGS.device = d; try { localStorage.setItem('rmDevice', d); } catch (e) {} refreshSettings(); }
     function setTol(d) { SETTINGS.tol = Math.max(20, Math.min(200, SETTINGS.tol + d)); try { localStorage.setItem('rmTol', String(SETTINGS.tol)); } catch (e) {} refreshSettings(); }          // one listen bar + one tap bar per round
