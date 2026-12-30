@@ -347,7 +347,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.17 測試版',
+            txtVersion: 'v1.18 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -452,7 +452,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.17 test build',
+            txtVersion: 'v1.18 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -646,6 +646,17 @@
     function applyLatinStyle() {
         const val = document.getElementById('styleSelect').value;
         if (latinStyles[val]) initGrid(latinStyles[val]);
+    }
+
+    // a cold AudioContext (phone, LINE's browser) can take a moment: nothing is scheduled until it really runs
+    function withAudio(fn) {
+        resumeAudio();
+        if (!audioCtx) { fn(); return; }
+        if (audioCtx.state === 'running') { fn(); return; }
+        var started = false;
+        var run = function () { if (started) return; started = true; setTimeout(fn, 60); };
+        try { audioCtx.resume().then(run).catch(run); } catch (e) { run(); }
+        setTimeout(run, 500);
     }
 
     function resumeAudio() {
@@ -964,6 +975,10 @@
     }
 
     function tapStart(card) {
+        withAudio(function () { tapStartNow(card); });
+    }
+
+    function tapStartNow(card) {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
@@ -1392,6 +1407,10 @@
     }
 
     function beatRun(scored) {
+        withAudio(function () { beatRunNow(scored); });
+    }
+
+    function beatRunNow(scored) {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
@@ -1476,6 +1495,10 @@
     }
 
     function vanishStart() {
+        withAudio(vanishStartNow);
+    }
+
+    function vanishStartNow() {
         resumeAudio();
         stopAllPlayback();
         stopRunAudio();
@@ -1636,6 +1659,10 @@
     // 播放: four count-in beats in the count-in sound, then the pattern. No scoring; press it as often as you like.
     function echoPlayPattern() {
         if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        withAudio(echoPlayPatternNow);
+    }
+
+    function echoPlayPatternNow() {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
@@ -1672,6 +1699,10 @@
     // 打回去: four count-in beats, then it is his turn straight away. 播放 is the only place the question is heard.
     function echoTapBack() {
         if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        withAudio(echoTapBackNow);
+    }
+
+    function echoTapBackNow() {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         resumeAudio();
         stopAllPlayback();
