@@ -90,6 +90,13 @@
         .mic-level { height: 4px; background: #2a2a2a; border-radius: 2px; max-width: 420px; margin: 0 auto 8px auto; overflow: hidden; display: none; }
         .mic-level.on { display: block; }
         .mic-level i { display: block; height: 100%; width: 0%; background: #2ecc71; }
+        .setbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            padding: 7px 12px; background: rgba(12,16,28,0.96); border-bottom: 1px solid #24304a; font-size: 12px; color: #9fb3d1; }
+        .setbar .setlbl { color: #8fa3c0; }
+        .setbar .setbtn { width: auto; height: 28px; min-width: 0; padding: 0 10px; font-size: 12px; border-radius: 8px;
+            background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
+        .setbar .setbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
+        #tolVal { color: #ffd166; font-weight: bold; min-width: 52px; text-align: center; }
     </style>
     <!-- MP3 encoding: lamejs 1.2.1 (LGPL-3.0), https://github.com/zhuker/lamejs - see lamejs-LICENSE.txt -->
     <script src="lame.min.js"></script>
@@ -101,6 +108,16 @@
 <button id="btnMic" class="btn-mic" type="button" onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
 <div id="micLevel" class="mic-level"><i></i></div>
 <p id="micNote" class="euc-hint" style="text-align:center; display:none;"></p>
+
+<div class="setbar">
+    <span class="setlbl">你的裝置</span>
+    <button class="setbtn" id="devPhone" type="button" onclick="setDevice('phone')">手機</button>
+    <button class="setbtn" id="devPc" type="button" onclick="setDevice('pc')">電腦</button>
+    <span class="setlbl">容許度</span>
+    <button class="setbtn" type="button" onclick="setTol(-10)">−</button>
+    <span id="tolVal">60 ms</span>
+    <button class="setbtn" type="button" onclick="setTol(10)">＋</button>
+</div>
 
 <div class="container">
     <h4 id="appTitle" style="margin: 0 0 10px 0; color: #f1c40f;">節奏大師 12風格旗艦版</h4>
@@ -347,7 +364,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.19 測試版',
+            txtVersion: 'v1.20 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -452,7 +469,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.19 test build',
+            txtVersion: 'v1.20 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1123,7 +1140,8 @@
 
     function compareLegendHTML() {
         const t = STRINGS[lang];
-        const items = [['p-hit', t.cmpHit], ['p-near', t.cmpNear], ['p-early', t.cmpEarly], ['p-late', t.cmpLate], ['p-miss', t.cmpMiss], ['p-extra', t.cmpExtra]];
+        const items = [['p-hit', t.cmpHit + ' ' + SETTINGS.tol + 'ms'], ['p-near', t.cmpNear + ' ' + (SETTINGS.tol * 2) + 'ms'],
+                       ['p-early', t.cmpEarly], ['p-late', t.cmpLate], ['p-miss', t.cmpMiss], ['p-extra', t.cmpExtra]];
         let h = '<span class="cmp-legend"><span class="lg">' + t.cmpLegend + '</span>';
         items.forEach(pair => { h += '<span class="lg"><i class="' + pair[0] + '"></i>' + pair[1] + '</span>'; });
         if (runMeta && runMeta.gap && runMeta.gap.some(v => v)) h += '<span class="lg"><i class="lg-gap"></i>' + t.cmpGap + '</span>';
@@ -1155,6 +1173,35 @@
         return html + '</span>';
     }
 
+    // 你的裝置與容許度：電腦的鍵盤/系統延遲比較大，先扣掉再判斷；手機不用
+    const SETTINGS = { device: 'phone', tol: 60 };
+    try { SETTINGS.device = localStorage.getItem('rmDevice') || 'phone'; } catch (e) {}
+    try { SETTINGS.tol = parseInt(localStorage.getItem('rmTol') || '60', 10) || 60; } catch (e) {}
+
+    function deviceDelay() { return SETTINGS.device === 'pc' ? 0.085 : 0; }
+    function tolOn() { return SETTINGS.tol / 1000; }
+    function tolClose() { return (SETTINGS.tol * 2) / 1000; }
+
+    function refreshSettings() {
+        const ph = document.getElementById('devPhone'), pc = document.getElementById('devPc');
+        if (ph) ph.className = 'setbtn' + (SETTINGS.device === 'phone' ? ' on' : '');
+        if (pc) pc.className = 'setbtn' + (SETTINGS.device === 'pc' ? ' on' : '');
+        const tv = document.getElementById('tolVal');
+        if (tv) tv.innerText = SETTINGS.tol + ' ms';
+    }
+
+    function setDevice(d) {
+        SETTINGS.device = d;
+        try { localStorage.setItem('rmDevice', d); } catch (e) {}
+        refreshSettings();
+    }
+
+    function setTol(d) {
+        SETTINGS.tol = Math.max(20, Math.min(200, SETTINGS.tol + d));
+        try { localStorage.setItem('rmTol', String(SETTINGS.tol)); } catch (e) {}
+        refreshSettings();
+    }
+
     function tapLatency() {
         if (!audioCtx) return 0;
         return audioCtx.outputLatency || audioCtx.baseLatency || 0;
@@ -1163,7 +1210,7 @@
     // one matching for the score and for the rows, so the two can never disagree
     function matchAndScore(taps, until) {
         const m = runMeta;
-        const lat = tapLatency();
+        const lat = tapLatency() + deviceDelay();
         const used = taps.map(() => false);
         const limit = (until === undefined) ? Infinity : until;
         const match = m.cells.map((cell, i) => {
@@ -1188,8 +1235,8 @@
             if (!v) { miss++; perHit.push(null); return 'miss'; }
             const e = Math.abs(v.err - offset);
             perHit.push(e);
-            if (e <= CMP_ON) { good++; return 'hit'; }
-            if (e <= CMP_CLOSE) { fair++; return 'near'; }
+            if (e <= tolOn()) { good++; return 'hit'; }
+            if (e <= tolClose()) { fair++; return 'near'; }
             off++;
             return (v.err - offset) < 0 ? 'early' : 'late';
         });
@@ -1947,6 +1994,7 @@ registerProcessor('clap-detector', ClapDetector);
         echoLevelFill();
         beatShowPreview();
         echoMakePattern();
+        refreshSettings();
         document.addEventListener('keydown', ev => {
             if (!tap.active) return;
             if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); tapHit(); }
