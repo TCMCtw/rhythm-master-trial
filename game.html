@@ -45,6 +45,11 @@
     .stars i.on { color: #ffd166; text-shadow: 0 0 18px rgba(255,209,102,0.6); }
     #lvRow { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; justify-content: center; max-width: 620px; }
     #lvRow button { min-width: 0; width: auto; padding: 0 11px; height: 38px; font-size: 13px; margin-top: 0; }
+    #setRow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; font-size: 12px; color: #9fb3d1; }
+    #setRow .sbtn { width: auto; min-width: 0; height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px;
+        background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
+    #setRow .sbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
+    #gTolVal { color: #ffd166; font-weight: bold; min-width: 50px; text-align: center; }
     #foot { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; font-size: 10px; color: #44536e; }
 </style>
 </head>
@@ -67,6 +72,15 @@
         <p>每一關是一種拉丁風格。先聽一小節（鼓＋重音），下一小節換你打它的重音。</p>
         <p>一小節聽、一小節你打，共 4 輪；連續打中會累積連續打中（Combo）。</p>
         <p class="rule">70% 過關（1 顆星）　85%（2 顆）　95%（3 顆）</p>
+        <div id="setRow">
+            <span>你的裝置</span>
+            <button class="sbtn" id="gDevPhone" onclick="__game.setDevice('phone')">手機</button>
+            <button class="sbtn" id="gDevPc" onclick="__game.setDevice('pc')">電腦</button>
+            <span>容許度</span>
+            <button class="sbtn" onclick="__game.setTol(-10)">−</button>
+            <span id="gTolVal">60 ms</span>
+            <button class="sbtn" onclick="__game.setTol(10)">＋</button>
+        </div>
         <button class="btn" id="btnStart">▶ 開始（預備 4 拍）</button>
         <div id="lvRow"></div>
     </div>
@@ -80,7 +94,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.3 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.4 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -101,7 +115,23 @@
         { key: 'songo', name: 'Songo', pat: [1,0,0,1,0,1,0,0,0,1,0,1,0,0,1,0] },
         { key: 'bolero', name: 'Bolero', pat: [1,0,0,0,1,0,1,1,1,0,0,0,1,0,1,1] }
     ];
-    var BPM = 88, ROUNDS = 4;          // one listen bar + one tap bar per round
+    var BPM = 88, ROUNDS = 4;
+
+    // 你的裝置與容許度（跟練習頁共用同一個設定）
+    var SETTINGS = { device: 'phone', tol: 60 };
+    try { SETTINGS.device = localStorage.getItem('rmDevice') || 'phone'; } catch (e) {}
+    try { SETTINGS.tol = parseInt(localStorage.getItem('rmTol') || '60', 10) || 60; } catch (e) {}
+    function deviceDelay() { return SETTINGS.device === 'pc' ? 0.085 : 0; }
+    function tolOn() { return SETTINGS.tol / 1000; }
+    function tolClose() { return (SETTINGS.tol * 2) / 1000; }
+    function refreshSettings() {
+        var ph = document.getElementById('gDevPhone'), pc = document.getElementById('gDevPc'), tv = document.getElementById('gTolVal');
+        if (ph) ph.className = 'sbtn' + (SETTINGS.device === 'phone' ? ' on' : '');
+        if (pc) pc.className = 'sbtn' + (SETTINGS.device === 'pc' ? ' on' : '');
+        if (tv) tv.textContent = SETTINGS.tol + ' ms';
+    }
+    function setDevice(d) { SETTINGS.device = d; try { localStorage.setItem('rmDevice', d); } catch (e) {} refreshSettings(); }
+    function setTol(d) { SETTINGS.tol = Math.max(20, Math.min(200, SETTINGS.tol + d)); try { localStorage.setItem('rmTol', String(SETTINGS.tol)); } catch (e) {} refreshSettings(); }          // one listen bar + one tap bar per round
 
     var el = {
         canvas: document.getElementById('stage'),
@@ -302,13 +332,13 @@
     // the player's own constant offset (device + habit) is not a mistake: remove it, then judge the spread
     function judgeAll() {
         var errs = [];
-        G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') errs.push(n.err); });
+        G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') errs.push(n.err - deviceDelay()); });
         var offset = medianOf(errs);
         var perfect = 0, good = 0, off = 0;
         G.notes.forEach(function (n) {
             if (!n.hit || typeof n.err !== 'number') { return; }
-            var e = Math.abs(n.err - offset);
-            n.state = e <= 0.06 ? 'perfect' : (e <= 0.12 ? 'good' : 'off');
+            var e = Math.abs((n.err - deviceDelay()) - offset);
+            n.state = e <= tolOn() ? 'perfect' : (e <= tolClose() ? 'good' : 'off');
             if (n.state === 'perfect') perfect++; else if (n.state === 'good') good++; else off++;
         });
         var denom = G.notes.length + G.extra;
@@ -470,10 +500,10 @@
     });
     window.addEventListener('resize', function () { resize(); render(); });
 
-    resize(); build(); buildLevelRow(); render();
+    resize(); build(); buildLevelRow(); refreshSettings(); render();
     requestAnimationFrame(function tick() { if (!G.playing) { G.now = 0; render(); } requestAnimationFrame(tick); });
 
-    window.__game = { G: G, STYLES: STYLES, start: start, tap: tap, pickLevel: pickLevel, build: build };
+    window.__game = { G: G, STYLES: STYLES, start: start, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol };
 })();
 </script>
 </body>
