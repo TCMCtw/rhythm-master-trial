@@ -180,6 +180,20 @@
     <p id="beatHint" class="euc-hint">每拍換一個節奏，一次 8 拍；4 格有 16 種、3 格有 8 種、6 格有 64 種。先按播放聽一次，再按自己打。</p>
 </div>
 
+<div class="container" id="vanishCard">
+    <h4 id="vanishTitle" style="margin: 0 0 10px 0; color: #f1c40f;">消失的節拍器</h4>
+
+    <div class="euc-row">
+        <label id="vanishBpmLbl">BPM 速度</label>
+        <div class="euc-stepper"><button id="vanishBMinus" type="button">−</button><span class="val" id="vanishBVal">90</span><button id="vanishBPlus" type="button">+</button></div>
+    </div>
+
+    <button id="vanishPlay" class="btn-play" type="button" onclick="vanishToggle()">▶ 開始（自己打）</button>
+    <button id="tapPadVanish" class="tap-pad" type="button" onclick="tapHit()">跟著打（點這裡）</button>
+    <p id="tapResultVanish" class="tap-result"></p>
+    <p id="vanishHint" class="euc-hint">節拍器先響 2 小節，然後消失 2 小節，再回來。消失時照樣打，最後看誤差有沒有變大。</p>
+</div>
+
 <footer>
     <span id="txtMade">設計：朱元雷（Gemini Studio，2026 年 2 月）</span><br>
     <span id="txtLicense">© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a></span><br>
@@ -239,6 +253,16 @@
             beatPlay: '▶ 播放',
             beatStop: '■ 停止',
             beatHint: '每拍換一個節奏，一次 8 拍；4 格有 16 種、3 格有 8 種、6 格有 64 種。先按播放聽一次，再按自己打。',
+            vanishTitle: '消失的節拍器',
+            vanishBpm: 'BPM 速度',
+            vanishStart: '▶ 開始（自己打）',
+            vanishStop: '■ 停止',
+            vanishHint: '節拍器先響 2 小節，然後消失 2 小節，再回來。消失時照樣打，最後看誤差有沒有變大。',
+            vanishPh1: '跟著打：節拍器響 2 小節',
+            vanishPh2: '節拍器消失了，繼續打',
+            vanishPh3: '節拍器回來了',
+            vanishOn: '有節拍器時',
+            vanishOff: '節拍器消失時',
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -283,6 +307,16 @@
             beatPlay: '▶ Play',
             beatStop: '■ Stop',
             beatHint: 'One new rhythm per beat, eight beats at a time; 16 patterns at 4 cells, 8 at 3 cells, 64 at 6 cells. Press play to hear it once, then tap it yourself.',
+            vanishTitle: 'Vanishing metronome',
+            vanishBpm: 'Tempo (BPM)',
+            vanishStart: '▶ Start (tap it yourself)',
+            vanishStop: '■ Stop',
+            vanishHint: 'The metronome plays two bars, disappears for two bars, then comes back. Keep tapping through the gap and see whether your error grows.',
+            vanishPh1: 'Tap along: metronome on for 2 bars',
+            vanishPh2: 'Metronome gone — keep going',
+            vanishPh3: 'Metronome back',
+            vanishOn: 'with metronome',
+            vanishOff: 'metronome gone',
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -340,6 +374,9 @@
         const bs = document.getElementById('beatSub');
         for (let i = 0; i < bs.options.length; i++) if (t.beatSubOpts[i]) bs.options[i].text = t.beatSubOpts[i];
         beatSetLabels();
+        document.getElementById('vanishTitle').innerText = t.vanishTitle;
+        document.getElementById('vanishBpmLbl').innerText = t.vanishBpm;
+        document.getElementById('vanishHint').innerText = t.vanishHint;
     }
 
     function toggleLang() {
@@ -660,7 +697,8 @@
     const TAP_IDS = {
         main: { btn: 'tapBtnMain', pad: 'tapPadMain', res: 'tapResultMain' },
         euc:  { btn: 'tapBtnEuc',  pad: 'tapPadEuc',  res: 'tapResultEuc' },
-        beat: { btn: 'beatTap',    pad: 'tapPadBeat', res: 'tapResultBeat' }
+        beat: { btn: 'beatTap',    pad: 'tapPadBeat', res: 'tapResultBeat' },
+        vanish: { btn: 'vanishPlay', pad: 'tapPadVanish', res: 'tapResultVanish' }
     };
     function tapPadEl(card) { return document.getElementById(TAP_IDS[card].pad); }
     function tapResultEl(card) { return document.getElementById(TAP_IDS[card].res); }
@@ -732,6 +770,7 @@
     function tapAbort() {
         tap.timers.forEach(clearTimeout); tap.timers = [];
         if (tap.card === 'beat') beatStop();
+        if (tap.card === 'vanish') vanishStop();
         tap.active = false;
         Object.keys(TAP_IDS).forEach(card => tapPadEl(card).classList.remove('on'));
         clearActiveSteps();
@@ -742,6 +781,7 @@
         const used = taps.map(() => false);
         let good = 0, fair = 0, off = 0, miss = 0;
         const errs = [];
+        const perHit = [];
         expected.forEach(exp => {
             let best = -1, bestErr = Infinity;
             taps.forEach((u, j) => {
@@ -750,16 +790,16 @@
                 if (e < bestErr) { bestErr = e; best = j; }
             });
             if (best >= 0 && bestErr <= 0.25) {
-                used[best] = true; errs.push(bestErr);
+                used[best] = true; errs.push(bestErr); perHit.push(bestErr);
                 if (bestErr <= 0.06) good++;
                 else if (bestErr <= 0.12) fair++;
                 else off++;
-            } else { miss++; }
+            } else { miss++; perHit.push(null); }
         });
         const extra = taps.filter((_, j) => !used[j]).length;
         const acc = expected.length ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / expected.length) : 0;
         const avg = errs.length ? Math.round(1000 * errs.reduce((a, b) => a + b, 0) / errs.length) : 0;
-        return { good, fair, off, miss, extra, acc, avg, total: expected.length };
+        return { good, fair, off, miss, extra, acc, avg, total: expected.length, perHit };
     }
 
     function tapFinish() {
@@ -776,6 +816,22 @@
         const done = tap.expected.filter(x => x <= now + 0.05);
         const r = scoreRun(done, tap.taps);
         if (card === 'beat') beatStop();
+        if (card === 'vanish') {
+            vanishStop();
+            const onErr = [], offErr = [];
+            done.forEach((x, i) => {
+                const e = r.perHit[i];
+                if (e === null || e === undefined) return;
+                (vanish.phases[i] === 'off' ? offErr : onErr).push(e);
+            });
+            const avgOf = arr => arr.length ? Math.round(1000 * arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+            tapResultEl(card).innerText =
+                t.tapAccuracy + ' ' + r.acc + '%　' +
+                t.vanishOn + ' ' + avgOf(onErr) + ' ms　' +
+                t.vanishOff + ' ' + avgOf(offErr) + ' ms　' +
+                t.tapMiss + ' ' + r.miss + t.tapTimes;
+            return;
+        }
         tapResultEl(card).innerText =
             t.tapAccuracy + ' ' + r.acc + '%　' +
             t.tapAvg + ' ' + r.avg + ' ms　' +
@@ -787,6 +843,7 @@
         if (isPlaying) { clearTimeout(timer); isPlaying = false; setPlayLabel(); }
         if (euc.playing) eucStop();
         if (beat.playing) beatStop();
+        if (vanish.running) vanishStop();
         if (tap.active) tapAbort();
     }
 
@@ -911,6 +968,67 @@
         }, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 250));
     }
 
+
+    // ---------- 消失的節拍器（第四張卡） ----------
+    const vanish = { bpm: 90, running: false, phases: [], timers: [] };
+
+    function vanishSetBpm(d) {
+        vanish.bpm = Math.max(40, Math.min(200, vanish.bpm + d));
+        document.getElementById('vanishBVal').innerText = vanish.bpm;
+    }
+
+    function vanishStop() {
+        vanish.timers.forEach(clearTimeout); vanish.timers = [];
+        vanish.running = false;
+        tapSetLabels();
+    }
+
+    function vanishToggle() {
+        if (vanish.running) { vanishStop(); if (tap.active && tap.card === 'vanish') tapAbort(); return; }
+        vanishStart();
+    }
+
+    function vanishStart() {
+        resumeAudio();
+        stopAllPlayback();
+        const bpm = vanish.bpm, beatDur = 60 / bpm;
+        const countIn = 4;              // one bar to get ready
+        const onBeats = 8;              // two bars with the metronome
+        const offBeats = 8;             // two bars without it
+        const total = countIn + onBeats + offBeats + onBeats;
+        const t0 = audioCtx.currentTime + 0.15;
+
+        tap.active = true; tap.card = 'vanish';
+        tap.expected = []; tap.taps = []; tap.timers = [];
+        vanish.phases = [];
+        vanish.running = true;
+        vanish.timers = [];
+        tapPadEl('vanish').classList.add('on');
+        tapResultEl('vanish').innerText = STRINGS[lang].vanishPh1;
+        tapSetLabels();
+
+        for (let i = 0; i < total; i++) {
+            const when = t0 + i * beatDur;
+            const inExercise = i >= countIn;
+            const k = i - countIn;
+            let phase = 'on';
+            if (inExercise && k >= onBeats && k < onBeats + offBeats) phase = 'off';
+            if (!inExercise || phase === 'on') {
+                createClick(audioCtx, 'highClick', when, (i % 4 === 0) ? 0.5 : 0.3, audioCtx.destination);
+            }
+            if (inExercise) { tap.expected.push(when); vanish.phases.push(phase); }
+        }
+
+        const t1 = t0 + countIn * beatDur;
+        const t2 = t1 + onBeats * beatDur;
+        const t3 = t2 + offBeats * beatDur;
+        const now = () => audioCtx.currentTime;
+        vanish.timers.push(setTimeout(() => { tapResultEl('vanish').innerText = STRINGS[lang].vanishPh1; }, Math.max(0, (t1 - now()) * 1000)));
+        vanish.timers.push(setTimeout(() => { tapResultEl('vanish').innerText = STRINGS[lang].vanishPh2; }, Math.max(0, (t2 - now()) * 1000)));
+        vanish.timers.push(setTimeout(() => { tapResultEl('vanish').innerText = STRINGS[lang].vanishPh3; }, Math.max(0, (t3 - now()) * 1000)));
+        vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - now()) * 1000) + 150));
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('eucKMinus').onclick = () => eucSetSize(-1, 0);
         document.getElementById('eucKPlus').onclick = () => eucSetSize(1, 0);
@@ -920,6 +1038,8 @@
         document.getElementById('eucBPlus').onclick = () => eucSetBpm(2);
         document.getElementById('beatBMinus').onclick = () => beatSetBpm(-2);
         document.getElementById('beatBPlus').onclick = () => beatSetBpm(2);
+        document.getElementById('vanishBMinus').onclick = () => vanishSetBpm(-2);
+        document.getElementById('vanishBPlus').onclick = () => vanishSetBpm(2);
         beatShowPreview();
     });
 
