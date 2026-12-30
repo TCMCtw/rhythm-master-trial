@@ -847,10 +847,10 @@
         tap.timers.push(setTimeout(tapFinish, Math.max(0, (tap.endAt - audioCtx.currentTime) * 1000) + 150));
     }
 
-    function tapHit(ev) {
+    function tapHit(ev, at) {
         if (ev && ev.preventDefault) ev.preventDefault();
         if (!tap.active) return;
-        tap.taps.push(audioCtx.currentTime);
+        tap.taps.push(typeof at === 'number' ? at : audioCtx.currentTime);
         createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, audioCtx.destination);
         const pad = tapPadEl(tap.card);
         pad.classList.add('hit');
@@ -1305,7 +1305,84 @@
 
 
     // ---------- 拍手輸入（麥克風，不用雲端） ----------
-    const clap = { on: false, stream: null, analyser: null, raf: null, last: 0, floor: 0.008 };
+    // Onsets are found in an AudioWorklet, block by block, so the tap time is the sample where the clap started
+    // rather than "the next animation frame after I noticed it".
+    const CLAP_WORKLET = `
+class ClapDetector extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.floor = 0.005;
+    this.last = -10;
+    this.prev = 0;
+  }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    let sum = 0, sumDiff = 0, first = -1;
+    for (let i = 0; i < ch.length; i++) {
+      const x = ch[i];
+      const d = x - this.prev;
+      this.prev = x;
+      sum += x * x;
+      sumDiff += d * d;
+      if (first < 0 && Math.abs(x) > 0.04) first = i;
+    }
+    const n = ch.length;
+    const rms = Math.sqrt(sum / n);
+    const diffRms = Math.sqrt(sumDiff / n);
+    this.floor = this.floor * 0.995 + rms * 0.005;
+    if (rms > Math.max(0.012, this.floor * 3) && (currentTime - this.last) > 0.1) {
+      this.last = currentTime;
+      const idx = first >= 0 ? first : 0;
+      this.port.postMessage({ t: currentTime + idx / sampleRate, rms: rms, hf: diffRms / Math.max(0.001, rms) });
+    }
+    return true;
+  }
+}
+registerProcessor('clap-detector', ClapDetector);
+`;
+    const clap = { on: false, stream: null, analyser: null, raf: null, node: null, last: 0, floor: 0.008, moduleLoaded: false, mode: 'worklet', debug: [] };
+
+    function clapWorkletUrl() {
+        if (!clap.url) clap.url = URL.createObjectURL(new Blob([CLAP_WORKLET], { type: 'application/javascript' }));
+        return clap.url;
+    }
+
+    async function clapAttach(stream) {
+        clap.stream = stream;
+        if (clap.mode === 'worklet' && audioCtx.audioWorklet) {
+            if (!clap.moduleLoaded) {
+                await audioCtx.audioWorklet.addModule(clapWorkletUrl());
+                clap.moduleLoaded = true;
+            }
+            const src = audioCtx.createMediaStreamSource(stream);
+            const node = new AudioWorkletNode(audioCtx, 'clap-detector');
+            node.port.onmessage = ev => {
+                const d = ev.data;
+                clap.debug.push({ t: d.t, hf: d.hf, rms: d.rms });
+                if (clap.debug.length > 200) clap.debug.shift();
+                if (d.hf < 0.30) return;                       // the page's own clicks are near-pure tones
+                if (audioCtx.currentTime - clap.last < 0.09) return;
+                clap.last = audioCtx.currentTime;
+                tapHit(null, d.t);
+            };
+            const sink = audioCtx.createGain();
+            sink.gain.value = 0;
+            src.connect(node);
+            node.connect(sink);
+            sink.connect(audioCtx.destination);
+            clap.node = node;
+            return;
+        }
+        // fallback: look at the analyser once per animation frame
+        const src = audioCtx.createMediaStreamSource(stream);
+        const an = audioCtx.createAnalyser();
+        an.fftSize = 1024;
+        an.smoothingTimeConstant = 0.2;
+        src.connect(an);
+        clap.analyser = an;
+        clapLoop();
+    }
 
     async function clapToggle() {
         if (clap.on) { clapStop(); return; }
@@ -1314,19 +1391,14 @@
                 audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
             });
             resumeAudio();
-            const src = audioCtx.createMediaStreamSource(stream);
-            const an = audioCtx.createAnalyser();
-            an.fftSize = 1024;
-            an.smoothingTimeConstant = 0.2;
-            src.connect(an);
-            clap.stream = stream; clap.analyser = an; clap.on = true;
+            await clapAttach(stream);
+            clap.on = true;
             document.getElementById('btnMic').classList.add('on');
             document.getElementById('btnMic').innerText = STRINGS[lang].micOn;
             document.getElementById('micLevel').classList.add('on');
             const note = document.getElementById('micNote');
             note.innerText = STRINGS[lang].micHint;
             note.style.display = 'block';
-            clapLoop();
         } catch (e) {
             document.getElementById('btnMic').innerText = STRINGS[lang].micDenied;
         }
@@ -1334,6 +1406,7 @@
 
     function clapStop() {
         if (clap.raf) cancelAnimationFrame(clap.raf);
+        if (clap.node) { try { clap.node.disconnect(); } catch (e) {} clap.node = null; }
         if (clap.stream) clap.stream.getTracks().forEach(t => t.stop());
         clap.on = false; clap.stream = null; clap.analyser = null;
         document.getElementById('btnMic').classList.remove('on');
@@ -1343,7 +1416,7 @@
     }
 
     function clapLoop() {
-        if (!clap.on) return;
+        if (!clap.analyser) return;
         const an = clap.analyser;
         const time = new Float32Array(an.fftSize);
         const freq = new Uint8Array(an.frequencyBinCount);
@@ -1353,25 +1426,16 @@
         const rms = Math.sqrt(sum / time.length);
         const bar = document.querySelector('#micLevel i');
         if (bar) bar.style.width = Math.min(100, Math.round(rms * 400)) + '%';
-
         const now = audioCtx.currentTime;
         if (rms > Math.max(0.02, clap.floor * 4) && now - clap.last > 0.12) {
             an.getByteFrequencyData(freq);
             const binHz = audioCtx.sampleRate / 2 / freq.length;
-            const peak = (lo, hi) => {
-                let best = 0;
-                for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) best = Math.max(best, freq[i]);
-                return best;
-            };
-            const band = (lo, hi) => {
-                let total = 0, n = 0;
-                for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) { total += freq[i]; n++; }
-                return n ? total / n : 0;
-            };
+            const peak = (lo, hi) => { let b = 0; for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) b = Math.max(b, freq[i]); return b; };
+            const band = (lo, hi) => { let t = 0, n = 0; for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) { t += freq[i]; n++; } return n ? t / n : 0; };
             const lowMax = peak(300, 1500), high = band(2000, 8000);
-            // a clap is broadband with plenty of 2-8 kHz energy; the page's own clicks are near-pure low tones
             if (high > 40 && high / Math.max(1, lowMax) > 0.45) {
                 clap.last = now;
+                clap.debug.push({ t: now, hf: high / Math.max(1, lowMax), rms });
                 tapHit();
             }
         }
