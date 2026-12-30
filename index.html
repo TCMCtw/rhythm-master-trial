@@ -38,6 +38,7 @@
         .tap-pad.on { display: block; }
         .tap-pad .pad-sub { display: block; font-size: 12px; font-weight: normal; opacity: 0.75; margin-top: 4px; }
         .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
+        .tap-result .ri { white-space: nowrap; }
         .tap-result { font-size: 14px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
         #beatGrid { margin: 10px 0 4px 0; }
         #appTitle, #eucTitle, #beatTitle, #vanishTitle, #echoTitle { font-size: 21px !important; line-height: 1.3; }
@@ -875,6 +876,10 @@
         tapSetLabels();
     }
 
+    function resultHTML(parts) {
+        return parts.filter(Boolean).map(p => '<span class="ri">' + p + '</span>').join('　');
+    }
+
     function medianOf(arr) {
         const a = arr.slice().sort((x, y) => x - y);
         if (!a.length) return 0;
@@ -946,22 +951,24 @@
             });
             const ms = arr => arr.length ? Math.round(1000 * medianOf(arr)) : 0;
             const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v);
-            tapResultEl(card).innerText =
-                t.tapAccuracy + ' ' + r.acc + '%　' +
-                t.vanishOn + ' ' + signed(ms(onS)) + ' ms　' +
-                t.vanishOff + ' ' + signed(ms(offS)) + ' ms　' +
-                t.tapMiss + ' ' + r.miss + t.tapTimes;
+            tapResultEl(card).innerHTML = resultHTML([
+                t.tapAccuracy + ' ' + r.acc + '%',
+                t.vanishOn + ' ' + signed(ms(onS)) + ' ms',
+                t.vanishOff + ' ' + signed(ms(offS)) + ' ms',
+                t.tapMiss + ' ' + r.miss + t.tapTimes
+            ]);
             return;
         }
         const offMs = Math.round(r.offset * 1000);
         const offNote = (Math.abs(offMs) >= 30)
             ? '　' + t.tapOffset + ' ' + (offMs > 0 ? t.tapLate : t.tapEarly) + ' ' + Math.abs(offMs) + ' ms' + t.tapRemoved
             : '';
-        tapResultEl(card).innerText =
-            t.tapAccuracy + ' ' + r.acc + '%　' +
-            t.tapAvg + ' ' + r.avg + ' ms' + offNote + '　' +
-            t.tapMiss + ' ' + r.miss + t.tapTimes + '　' +
-            t.tapExtra + ' ' + r.extra + t.tapTimes;
+        tapResultEl(card).innerHTML = resultHTML([
+            t.tapAccuracy + ' ' + r.acc + '%',
+            t.tapAvg + ' ' + r.avg + ' ms' + offNote,
+            t.tapMiss + ' ' + r.miss + t.tapTimes,
+            t.tapExtra + ' ' + r.extra + t.tapTimes
+        ]);
     }
 
     function stopAllPlayback() {
@@ -1296,7 +1303,10 @@
         const done = tap.expected.filter(x => x <= now + 0.05);
         const r = scoreRun(done, tap.taps);
         if (r.acc >= 70 && echo.level < echo.maxLevel) {
-            tapResultEl('echo').innerText = t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%　' + t.echoNext.replace('{m}', echo.level + 1);
+            tapResultEl('echo').innerHTML = resultHTML([
+                t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%',
+                t.echoNext.replace('{m}', echo.level + 1)
+            ]);
             const next = echo.level + 1;
             echo.timers.push(setTimeout(() => { if (echo.running) echoStart(next); }, 1700));
             return;
@@ -1305,9 +1315,9 @@
         tap.active = false;
         tapPadEl('echo').classList.remove('on');
         tapSetLabels();
-        tapResultEl('echo').innerText = (r.acc >= 70)
-            ? t.echoCleared.replace('{n}', echo.level) + '　' + t.tapAccuracy + ' ' + r.acc + '%'
-            : t.echoFail.replace('{n}', echo.level) + '　' + t.tapAccuracy + ' ' + r.acc + '%　' + t.tapAvg + ' ' + r.avg + ' ms';
+        tapResultEl('echo').innerHTML = (r.acc >= 70)
+            ? resultHTML([t.echoCleared.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%'])
+            : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']);
     }
 
 
