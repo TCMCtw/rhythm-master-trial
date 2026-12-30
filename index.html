@@ -38,6 +38,7 @@
         .tap-pad.on { display: block; }
         .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
         .tap-result { font-size: 12px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
+        #beatGrid { margin: 10px 0 4px 0; }
     </style>
     <!-- MP3 encoding: lamejs 1.2.1 (LGPL-3.0), https://github.com/zhuker/lamejs - see lamejs-LICENSE.txt -->
     <script src="lame.min.js"></script>
@@ -150,6 +151,35 @@
     <p id="eucHint" class="euc-hint">4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。</p>
 </div>
 
+<div class="container" id="beatCard">
+    <h4 id="beatTitle" style="margin: 0 0 10px 0; color: #f1c40f;">一拍節奏變化</h4>
+
+    <div class="controls" style="margin-top: 8px;">
+        <div>
+            <label id="beatSubLbl">每拍幾格</label>
+            <select id="beatSub" onchange="beatSetSub()">
+                <option value="4">4 格 · 16 分</option>
+                <option value="3">3 格 · 三連音</option>
+                <option value="6">6 格 · 六連音</option>
+            </select>
+        </div>
+        <div>
+            <label id="beatBpmLbl">BPM 速度</label>
+            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">90</span><button id="beatBPlus" type="button">+</button></div>
+        </div>
+    </div>
+
+    <div id="beatGrid" class="grid"></div>
+
+    <div class="play-row">
+        <button id="beatPlay" class="btn-play" type="button" onclick="beatTogglePlay()">▶ 播放</button>
+        <button id="beatTap" class="btn-tap" type="button" onclick="tapToggle('beat')">🎯 自己打（評分）</button>
+    </div>
+    <button id="tapPadBeat" class="tap-pad" type="button" onclick="tapHit()">跟著打（點這裡）</button>
+    <p id="tapResultBeat" class="tap-result"></p>
+    <p id="beatHint" class="euc-hint">每拍換一個節奏，一次 8 拍；4 格有 16 種、3 格有 8 種、6 格有 64 種。先按播放聽一次，再按自己打。</p>
+</div>
+
 <footer>
     <span id="txtMade">設計：朱元雷（Gemini Studio，2026 年 2 月）</span><br>
     <span id="txtLicense">© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a></span><br>
@@ -200,8 +230,15 @@
             tapAvg: '平均誤差',
             tapMiss: '沒打到',
             tapExtra: '多打',
-            tapTimes: '下',
+            tapTimes: ' 下',
             tapNoTaps: '沒有打到任何一下，再試一次。',
+            beatTitle: '一拍節奏變化',
+            beatSub: '每拍幾格',
+            beatSubOpts: ['4 格 · 16 分', '3 格 · 三連音', '6 格 · 六連音'],
+            beatBpm: 'BPM 速度',
+            beatPlay: '▶ 播放',
+            beatStop: '■ 停止',
+            beatHint: '每拍換一個節奏，一次 8 拍；4 格有 16 種、3 格有 8 種、6 格有 64 種。先按播放聽一次，再按自己打。',
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -239,6 +276,13 @@
             tapExtra: 'extra',
             tapTimes: '',
             tapNoTaps: 'No taps were recorded. Try again.',
+            beatTitle: 'One-beat rhythm drills',
+            beatSub: 'Cells per beat',
+            beatSubOpts: ['4 cells · 16ths', '3 cells · triplets', '6 cells · sextuplets'],
+            beatBpm: 'Tempo (BPM)',
+            beatPlay: '▶ Play',
+            beatStop: '■ Stop',
+            beatHint: 'One new rhythm per beat, eight beats at a time; 16 patterns at 4 cells, 8 at 3 cells, 64 at 6 cells. Press play to hear it once, then tap it yourself.',
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -289,6 +333,13 @@
         document.getElementById('tapBtnEuc').innerText = tap.active && tap.card === 'euc' ? t.tapStop : t.tapBtn;
         document.getElementById('tapPadMain').innerText = t.tapPad;
         document.getElementById('tapPadEuc').innerText = t.tapPad;
+        document.getElementById('beatTitle').innerText = t.beatTitle;
+        document.getElementById('beatSubLbl').innerText = t.beatSub;
+        document.getElementById('beatBpmLbl').innerText = t.beatBpm;
+        document.getElementById('beatHint').innerText = t.beatHint;
+        const bs = document.getElementById('beatSub');
+        for (let i = 0; i < bs.options.length; i++) if (t.beatSubOpts[i]) bs.options[i].text = t.beatSubOpts[i];
+        beatSetLabels();
     }
 
     function toggleLang() {
@@ -606,9 +657,14 @@
 
     function tapGridId(card) { return card === 'main' ? 'grid' : 'eucGrid'; }
     function tapPrefix(card) { return card === 'main' ? 's' : 'euc'; }
-    function tapPadEl(card) { return document.getElementById(card === 'main' ? 'tapPadMain' : 'tapPadEuc'); }
-    function tapResultEl(card) { return document.getElementById(card === 'main' ? 'tapResultMain' : 'tapResultEuc'); }
-    function tapBtnEl(card) { return document.getElementById(card === 'main' ? 'tapBtnMain' : 'tapBtnEuc'); }
+    const TAP_IDS = {
+        main: { btn: 'tapBtnMain', pad: 'tapPadMain', res: 'tapResultMain' },
+        euc:  { btn: 'tapBtnEuc',  pad: 'tapPadEuc',  res: 'tapResultEuc' },
+        beat: { btn: 'beatTap',    pad: 'tapPadBeat', res: 'tapResultBeat' }
+    };
+    function tapPadEl(card) { return document.getElementById(TAP_IDS[card].pad); }
+    function tapResultEl(card) { return document.getElementById(TAP_IDS[card].res); }
+    function tapBtnEl(card) { return document.getElementById(TAP_IDS[card].btn); }
 
     function clearActiveSteps() {
         document.querySelectorAll('.cell').forEach(c => c.classList.remove('active-step'));
@@ -616,10 +672,11 @@
 
     function tapSetLabels() {
         const t = STRINGS[lang];
-        tapBtnEl('main').innerText = (tap.active && tap.card === 'main') ? t.tapStop : t.tapBtn;
-        tapBtnEl('euc').innerText = (tap.active && tap.card === 'euc') ? t.tapStop : t.tapBtn;
-        tapPadEl('main').innerText = t.tapPad;
-        tapPadEl('euc').innerText = t.tapPad;
+        Object.keys(TAP_IDS).forEach(card => {
+            tapBtnEl(card).innerText = (tap.active && tap.card === card) ? t.tapStop : t.tapBtn;
+            tapPadEl(card).innerText = t.tapPad;
+        });
+        beatSetLabels();
     }
 
     function tapToggle(card) {
@@ -674,9 +731,9 @@
 
     function tapAbort() {
         tap.timers.forEach(clearTimeout); tap.timers = [];
+        if (tap.card === 'beat') beatStop();
         tap.active = false;
-        tapPadEl('main').classList.remove('on');
-        tapPadEl('euc').classList.remove('on');
+        Object.keys(TAP_IDS).forEach(card => tapPadEl(card).classList.remove('on'));
         clearActiveSteps();
         tapSetLabels();
     }
@@ -718,6 +775,7 @@
         const now = audioCtx.currentTime;
         const done = tap.expected.filter(x => x <= now + 0.05);
         const r = scoreRun(done, tap.taps);
+        if (card === 'beat') beatStop();
         tapResultEl(card).innerText =
             t.tapAccuracy + ' ' + r.acc + '%　' +
             t.tapAvg + ' ' + r.avg + ' ms　' +
@@ -728,7 +786,129 @@
     function stopAllPlayback() {
         if (isPlaying) { clearTimeout(timer); isPlaying = false; setPlayLabel(); }
         if (euc.playing) eucStop();
+        if (beat.playing) beatStop();
         if (tap.active) tapAbort();
+    }
+
+
+    // ---------- 一拍節奏變化（第三張卡） ----------
+    const beat = { sub: 4, bpm: 90, playing: false, patterns: [], preview: null, timers: [] };
+    const BEAT_COUNT = 8;
+
+    function beatPool(sub) {
+        const total = 1 << sub, out = [];
+        for (let m = 1; m < total; m++) {
+            const p = [];
+            for (let i = 0; i < sub; i++) p.push((m >> (sub - 1 - i)) & 1);
+            out.push(p);
+        }
+        return out;
+    }
+
+    function beatRandom(prev) {
+        const pool = beatPool(beat.sub);
+        let p = pool[Math.floor(Math.random() * pool.length)], guard = 0;
+        while (prev && guard++ < 50 && p.join('') === prev.join('')) {
+            p = pool[Math.floor(Math.random() * pool.length)];
+        }
+        return p;
+    }
+
+    function beatDraw(pat, activeCell) {
+        const g = document.getElementById('beatGrid');
+        g.style.gridTemplateColumns = 'repeat(' + beat.sub + ', 1fr)';
+        g.innerHTML = '';
+        for (let i = 0; i < beat.sub; i++) {
+            const c = document.createElement('div');
+            c.className = 'cell' + (pat[i] ? ' note' : '') + (activeCell === i ? ' active-step' : '');
+            c.id = 'beatc' + i;
+            c.innerText = pat[i] ? '1' : '0';
+            c.onclick = () => {
+                if (!pat[i]) return;
+                resumeAudio();
+                createClick(audioCtx, document.getElementById('strongSound').value, audioCtx.currentTime + 0.01, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+            };
+            g.appendChild(c);
+        }
+    }
+
+    function beatShowPreview() {
+        beat.preview = beatRandom(beat.preview);
+        beatDraw(beat.preview, -1);
+    }
+
+    function beatSetLabels() {
+        const el = document.getElementById('beatPlay');
+        if (el) el.innerText = beat.playing ? STRINGS[lang].beatStop : STRINGS[lang].beatPlay;
+        const bv = document.getElementById('beatBVal');
+        if (bv) bv.innerText = beat.bpm;
+    }
+
+    function beatSetSub() {
+        if (tap.active) tapAbort();
+        beatStop();
+        beat.sub = parseInt(document.getElementById('beatSub').value);
+        beatShowPreview();
+    }
+
+    function beatSetBpm(d) {
+        beat.bpm = Math.max(40, Math.min(200, beat.bpm + d));
+        beatSetLabels();
+    }
+
+    function beatStop() {
+        beat.timers.forEach(clearTimeout); beat.timers = [];
+        beat.playing = false;
+        beatSetLabels();
+    }
+
+    function beatTogglePlay() {
+        if (beat.playing) { beatStop(); return; }
+        beatRun(false);
+    }
+
+    function beatRun(scored) {
+        resumeAudio();
+        stopAllPlayback();
+        const sub = beat.sub, bpm = beat.bpm;
+        const beatDur = 60 / bpm, cellDur = beatDur / sub;
+        const countIn = 4;
+        beat.patterns = [];
+        for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
+        beat.playing = !scored;
+        beat.timers = [];
+        const t0 = audioCtx.currentTime + 0.15;
+        if (scored) {
+            tap.active = true; tap.card = 'beat';
+            tap.expected = []; tap.taps = []; tap.timers = [];
+            tapPadEl('beat').classList.add('on');
+            tapResultEl('beat').innerText = STRINGS[lang].tapReady;
+        }
+        tapSetLabels();
+
+        for (let b = 0; b < countIn + BEAT_COUNT; b++) {
+            const bt = t0 + b * beatDur;
+            createClick(audioCtx, 'highClick', bt, (b === 0) ? 0.5 : 0.3, audioCtx.destination);
+            const pi = b - countIn;
+            if (pi < 0) continue;
+            const pat = beat.patterns[pi];
+            beat.timers.push(setTimeout(() => beatDraw(pat, -1), Math.max(0, (bt - audioCtx.currentTime) * 1000)));
+            for (let c = 0; c < sub; c++) {
+                const when = bt + c * cellDur;
+                if (pat[c]) {
+                    if (scored) tap.expected.push(when);
+                    else createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+                }
+                beat.timers.push(setTimeout(() => {
+                    document.querySelectorAll('#beatGrid .cell').forEach(el => el.classList.remove('active-step'));
+                    const el = document.getElementById('beatc' + c); if (el) el.classList.add('active-step');
+                }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
+            }
+        }
+        const endAt = t0 + (countIn + BEAT_COUNT) * beatDur;
+        beat.timers.push(setTimeout(() => {
+            if (scored) tapFinish(); else beatStop();
+        }, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 250));
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -738,6 +918,9 @@
         document.getElementById('eucNPlus').onclick = () => eucSetSize(0, 1);
         document.getElementById('eucBMinus').onclick = () => eucSetBpm(-2);
         document.getElementById('eucBPlus').onclick = () => eucSetBpm(2);
+        document.getElementById('beatBMinus').onclick = () => beatSetBpm(-2);
+        document.getElementById('beatBPlus').onclick = () => beatSetBpm(2);
+        beatShowPreview();
     });
 
     document.addEventListener('DOMContentLoaded', () => { initGrid(latinStyles.son32); applyLang(); });
