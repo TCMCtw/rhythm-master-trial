@@ -227,6 +227,10 @@
     </div>
     <button id="tapPadBeat" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultBeat" class="tap-result"></p>
+    <div id="beatAfter" class="play-row" style="display: none;">
+        <button id="beatRetry" class="btn-play" type="button" onclick="beatRun(true)">重打（同一題）</button>
+        <button id="beatNextBtn" class="btn-play" type="button" onclick="beatNextPlay()">下一題</button>
+    </div>
     <p id="beatHint" class="euc-hint">每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。</p>
 </div>
 
@@ -326,7 +330,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.5 測試版',
+            txtVersion: 'v1.6 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -429,7 +433,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.5 test build',
+            txtVersion: 'v1.6 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -583,6 +587,8 @@
         document.getElementById('echoPlay').innerText = t.echoPlayBtn;
         document.getElementById('echoRetry').innerText = t.echoRetryBtn;
         document.getElementById('echoNext').innerText = t.echoNextBtn;
+        document.getElementById('beatRetry').innerText = t.echoRetryBtn;
+        document.getElementById('beatNextBtn').innerText = t.echoNextBtn;
         echoLevelFill();
         document.getElementById('btnMic').innerText = clap.on ? t.micOn : t.micOff;
     }
@@ -1103,11 +1109,15 @@
         clearActiveSteps();
         tapSetLabels();
         const t = STRINGS[lang];
-        if (!tap.taps.length) { tapResultEl(card).innerText = t.tapNoTaps; return; }
+        if (!tap.taps.length) {
+            tapResultEl(card).innerText = t.tapNoTaps;
+            if (card === 'beat') beatAfterShow(true);
+            return;
+        }
         const now = audioCtx.currentTime;
         const done = tap.expected.filter(x => x <= now + 0.05);
         const r = scoreRun(done, tap.taps);
-        if (card === 'beat') beatStop();
+        if (card === 'beat') { beatStop(); beatAfterShow(true); }
         if (card === 'vanish') {
             vanishStop();
             const onS = [], offS = [];
@@ -1273,6 +1283,17 @@
         tapResultEl('beat').innerText = '';
     }
 
+    function beatAfterShow(on) {
+        const el = document.getElementById('beatAfter');
+        if (el) el.style.display = on ? 'grid' : 'none';
+    }
+
+    function beatNextPlay() {
+        beatAfterShow(false);
+        beatNewSequence();
+        beatRun(false);
+    }
+
     function beatTapToggle() {
         if (tap.active && tap.card === 'beat') { tapAbort(); return; }
         beatRun(true);
@@ -1309,6 +1330,7 @@
             setRunMeta(mCells, mWant, sub, 'cmpBar');
         }
         if (scored) {
+            beatAfterShow(false);
             tap.active = true; tap.card = 'beat';
             tap.expected = []; tap.taps = []; tap.timers = [];
             tapPadEl('beat').classList.add('on');
@@ -1432,7 +1454,7 @@
     [[4, 2], [2, 2], [1, 1]].forEach(([st, maxBars]) => {
         for (let b = 1; b <= maxBars; b++) ECHO_LEVELS.push({ step: st, bars: b });
     });
-    const echo = { bpm: 80, level: 1, maxLevel: ECHO_LEVELS.length, running: false, pat: [], timers: [], mode: null };
+    const echo = { bpm: 80, level: 1, maxLevel: ECHO_LEVELS.length, running: false, pat: [], timers: [], mode: null, nextLevel: null };
 
     function echoCfg(level) {
         return ECHO_LEVELS[Math.max(0, Math.min(ECHO_LEVELS.length - 1, (level || echo.level) - 1))];
@@ -1504,6 +1526,7 @@
         if (tap.active && tap.card === 'echo') tapAbort();
         echoStop();
         echo.level = parseInt(document.getElementById('echoLevel').value) || 1;
+        echo.nextLevel = null;
         echoMakePattern();
         echoAfterShow(false);
         tapResultEl('echo').innerText = '';
@@ -1621,6 +1644,12 @@
     function echoNext() {
         if (tap.active && tap.card === 'echo') tapAbort();
         echoStop();
+        if (echo.nextLevel) {
+            echo.level = echo.nextLevel;
+            echo.nextLevel = null;
+            const sel = document.getElementById('echoLevel');
+            if (sel) sel.value = String(echo.level);
+        }
         echoMakePattern();
         echoAfterShow(false);
         echoPlayPattern();
@@ -1639,11 +1668,9 @@
         if (!tap.taps.length) { tapResultEl('echo').innerText = t.tapNoTaps; echoAfterShow(true); return; }
         if (r.acc >= 70 && echo.level < echo.maxLevel) {
             const next = echo.level + 1;
-            echo.level = next;
-            const sel = document.getElementById('echoLevel');
-            if (sel) sel.value = String(next);
+            echo.nextLevel = next;               // the level moves on when he presses 下一題
             tapResultEl('echo').innerHTML = resultHTML([
-                t.echoRound.replace('{n}', next - 1) + ' ' + r.acc + '%',
+                t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%',
                 t.echoNext.replace('{name}', STRINGS[lang].echoLevels[next - 1] || '')
             ]) + compareBlock(tap.taps);
             echoAfterShow(true);
