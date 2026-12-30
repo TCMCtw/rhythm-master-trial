@@ -45,6 +45,9 @@
     .stars i.on { color: #ffd166; text-shadow: 0 0 18px rgba(255,209,102,0.6); }
     #lvRow { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; justify-content: center; max-width: 620px; }
     #lvRow button { min-width: 0; width: auto; padding: 0 11px; height: 38px; font-size: 13px; margin-top: 0; }
+    #clearChart { width: 100%; max-width: 640px; margin-top: 8px; }
+    #clearChart .lbl { font-size: 11px; color: #9fb3d1; margin-bottom: 2px; }
+    #clearChart svg { display: block; width: 100%; height: 180px; background: #10182a; border-radius: 8px; }
     #setRow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; font-size: 12px; color: #9fb3d1; }
     #setRow .sbtn { width: auto; min-width: 0; height: 28px; padding: 0 10px; font-size: 12px; border-radius: 8px;
         background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
@@ -93,10 +96,11 @@
         <div class="big" id="clearAcc">100%</div>
         <p id="clearPass" class="rule"></p>
         <p id="clearLine"></p>
+        <div id="clearChart"></div>
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.6 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.7 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -307,6 +311,37 @@
         requestAnimationFrame(loop);
     }
 
+    function chartHTML() {
+        var box = document.getElementById('clearChart');
+        if (!box) return;
+        var pts = [];
+        G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') pts.push({ t: n.t, err: (n.err - deviceDelay()) * 1000, state: n.state }); });
+        if (pts.length < 2) { box.innerHTML = ''; return; }
+        var VW = Math.max(280, Math.round(box.clientWidth || 360)), VH = 180, ML = 42, MR = 10, MT = 12, MB = 12;
+        var plotW = VW - ML - MR, plotH = VH - MT - MB, midY = MT + plotH / 2;
+        var maxAbs = 0;
+        pts.forEach(function (p) { maxAbs = Math.max(maxAbs, Math.abs(p.err)); });
+        var range = Math.max(60, Math.ceil(maxAbs / 20) * 20);
+        var yOf = function (ms) { return midY + (ms / range) * (plotH / 2); };
+        var t0 = pts[0].t, t1 = pts[pts.length - 1].t, span = (t1 - t0) || 1;
+        var xOf = function (t) { return ML + ((t - t0) / span) * plotW; };
+        var spacing = plotW / Math.max(1, pts.length - 1);
+        var r = Math.max(3.5, Math.min(7, spacing * 0.3));
+        var COL = { perfect: '#57d9a3', good: '#a3e635', off: '#b06cf0' };
+        var g = '<div class="lbl">每一下一個點：中線＝剛好，往上＝早，往下＝晚（毫秒；已扣掉裝置延遲與整場偏移）</div>';
+        g += '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none">';
+        [-range, -range / 2, 0, range / 2, range].forEach(function (v) {
+            var y = yOf(v);
+            g += '<line x1="' + ML + '" y1="' + y.toFixed(1) + '" x2="' + (VW - MR) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? '#8fa3c0' : '#26314d') + '" stroke-width="' + (v === 0 ? 1.6 : 1) + '"/>';
+            g += '<text x="' + (ML - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#8fa3c0">' + (v > 0 ? '+' + v : String(v)) + '</text>';
+        });
+        pts.forEach(function (p) {
+            g += '<circle cx="' + xOf(p.t).toFixed(1) + '" cy="' + yOf(p.err).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (COL[p.state] || '#8fa3c0') + '"/>';
+        });
+        g += '</svg>';
+        box.innerHTML = g;
+    }
+
     function finish() {
         G.playing = false;
         var j = judgeAll();
@@ -326,6 +361,7 @@
         el.clearLine.textContent = line;
         el.btnNext.disabled = !(acc >= 70 && G.level < STYLES.length);
         el.btnNext.textContent = G.level < STYLES.length ? '下一關 →' : '全部打完了';
+        chartHTML();
         el.clearPanel.classList.add('on');
         render();
     }
