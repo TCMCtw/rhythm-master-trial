@@ -850,7 +850,9 @@
             const when = t0 + i * stepDur;
             const step = (i < countIn) ? (i % 16) : ((i - countIn) % n);
             if (step % 4 === 0) {
-                createClick(audioCtx, 'highClick', when, (i === 0) ? 0.5 : 0.3, audioCtx.destination);
+                // the four beats before the exercise sound different from the beats of the exercise
+                if (i < countIn) createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.32, audioCtx.destination);
+                else createClick(audioCtx, 'highClick', when, (step === 0) ? 0.5 : 0.3, audioCtx.destination);
             }
             if (i >= countIn && pat[step]) tap.expected.push(when);
             tap.timers.push(setTimeout(() => {
@@ -1121,7 +1123,8 @@
 
         for (let b = 0; b < countIn + BEAT_COUNT; b++) {
             const bt = t0 + b * beatDur;
-            createClick(audioCtx, 'highClick', bt, (b === 0) ? 0.5 : 0.3, audioCtx.destination);
+            if (b < countIn) createClick(audioCtx, 'lowClick', bt, (b === 0) ? 0.45 : 0.32, audioCtx.destination);
+            else createClick(audioCtx, 'highClick', bt, (b === countIn) ? 0.5 : 0.3, audioCtx.destination);
             const pi = b - countIn;
             if (pi < 0) continue;
             const pat = beat.patterns[pi];
@@ -1301,7 +1304,7 @@
         // gap
         for (let g = 0; g < gapSteps; g++) {
             const when = t0 + (totalSteps + g) * stepDur;
-            if (g % 4 === 0) createClick(audioCtx, 'highClick', when, 0.3, audioCtx.destination);
+            if (g % 4 === 0) createClick(audioCtx, 'lowClick', when, 0.32, audioCtx.destination);
             echo.timers.push(setTimeout(() => highlight(g, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
         // your turn
