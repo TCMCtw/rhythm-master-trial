@@ -43,7 +43,10 @@
         .tap-result .rw { display: block; white-space: normal; font-size: 13px; color: #d8d8d8; margin-top: 3px; }
         .tap-result { font-size: 14px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
         .cmp { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 8px; }
-        .cmp-legend { flex: 1 0 100%; display: block; font-size: 11px; color: #aaa; line-height: 1.4; white-space: normal; }
+        .cmp-legend { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11px; color: #aaa; line-height: 1.4; white-space: normal; }
+        .cmp-legend .lg { display: inline-flex; align-items: center; gap: 4px; }
+        .cmp-legend .lg i { display: block; width: 11px; height: 11px; border-radius: 2px; }
+        .cmp-legend .lg i.lg-gap { background: #2b2b2b; box-shadow: inset 0 -3px 0 #7fd8ff; }
         .cmp-grp { display: block; }
         .cmp-glab { display: block; font-size: 10px; color: #888; margin-bottom: 1px; }
         .cmp-pair { display: block; }
@@ -53,6 +56,10 @@
         .cmp-row i.o-on { background: #f1c40f; }
         .cmp-row i.o-off { background: #2b2b2b; border: 1px solid #3a3a3a; }
         .cmp-row i.p-hit { background: #2ecc71; }
+        .cmp-row i.p-near { background: #a3e635; }
+        .cmp-row i.p-early { background: #4aa3ff; }
+        .cmp-row i.p-late { background: #b06cf0; }
+        .cmp-row i.o-gap, .cmp-row i.p-gap { box-shadow: inset 0 -3px 0 #7fd8ff; }
         .cmp-row i.p-miss { background: #3a1f1f; border: 1px solid #c0392b; }
         .cmp-row i.p-extra { background: #e67e22; }
         .cmp-row i.p-off { background: #1c1c1c; }
@@ -330,7 +337,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.7 測試版',
+            txtVersion: 'v1.8 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -410,7 +417,8 @@
             echoCleared: '全部 {n} 關通過，很穩！',
             echoFail: '第 {n} 關再來一次會更順',
             echoLevelLbl: '關卡（每一關都可以直接選）',
-            cmpLegend: '上排是原題，下排是你打的：綠＝打對，紅＝漏打，橘＝多打',
+            cmpLegend: '上排是原題，下排是你打的',
+            cmpHit: '準', cmpNear: '差一點', cmpEarly: '早', cmpLate: '晚', cmpMiss: '漏打', cmpExtra: '多打', cmpGap: '節拍器消失',
             cmpCycle: '第 {n} 圈',
             cmpBar: '第 {n} 小節',
             echoLevels: ['1 · 四分音符，1 小節', '2 · 四分音符，2 小節',
@@ -433,7 +441,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.7 test build',
+            txtVersion: 'v1.8 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -513,7 +521,8 @@
             echoCleared: 'All {n} levels cleared - steady work!',
             echoFail: 'Round {n}: one more go will be smoother',
             echoLevelLbl: 'Level (any level can be picked directly)',
-            cmpLegend: 'Top row: the pattern. Bottom row: your taps - green = right, red = missed, orange = extra',
+            cmpLegend: 'Top row: the pattern. Bottom row: your taps',
+            cmpHit: 'on time', cmpNear: 'close', cmpEarly: 'early', cmpLate: 'late', cmpMiss: 'missed', cmpExtra: 'extra', cmpGap: 'metronome off',
             cmpCycle: 'cycle {n}',
             cmpBar: 'bar {n}',
             echoLevels: ['1 · quarter notes, 1 bar', '2 · quarter notes, 2 bars',
@@ -1024,37 +1033,59 @@
     // ---------- 原題 vs 我打的（每張 自己打 卡共用） ----------
     let runMeta = null;
 
-    function setRunMeta(cells, want, groupSize, labelKind) {
+    function setRunMeta(cells, want, groupSize, labelKind, gap) {
         const sp = cells.length > 1 ? Math.abs(cells[1] - cells[0]) : 0.15;
-        runMeta = { cells: cells, want: want, groupSize: groupSize, labelKind: labelKind, win: Math.max(0.05, sp * 0.45) };
+        runMeta = { cells: cells, want: want, groupSize: groupSize, labelKind: labelKind, gap: gap || null, win: Math.max(0.05, sp * 0.45) };
+    }
+
+    // colour states, in the same windows the score uses: on time <= 60 ms, close <= 120 ms off the run's own median
+    const CMP_ON = 0.06, CMP_CLOSE = 0.12;
+
+    function compareLegendHTML() {
+        const t = STRINGS[lang];
+        const items = [['p-hit', t.cmpHit], ['p-near', t.cmpNear], ['p-early', t.cmpEarly], ['p-late', t.cmpLate], ['p-miss', t.cmpMiss], ['p-extra', t.cmpExtra]];
+        let h = '<span class="cmp-legend"><span class="lg">' + t.cmpLegend + '</span>';
+        items.forEach(pair => { h += '<span class="lg"><i class="' + pair[0] + '"></i>' + pair[1] + '</span>'; });
+        if (runMeta && runMeta.gap && runMeta.gap.some(v => v)) h += '<span class="lg"><i class="lg-gap"></i>' + t.cmpGap + '</span>';
+        return h + '</span>';
     }
 
     function compareBlock(taps) {
         if (!runMeta || !runMeta.cells.length || !taps.length) return '';
         const t = STRINGS[lang], m = runMeta, lat = tapLatency();
         const used = taps.map(() => false);
-        const st = m.cells.map((cell, i) => {
+        const match = m.cells.map((cell, i) => {
             let best = -1, bestErr = Infinity;
             taps.forEach((u, j) => {
                 if (used[j]) return;
                 const e = Math.abs(u - (cell + lat));
                 if (e < bestErr) { bestErr = e; best = j; }
             });
-            if (best >= 0 && bestErr <= m.win) { used[best] = true; return m.want[i] ? 'hit' : 'extra'; }
-            return m.want[i] ? 'miss' : 'off';
+            if (best >= 0 && bestErr <= m.win) { used[best] = true; return { j: best, err: taps[best] - (cell + lat) }; }
+            return null;
+        });
+        const offset = medianOf(match.filter(v => v).map(v => v.err));
+        const st = match.map((v, i) => {
+            if (!v) return m.want[i] ? 'miss' : 'off';
+            if (!m.want[i]) return 'extra';
+            const r = v.err - offset;
+            if (Math.abs(r) <= CMP_ON) return 'hit';
+            if (Math.abs(r) <= CMP_CLOSE) return 'near';
+            return r < 0 ? 'early' : 'late';
         });
         const gs = Math.max(1, m.groupSize || m.cells.length);
         const groups = Math.ceil(m.cells.length / gs);
         let html = '<span class="cmp' + (gs > 16 ? ' wide' : '') + '">';
-        html += '<span class="cmp-legend">' + t.cmpLegend + '</span>';
+        html += compareLegendHTML();
         for (let g = 0; g < groups; g++) {
             const a = g * gs, b = Math.min(a + gs, m.cells.length);
             if (a >= b) break;
             html += '<span class="cmp-grp">';
             if (groups > 1 && m.labelKind) html += '<span class="cmp-glab">' + t[m.labelKind].replace('{n}', g + 1) + '</span>';
             html += '<span class="cmp-pair">';
-            html += '<span class="cmp-row">' + m.want.slice(a, b).map(w => '<i class="o-' + (w ? 'on' : 'off') + '"></i>').join('') + '</span>';
-            html += '<span class="cmp-row">' + st.slice(a, b).map(v => '<i class="p-' + v + '"></i>').join('') + '</span>';
+            const gapAt = i => !!(m.gap && m.gap[i]);
+            html += '<span class="cmp-row">' + m.want.slice(a, b).map((w, k) => '<i class="o-' + (w ? 'on' : 'off') + (gapAt(a + k) ? ' o-gap' : '') + '"></i>').join('') + '</span>';
+            html += '<span class="cmp-row">' + st.slice(a, b).map((v, k) => '<i class="p-' + v + (gapAt(a + k) ? ' p-gap' : '') + '"></i>').join('') + '</span>';
             html += '</span></span>';
         }
         return html + '</span>';
@@ -1443,7 +1474,7 @@
             }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
 
-        setRunMeta(tap.expected.slice(), tap.expected.map(() => 1), tap.expected.length, 'cmpBar');
+        setRunMeta(tap.expected.slice(), tap.expected.map(() => 1), tap.expected.length, 'cmpBar', vanish.phases.map(p => p === 'off' ? 1 : 0));
         vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - audioCtx.currentTime) * 1000) + 150));
     }
 
