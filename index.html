@@ -283,6 +283,8 @@
             tapStop: '■ 停止評分',
             tapPad: '跟著打（點這裡）',
             tapPadSub: '電腦可按空白鍵',
+            tapPadFine: '按空白鍵打',
+            tapPadFineSub: '也可以點這裡',
             tapReady: '預備 4 拍，然後跟著節拍打',
             tapAccuracy: '準確度',
             tapAvg: '平均誤差',
@@ -357,6 +359,8 @@
             tapStop: '■ Stop scoring',
             tapPad: 'Tap here',
             tapPadSub: 'on a computer, press the space bar',
+            tapPadFine: 'Press the space bar',
+            tapPadFineSub: 'or tap here',
             tapReady: 'Four beats to get ready, then tap with the beat',
             tapAccuracy: 'Accuracy',
             tapAvg: 'average error',
@@ -801,7 +805,10 @@
         const stop = { main: t.tapStop, euc: t.tapStop, beat: t.tapStop, vanish: t.vanishStop, echo: t.vanishStop };
         Object.keys(TAP_IDS).forEach(card => {
             tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : idle[card];
-            tapPadEl(card).innerHTML = '<span class="pad-main">' + t.tapPad + '</span><span class="pad-sub">' + t.tapPadSub + '</span>';
+            const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+            tapPadEl(card).innerHTML = fine
+                ? '<span class="pad-main">' + t.tapPadFine + '</span><span class="pad-sub">' + t.tapPadFineSub + '</span>'
+                : '<span class="pad-main">' + t.tapPad + '</span>';
         });
         beatSetLabels();
     }
