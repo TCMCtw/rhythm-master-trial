@@ -1344,6 +1344,8 @@
         document.getElementById('vanishBPlus').onclick = () => vanishSetBpm(2);
         document.getElementById('echoBMinus').onclick = () => echoSetBpm(-2);
         document.getElementById('echoBPlus').onclick = () => echoSetBpm(2);
+        beatShowPreview();
+        echoPreview();
         document.addEventListener('keydown', ev => {
             if (!tap.active) return;
             if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); tapHit(); }
