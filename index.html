@@ -262,10 +262,17 @@
 
     <div id="echoGrid" class="grid"></div>
 
-    <button id="echoPlay" class="btn-play" type="button" onclick="echoToggle()">▶ 開始</button>
+    <div class="play-row">
+        <button id="echoPlay" class="btn-play" type="button" onclick="echoPlayPattern()">▶ 播放（先聽）</button>
+        <button id="echoTapBtn" class="btn-play" type="button" onclick="echoTapBack()">🎯 打回去（評分）</button>
+    </div>
     <button id="tapPadEcho" class="tap-pad" type="button" onpointerdown="tapHit(event)">換你打（點這裡）</button>
     <p id="tapResultEcho" class="tap-result"></p>
-    <p id="echoHint" class="euc-hint">先聽，再打回去。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。過了就多一小節，每一關都可以直接選。</p>
+    <div id="echoAfter" class="play-row" style="display: none;">
+        <button id="echoRetry" class="btn-play" type="button" onclick="echoTapBack()">重打（同一題）</button>
+        <button id="echoNext" class="btn-play" type="button" onclick="echoNext()">下一題</button>
+    </div>
+    <p id="echoHint" class="euc-hint">先按「播放」聽 4 下預備拍＋題目，可以多聽幾次；再按「打回去」，一樣有 4 下預備拍，聽完題目換你打。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。</p>
 </div>
 
 <footer>
@@ -319,7 +326,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.4 測試版',
+            txtVersion: 'v1.5 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -386,7 +393,12 @@
             echoTitle: '聽了打回去',
             echoBpm: 'BPM 速度',
             echoStart: '▶ 開始',
-            echoHint: '先聽，再打回去。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。過了就多一小節，每一關都可以直接選。',
+            echoHint: '先按「播放」聽 4 下預備拍＋題目，可以多聽幾次；再按「打回去」，一樣有 4 下預備拍，聽完題目換你打。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。',
+            echoPlayBtn: '▶ 播放（先聽）',
+            echoTapBtnLbl: '🎯 打回去（評分）',
+            echoRetryBtn: '重打（同一題）',
+            echoNextBtn: '下一題',
+            echoHeard: '聽完了，按「打回去」換你打',
             echoListen: '先聽 {n} 小節',
             echoYourTurn: '換你打（{n} 小節）',
             echoRound: '第 {n} 關',
@@ -417,7 +429,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.4 test build',
+            txtVersion: 'v1.5 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -484,7 +496,12 @@
             echoTitle: 'Listen and tap it back',
             echoBpm: 'Tempo (BPM)',
             echoStart: '▶ Start',
-            echoHint: 'Listen, then tap it back. Five levels: quarter notes for 1 to 2 bars, eighths for 1 to 2 bars, then sixteenths for 1 bar. Each pass adds a bar; any level can be picked directly.',
+            echoHint: 'Press Play to hear four count-in beats and the pattern - listen as often as you like. Then press Tap it back: it also gives four count-in beats, plays the pattern, and then it is your turn. Five levels: quarter notes 1 to 2 bars, eighths 1 to 2 bars, then sixteenths for 1 bar. Any level can be picked directly.',
+            echoPlayBtn: '▶ Play (listen)',
+            echoTapBtnLbl: '🎯 Tap it back (scored)',
+            echoRetryBtn: 'Retry (same)',
+            echoNextBtn: 'New pattern',
+            echoHeard: 'Heard it - press Tap it back when ready',
             echoListen: 'Listen to {n} bar(s)',
             echoYourTurn: 'Your turn ({n} bar(s))',
             echoRound: 'Round {n}',
@@ -563,6 +580,9 @@
         document.getElementById('echoBpmLbl').innerText = t.echoBpm;
         document.getElementById('echoHint').innerText = t.echoHint;
         document.getElementById('echoLevelLbl').innerText = t.echoLevelLbl;
+        document.getElementById('echoPlay').innerText = t.echoPlayBtn;
+        document.getElementById('echoRetry').innerText = t.echoRetryBtn;
+        document.getElementById('echoNext').innerText = t.echoNextBtn;
         echoLevelFill();
         document.getElementById('btnMic').innerText = clap.on ? t.micOn : t.micOff;
     }
@@ -887,7 +907,7 @@
         euc:  { btn: 'tapBtnEuc',  pad: 'tapPadEuc',  res: 'tapResultEuc' },
         beat: { btn: 'beatTap',    pad: 'tapPadBeat', res: 'tapResultBeat' },
         vanish: { btn: 'vanishPlay', pad: 'tapPadVanish', res: 'tapResultVanish' },
-        echo: { btn: 'echoPlay', pad: 'tapPadEcho', res: 'tapResultEcho' }
+        echo: { btn: 'echoTapBtn', pad: 'tapPadEcho', res: 'tapResultEcho' }
     };
     function tapPadEl(card) { return document.getElementById(TAP_IDS[card].pad); }
     function tapResultEl(card) { return document.getElementById(TAP_IDS[card].res); }
@@ -899,7 +919,7 @@
 
     function tapSetLabels() {
         const t = STRINGS[lang];
-        const idle = { main: t.tapBtn, euc: t.tapBtn, beat: t.beatTapBtn, vanish: t.vanishStart, echo: t.echoStart };
+        const idle = { main: t.tapBtn, euc: t.tapBtn, beat: t.beatTapBtn, vanish: t.vanishStart, echo: t.echoTapBtnLbl };
         const stop = { main: t.tapStop, euc: t.tapStop, beat: t.tapStop, vanish: t.vanishStop, echo: t.vanishStop };
         Object.keys(TAP_IDS).forEach(card => {
             tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : idle[card];
@@ -1229,7 +1249,6 @@
         beat.patterns = [];
         beat.seqSub = null;
         beatShowPreview();
-        echoPreview();
     }
 
     function beatSetBpm(d) {
@@ -1409,12 +1428,15 @@
 
     // ---------- 聽了打回去（第五張卡） ----------
     // Levels: quarter notes 1-2 bars, eighths 1-2 bars, sixteenths 1 bar only.
-    // Passing a level adds one bar; after 2 bars the subdivision gets finer and the count drops back to 1.
     const ECHO_LEVELS = [];
     [[4, 2], [2, 2], [1, 1]].forEach(([st, maxBars]) => {
         for (let b = 1; b <= maxBars; b++) ECHO_LEVELS.push({ step: st, bars: b });
     });
-    const echo = { bpm: 80, level: 1, maxLevel: ECHO_LEVELS.length, running: false, pat: [], timers: [] };
+    const echo = { bpm: 80, level: 1, maxLevel: ECHO_LEVELS.length, running: false, pat: [], timers: [], mode: null };
+
+    function echoCfg(level) {
+        return ECHO_LEVELS[Math.max(0, Math.min(ECHO_LEVELS.length - 1, (level || echo.level) - 1))];
+    }
 
     function echoRandomBar(step) {
         step = step || 1;
@@ -1444,10 +1466,24 @@
         }
     }
 
-    function echoPreview() {
-        if (echo.pat.length) return;
-        echo.pat = echoRandomBar();
+    function echoHighlight(step, showPattern) {
+        document.querySelectorAll('#echoGrid .cell').forEach(el => el.classList.remove('active-step'));
+        const el = document.getElementById('echoc' + step);
+        if (el) el.classList.add('active-step');
+        if (!showPattern) document.querySelectorAll('#echoGrid .cell').forEach(x => { x.classList.remove('note'); x.innerText = ''; });
+    }
+
+    function echoMakePattern() {
+        const cfg = echoCfg(echo.level);
+        echo.pat = [];
+        for (let b = 0; b < cfg.bars; b++) echo.pat = echo.pat.concat(echoRandomBar(cfg.step));
         echoDraw(-1, true);
+        return echo.pat;
+    }
+
+    function echoAfterShow(on) {
+        const el = document.getElementById('echoAfter');
+        if (el) el.style.display = on ? 'grid' : 'none';
     }
 
     function echoLevelFill() {
@@ -1468,8 +1504,8 @@
         if (tap.active && tap.card === 'echo') tapAbort();
         echoStop();
         echo.level = parseInt(document.getElementById('echoLevel').value) || 1;
-        echo.pat = [];
-        echoPreview();
+        echoMakePattern();
+        echoAfterShow(false);
         tapResultEl('echo').innerText = '';
     }
 
@@ -1482,65 +1518,94 @@
         stopRunAudio();
         echo.timers.forEach(clearTimeout); echo.timers = [];
         echo.running = false;
+        echo.mode = null;
         tapSetLabels();
     }
 
-    function echoToggle() {
+    // 播放: four count-in beats in the count-in sound, then the pattern. No scoring; press it as often as you like.
+    function echoPlayPattern() {
         if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
-        echoStart(1);
-    }
-
-    function echoStart(level) {
         resumeAudio();
         stopAllPlayback();
         stopRunAudio();
         runGain = newRunGain();
-        echo.level = level;
-        echo.running = true;
+        if (!echo.pat.length) echoMakePattern();
+        echo.running = true; echo.mode = 'listen';
         echo.timers = [];
-        const cfg = ECHO_LEVELS[Math.max(0, Math.min(ECHO_LEVELS.length - 1, level - 1))];
-        const bars = cfg.bars, bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
-        echo.pat = [];
-        for (let b = 0; b < bars; b++) echo.pat = echo.pat.concat(echoRandomBar(cfg.step));
-        const totalSteps = echo.pat.length;
-        const gapSteps = 4;                       // one beat of silence to get set
+        echoAfterShow(false);
+        const bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
+        const totalSteps = echo.pat.length, bars = Math.round(totalSteps / 16);
+        const countInSteps = 16;                     // four beats of the distinct count-in click
+        const t0 = audioCtx.currentTime + 0.2;
+        tapResultEl('echo').innerText = STRINGS[lang].echoListen.replace('{n}', bars);
+        echoDraw(-1, true);
+        tapSetLabels();
+        for (let s = 0; s < countInSteps; s++) {
+            const when = t0 + s * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'lowClick', when, (s === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+        }
+        for (let s = 0; s < totalSteps; s++) {
+            const when = t0 + (countInSteps + s) * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+            if (echo.pat[s]) createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
+            echo.timers.push(setTimeout(() => echoHighlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        echo.timers.push(setTimeout(() => {
+            echoStop();
+            echoDraw(-1, true);
+            tapResultEl('echo').innerText = STRINGS[lang].echoHeard;
+        }, Math.max(0, (t0 + (countInSteps + totalSteps) * stepDur - audioCtx.currentTime) * 1000) + 120));
+    }
+
+    // 打回去: four count-in beats, the pattern once, one count-in beat to get set, then the scored taps.
+    function echoTapBack() {
+        if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        resumeAudio();
+        stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
+        if (!echo.pat.length) echoMakePattern();
+        echo.running = true; echo.mode = 'tap';
+        echo.timers = [];
+        const bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
+        const totalSteps = echo.pat.length, bars = Math.round(totalSteps / 16);
+        const countInSteps = 16, gapSteps = 4;
         const t0 = audioCtx.currentTime + 0.2;
 
         tap.active = true; tap.card = 'echo';
         tap.expected = []; tap.taps = []; tap.timers = [];
         tapPadEl('echo').classList.add('on');
         tapResultEl('echo').innerText = STRINGS[lang].echoListen.replace('{n}', bars);
+        echoAfterShow(false);
         tapSetLabels();
         echoDraw(-1, true);
 
-        const highlight = (step, showPattern) => {
-            document.querySelectorAll('#echoGrid .cell').forEach(el => el.classList.remove('active-step'));
-            const el = document.getElementById('echoc' + step);
-            if (el) el.classList.add('active-step');
-            if (!showPattern) document.querySelectorAll('#echoGrid .cell').forEach(x => { x.classList.remove('note'); x.innerText = ''; });
-        };
-
-        // listen
-        for (let s = 0; s < totalSteps; s++) {
+        for (let s = 0; s < countInSteps; s++) {
             const when = t0 + s * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'lowClick', when, (s === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+        }
+        for (let s = 0; s < totalSteps; s++) {
+            const when = t0 + (countInSteps + s) * stepDur;
             if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
             if (echo.pat[s]) createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
-            echo.timers.push(setTimeout(() => highlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+            echo.timers.push(setTimeout(() => echoHighlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
-        // gap
+        const gapAt = countInSteps + totalSteps;
         for (let g = 0; g < gapSteps; g++) {
-            const when = t0 + (totalSteps + g) * stepDur;
+            const when = t0 + (gapAt + g) * stepDur;
             if (g % 4 === 0) createClick(audioCtx, 'lowClick', when, 0.32, (runGain || audioCtx.destination));
-            echo.timers.push(setTimeout(() => highlight(g, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+            echo.timers.push(setTimeout(() => echoHighlight(g, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
-        // your turn
-        const tapStart = totalSteps + gapSteps;
-        echo.timers.push(setTimeout(() => { tapResultEl('echo').innerText = STRINGS[lang].echoYourTurn.replace('{n}', bars); echoDraw(-1, false); }, Math.max(0, (t0 + tapStart * stepDur - audioCtx.currentTime) * 1000)));
+        const tapStart = gapAt + gapSteps;
+        echo.timers.push(setTimeout(() => {
+            tapResultEl('echo').innerText = STRINGS[lang].echoYourTurn.replace('{n}', bars);
+            echoDraw(-1, false);
+        }, Math.max(0, (t0 + tapStart * stepDur - audioCtx.currentTime) * 1000)));
         for (let s = 0; s < totalSteps; s++) {
             const when = t0 + (tapStart + s) * stepDur;
             if (s % 4 === 0) createClick(audioCtx, 'highClick', when, 0.3, (runGain || audioCtx.destination));
             if (echo.pat[s]) tap.expected.push(when);
-            echo.timers.push(setTimeout(() => highlight(s, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+            echo.timers.push(setTimeout(() => echoHighlight(s, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
         const eCells = [], eWant = [];
         for (let s = 0; s < totalSteps; s++) {
@@ -1552,30 +1617,42 @@
         echo.timers.push(setTimeout(echoRoundEnd, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 200));
     }
 
+    // 下一題: a new pattern at the current level, played straight away so he can hear it.
+    function echoNext() {
+        if (tap.active && tap.card === 'echo') tapAbort();
+        echoStop();
+        echoMakePattern();
+        echoAfterShow(false);
+        echoPlayPattern();
+    }
+
     function echoRoundEnd() {
         if (!echo.running) return;
         const t = STRINGS[lang];
         const now = audioCtx.currentTime;
         const done = tap.expected.filter(x => x <= now + 0.05);
         const r = scoreRun(done, tap.taps);
-        if (r.acc >= 70 && echo.level < echo.maxLevel) {
-            const next = echo.level + 1;
-            tapResultEl('echo').innerHTML = resultHTML([
-                t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%',
-                t.echoNext.replace('{name}', STRINGS[lang].echoLevels[next - 1] || '')
-            ]) + compareBlock(tap.taps);
-            const sel = document.getElementById('echoLevel');
-            if (sel) sel.value = String(next);
-            echo.timers.push(setTimeout(() => { if (echo.running) echoStart(next); }, 1700));
-            return;
-        }
         echoStop();
         tap.active = false;
         tapPadEl('echo').classList.remove('on');
         tapSetLabels();
+        if (!tap.taps.length) { tapResultEl('echo').innerText = t.tapNoTaps; echoAfterShow(true); return; }
+        if (r.acc >= 70 && echo.level < echo.maxLevel) {
+            const next = echo.level + 1;
+            echo.level = next;
+            const sel = document.getElementById('echoLevel');
+            if (sel) sel.value = String(next);
+            tapResultEl('echo').innerHTML = resultHTML([
+                t.echoRound.replace('{n}', next - 1) + ' ' + r.acc + '%',
+                t.echoNext.replace('{name}', STRINGS[lang].echoLevels[next - 1] || '')
+            ]) + compareBlock(tap.taps);
+            echoAfterShow(true);
+            return;
+        }
         tapResultEl('echo').innerHTML = (r.acc >= 70)
             ? resultHTML([t.echoCleared.replace('{n}', echo.maxLevel), t.tapAccuracy + ' ' + r.acc + '%']) + compareBlock(tap.taps)
             : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']) + compareBlock(tap.taps);
+        echoAfterShow(true);
     }
 
 
@@ -1733,7 +1810,7 @@ registerProcessor('clap-detector', ClapDetector);
         document.getElementById('echoBPlus').onclick = () => echoSetBpm(2);
         echoLevelFill();
         beatShowPreview();
-        echoPreview();
+        echoMakePattern();
         document.addEventListener('keydown', ev => {
             if (!tap.active) return;
             if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); tapHit(); }
