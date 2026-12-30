@@ -201,7 +201,7 @@
             for (var i = 0; i < 16; i++) {
                 if (!cfg.pat[i]) continue;
                 var t = countIn + b * 4 * beat + i * step;
-                notes.push({ t: t, lane: (i % 4), hit: false, missed: false, judge: '', accent: (i % 4 === 0) });
+                notes.push({ t: t, lane: (notes.length % 4), hit: false, missed: false, judge: '', accent: (i % 4 === 0) });
             }
         }
         return { notes: notes, countIn: countIn, beat: beat, cfg: cfg, endAt: notes.length ? notes[notes.length - 1].t + 1.6 : countIn + 2 };
