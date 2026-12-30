@@ -36,6 +36,7 @@
         .btn-tap { background: #8e44ad; color: #fff; height: 45px; font-size: 13px; margin-top: 8px; }
         .tap-pad { display: none; background: #34495e; color: #fff; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #7f8c8d; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
         .tap-pad.on { display: block; }
+        .tap-pad .pad-sub { display: block; font-size: 12px; font-weight: normal; opacity: 0.75; margin-top: 4px; }
         .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
         .tap-result { font-size: 14px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
         #beatGrid { margin: 10px 0 4px 0; }
@@ -265,6 +266,7 @@
             tapBtn: '🎯 自己打（評分）',
             tapStop: '■ 停止評分',
             tapPad: '跟著打（點這裡）',
+            tapPadSub: '電腦可按空白鍵',
             tapReady: '預備 4 拍，然後跟著節拍打',
             tapAccuracy: '準確度',
             tapAvg: '平均誤差',
@@ -337,6 +339,7 @@
             tapBtn: '🎯 Tap it yourself',
             tapStop: '■ Stop scoring',
             tapPad: 'Tap here',
+            tapPadSub: 'on a computer, press the space bar',
             tapReady: 'Four beats to get ready, then tap with the beat',
             tapAccuracy: 'Accuracy',
             tapAvg: 'average error',
@@ -425,10 +428,7 @@
         document.getElementById('eucHint').innerText = t.eucHint;
         eucSetLabel();
         eucRender();
-        document.getElementById('tapBtnMain').innerText = tap.active && tap.card === 'main' ? t.tapStop : t.tapBtn;
-        document.getElementById('tapBtnEuc').innerText = tap.active && tap.card === 'euc' ? t.tapStop : t.tapBtn;
-        document.getElementById('tapPadMain').innerText = t.tapPad;
-        document.getElementById('tapPadEuc').innerText = t.tapPad;
+        tapSetLabels();
         document.getElementById('beatTitle').innerText = t.beatTitle;
         document.getElementById('beatSubLbl').innerText = t.beatSub;
         document.getElementById('beatBpmLbl').innerText = t.beatBpm;
@@ -781,7 +781,7 @@
         const stop = { main: t.tapStop, euc: t.tapStop, beat: t.tapStop, vanish: t.vanishStop, echo: t.vanishStop };
         Object.keys(TAP_IDS).forEach(card => {
             tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : idle[card];
-            tapPadEl(card).innerText = t.tapPad;
+            tapPadEl(card).innerHTML = '<span class="pad-main">' + t.tapPad + '</span><span class="pad-sub">' + t.tapPadSub + '</span>';
         });
         beatSetLabels();
     }
