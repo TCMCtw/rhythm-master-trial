@@ -129,6 +129,7 @@
         perfect: 0,
         good: 0,
         miss: 0,
+        extra: 0,
         total: 0,
         lastTs: 0,
         fx: [],
@@ -217,7 +218,7 @@
         G.beat = b.beat;
         G.endAt = b.endAt;
         G.total = b.notes.length;
-        G.perfect = 0; G.good = 0; G.miss = 0; G.combo = 0; G.maxCombo = 0;
+        G.perfect = 0; G.good = 0; G.miss = 0; G.extra = 0; G.combo = 0; G.maxCombo = 0;
         G.fx = [];
         G.playing = false; G.started = false;
         el.combo.classList.remove('on', 'pop');
@@ -278,16 +279,21 @@
         requestAnimationFrame(loop);
     }
 
+    function accuracy() {
+        var denom = G.total + (G.extra || 0);
+        return denom ? Math.round(100 * (G.perfect + G.good * 0.6) / denom) : 100;
+    }
+
     function finish() {
         G.playing = false;
-        var acc = G.total ? Math.round(100 * (G.perfect + G.good * 0.6) / G.total) : 0;
+        var acc = G.total ? accuracy() : 0;
         el.acc.textContent = '準確度 ' + acc + '%';
         var stars = acc >= 95 ? 3 : (acc >= 85 ? 2 : (acc >= 70 ? 1 : 0));
         var kids = el.clearStars.children;
         for (var i = 0; i < kids.length; i++) kids[i].className = (i < stars) ? 'on' : '';
         el.clearAcc.textContent = acc + '%';
         el.clearTitle.textContent = acc >= 70 ? '過關！' : '再來一次會更順';
-        var line = 'COMBO 最高 ' + G.maxCombo + '　完美 ' + G.perfect + '　不錯 ' + G.good + '　漏掉 ' + G.miss;
+        var line = 'COMBO 最高 ' + G.maxCombo + '　完美 ' + G.perfect + '　不錯 ' + G.good + '　漏掉 ' + G.miss + '　多打 ' + G.extra;
         if (acc >= 70 && G.level < LEVELS.length && G.unlocked <= G.level) {
             G.unlocked = Math.min(LEVELS.length, G.level + 1);
             try { localStorage.setItem('rmGameUnlocked', String(G.unlocked)); } catch (e) {}
@@ -332,8 +338,12 @@
         el.tapZone.classList.add('hit');
         setTimeout(function () { el.tapZone.classList.remove('hit'); }, 90);
         if (!best || bestErr > 0.15) {
-            // an early tap with nothing near: no penalty, just a soft tick
-            if (audio) blip(300, audio.currentTime + 0.001, 0.05, 0.06, 'sine');
+            // a tap with no note near it counts the same as a missed note
+            G.extra++;
+            G.combo = 0;
+            updateCombo(true);
+            if (audio) blip(300, audio.currentTime + 0.001, 0.05, 0.08, 'sine');
+            el.acc.textContent = '準確度 ' + accuracy() + '%';
             return;
         }
         best.hit = true;
@@ -344,8 +354,7 @@
         updateCombo();
         showJudge(best.judge === 'perfect' ? '完美' : '不錯', best.judge === 'perfect' ? '#ffd166' : '#57d9a3');
         G.fx.push({ t: 0, x: W / 2, y: judgeY(), color: best.judge === 'perfect' ? '#ffd166' : '#57d9a3' });
-        var acc = G.total ? Math.round(100 * (G.perfect + G.good * 0.6) / G.total) : 100;
-        el.acc.textContent = '準確度 ' + acc + '%';
+        el.acc.textContent = '準確度 ' + accuracy() + '%';
     }
 
     // ---------- drawing ----------
