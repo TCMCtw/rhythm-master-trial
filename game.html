@@ -100,7 +100,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.10 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.11 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -392,15 +392,14 @@
         // the whole run is paired at the end, from the press times alone: a drifted press takes the note it is
         // nearest to that nobody has taken yet, so one loose press can never turn into a miss plus an extra
         var taps = (G.taps || []).slice().sort(function (a, b) { return a.at - b.at; });
-        taps.forEach(function (tp) {
-            var best = -1, bestD = 0.35;
-            notes.forEach(function (n, i) {
-                if (assigned[i]) return;
-                var d = Math.abs(tp.at - n.t);
-                if (d < bestD) { bestD = d; best = i; }
-            });
-            if (best >= 0) assigned[best] = tp; else freeTaps.push(tp);
+        // both lists are in time order, so the pairing walks forward: each note takes the next press that is
+        // within a third of a second. A press a little late for its own note can never steal the following note.
+        var j = 0;
+        notes.forEach(function (n, i) {
+            while (j < taps.length && taps[j].at < n.t - 0.35) { freeTaps.push(taps[j]); j++; }
+            if (j < taps.length && Math.abs(taps[j].at - n.t) <= 0.35) { assigned[i] = taps[j]; j++; }
         });
+        while (j < taps.length) { freeTaps.push(taps[j]); j++; }
         var errs = [];
         notes.forEach(function (n, i) { if (assigned[i]) errs.push(assigned[i].at - n.t - deviceDelay()); });
         var offset = medianOf(errs);
