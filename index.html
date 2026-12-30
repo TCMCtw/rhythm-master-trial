@@ -347,7 +347,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.18 測試版',
+            txtVersion: 'v1.19 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -452,7 +452,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.18 test build',
+            txtVersion: 'v1.19 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1218,7 +1218,8 @@
             return;
         }
         const now = audioCtx.currentTime;
-        const r = matchAndScore(tap.taps, now + 0.05);
+        const finished = !tap.endAt || now >= tap.endAt - 0.08;
+        const r = matchAndScore(tap.taps, finished ? Infinity : now + 0.05);
         if (card === 'beat') { beatStop(); beatAfterShow(true); }
         if (card === 'vanish') {
             vanishStop();
@@ -1466,6 +1467,7 @@
             }
         }
         const endAt = t0 + (countIn + BEAT_COUNT) * beatDur;
+        if (scored) tap.endAt = endAt;
         beat.timers.push(setTimeout(() => {
             if (scored) tapFinish(); else beatStop();
         }, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 250));
@@ -1554,6 +1556,7 @@
             }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
 
+        tap.endAt = t0 + total * beatDur;
         setRunMeta(tap.expected.slice(), tap.expected.map(() => 1), 4, 'cmpBar', vanish.phases.map(p => p === 'off' ? 1 : 0), true);
         vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - audioCtx.currentTime) * 1000) + 150));
     }
@@ -1742,6 +1745,7 @@
         }
         setRunMeta(eCells, eWant, 16, 'cmpBar');
         const endAt = t0 + (tapStart + totalSteps) * stepDur;
+        tap.endAt = endAt;
         echo.timers.push(setTimeout(echoRoundEnd, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 200));
     }
 
@@ -1764,7 +1768,8 @@
         if (!echo.running) return;
         const t = STRINGS[lang];
         const now = audioCtx.currentTime;
-        const r = matchAndScore(tap.taps, now + 0.05);
+        const finished = !tap.endAt || now >= tap.endAt - 0.08;
+        const r = matchAndScore(tap.taps, finished ? Infinity : now + 0.05);
         echoStop();
         tap.active = false;
         tapPadEl('echo').classList.remove('on');
