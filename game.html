@@ -100,7 +100,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.12 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.13 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -315,7 +315,8 @@
         var box = document.getElementById('clearChart');
         if (!box) return;
         var pts = [];
-        G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') pts.push({ t: n.t, err: (n.err - deviceDelay()) * 1000, state: n.state }); });
+        var off = G.judgeOffset || 0;
+        G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') pts.push({ t: n.t, err: (n.err - deviceDelay() - off) * 1000, state: n.state }); });
         if (pts.length < 2) { box.innerHTML = ''; return; }
         var VW = Math.max(280, Math.round(box.clientWidth || 360)), VH = 180, ML = 42, MR = 10, MT = 12, MB = 12;
         var plotW = VW - ML - MR, plotH = VH - MT - MB, midY = MT + plotH / 2;
@@ -408,6 +409,7 @@
         var errs = [];
         notes.forEach(function (n, i) { if (assigned[i]) errs.push(assigned[i].at - n.t - deviceDelay()); });
         var offset = medianOf(errs);
+        G.judgeOffset = offset;
         var perfect = 0, good = 0, off = 0, miss = 0;
         notes.forEach(function (n, i) {
             var tp = assigned[i];
