@@ -96,7 +96,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.5 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.6 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -338,6 +338,17 @@
     }
 
     // the player's own constant offset (device + habit) is not a mistake: remove it, then judge the spread
+    function runningOffset() {
+        var errs = [];
+        G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') errs.push(n.err - deviceDelay()); });
+        return medianOf(errs);
+    }
+
+    function stateFor(e) {
+        e = Math.abs(e);
+        return e <= tolOn() ? 'perfect' : (e <= tolClose() ? 'good' : 'off');
+    }
+
     function judgeAll() {
         var errs = [];
         G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') errs.push(n.err - deviceDelay()); });
@@ -384,6 +395,7 @@
         }
         best.hit = true;
         best.err = now - best.t;
+        best.state = stateFor(best.err - deviceDelay() - runningOffset());
         G.combo++;
         G.maxCombo = Math.max(G.maxCombo, G.combo);
         if (audio) hitSound(G.combo);
@@ -419,7 +431,7 @@
             if (isTapBar) {
                 var note = noteAtBar(idx, k);
                 if (note) {
-                    if (note.hit) col = note.err === null ? '#57d9a3' : (note.state === 'perfect' ? '#57d9a3' : (note.state === 'good' ? '#a3e635' : (note.err < 0 ? '#4aa3ff' : '#b06cf0')));
+                    if (note.hit) col = note.state === 'perfect' ? '#57d9a3' : (note.state === 'good' ? '#a3e635' : (note.err < 0 ? '#4aa3ff' : '#b06cf0'));
                     else if (note.missed) col = '#c0392b';
                 } else col = on ? '#4a5a80' : '#1c2540';
             }
