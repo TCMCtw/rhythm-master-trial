@@ -80,7 +80,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.2 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.3 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -215,20 +215,33 @@
         build();
         el.startPanel.classList.remove('on');
         el.clearPanel.classList.remove('on');
-        G.t0 = performance.now() / 1000 + 0.4;
         G.playing = true;
         G.scheduled = false;
-        requestAnimationFrame(loop);
+        G.ready = false;
+        G.now = 0;
+        el.say.textContent = '準備中…';
+        // nothing moves until the sound clock is really running: on a phone the context can take a moment
+        var go = function () {
+            if (!audio) { G.t0 = performance.now() / 1000 + 0.45; }
+            else { G.t0 = audio.currentTime + 0.45; }
+            G.ready = true;
+            scheduleAll();
+            requestAnimationFrame(loop);
+        };
+        if (audio && audio.state !== 'running') {
+            audio.resume().then(function () { setTimeout(go, 60); }).catch(function () { setTimeout(go, 60); });
+        } else {
+            setTimeout(go, 30);
+        }
     }
 
     function scheduleAll() {
         if (!audio || G.scheduled) return;
         G.scheduled = true;
-        var base = G.t0 - audio.currentTime;
-        for (var i = 0; i < 4; i++) countSound(audio.currentTime + base + i * G.beat, i === 0);
+        for (var i = 0; i < 4; i++) countSound(G.t0 + i * G.beat, i === 0);
         for (var k = 0; k < G.cells.length; k++) {
             var c = G.cells[k];
-            var when = audio.currentTime + base + c.t;
+            var when = G.t0 + c.t;
             if (c.kind === 'listen') {
                 if (c.i % 4 === 0) pulseSound(when, c.i === 0);
                 if (STYLES[G.level - 1].pat[c.i]) accentSound(when);
@@ -240,9 +253,10 @@
 
     function loop() {
         if (!G.playing) { render(); return; }
-        var now = performance.now() / 1000 - G.t0;
+        if (!G.ready) { requestAnimationFrame(loop); return; }
+        // the picture follows the sound clock, so they can never drift apart
+        var now = (audio ? audio.currentTime : performance.now() / 1000) - G.t0;
         G.now = now;
-        if (now > -0.05) scheduleAll();
         for (var i = 0; i < G.notes.length; i++) {
             var n = G.notes[i];
             if (!n.hit && !n.missed && now - n.t > 0.25) {
@@ -313,9 +327,9 @@
     }
 
     function tap() {
-        if (!G.playing) return;
+        if (!G.playing || !G.ready) return;
         ensureAudio();
-        var now = performance.now() / 1000 - G.t0;
+        var now = (audio ? audio.currentTime : performance.now() / 1000) - G.t0;
         el.tapZone.classList.add('hit');
         setTimeout(function () { el.tapZone.classList.remove('hit'); }, 90);
         var best = null, bestErr = 9;
@@ -457,7 +471,7 @@
     window.addEventListener('resize', function () { resize(); render(); });
 
     resize(); build(); buildLevelRow(); render();
-    requestAnimationFrame(function tick() { if (!G.playing) render(); requestAnimationFrame(tick); });
+    requestAnimationFrame(function tick() { if (!G.playing) { G.now = 0; render(); } requestAnimationFrame(tick); });
 
     window.__game = { G: G, STYLES: STYLES, start: start, tap: tap, pickLevel: pickLevel, build: build };
 })();
