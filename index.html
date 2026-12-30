@@ -194,6 +194,22 @@
     <p id="vanishHint" class="euc-hint">節拍器先響 2 小節，然後消失 2 小節，再回來。消失時照樣打，最後看誤差有沒有變大。</p>
 </div>
 
+<div class="container" id="echoCard">
+    <h4 id="echoTitle" style="margin: 0 0 10px 0; color: #f1c40f;">聽了打回去</h4>
+
+    <div class="euc-row">
+        <label id="echoBpmLbl">BPM 速度</label>
+        <div class="euc-stepper"><button id="echoBMinus" type="button">−</button><span class="val" id="echoBVal">80</span><button id="echoBPlus" type="button">+</button></div>
+    </div>
+
+    <div id="echoGrid" class="grid"></div>
+
+    <button id="echoPlay" class="btn-play" type="button" onclick="echoToggle()">▶ 開始</button>
+    <button id="tapPadEcho" class="tap-pad" type="button" onclick="tapHit()">換你打（點這裡）</button>
+    <p id="tapResultEcho" class="tap-result"></p>
+    <p id="echoHint" class="euc-hint">先聽一小節，再打回去；通過了就多一小節，最多 4 小節。</p>
+</div>
+
 <footer>
     <span id="txtMade">設計：朱元雷（Gemini Studio，2026 年 2 月）</span><br>
     <span id="txtLicense">© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a></span><br>
@@ -263,6 +279,16 @@
             vanishPh3: '節拍器回來了',
             vanishOn: '有節拍器時',
             vanishOff: '節拍器消失時',
+            echoTitle: '聽了打回去',
+            echoBpm: 'BPM 速度',
+            echoStart: '▶ 開始',
+            echoHint: '先聽一小節，再打回去；通過了就多一小節，最多 4 小節。',
+            echoListen: '先聽 {n} 小節',
+            echoYourTurn: '換你打（{n} 小節）',
+            echoRound: '第 {n} 關',
+            echoNext: '下一關 {m} 小節',
+            echoCleared: '全部通過（{n} 小節）',
+            echoFail: '第 {n} 關沒有通過',
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -317,6 +343,16 @@
             vanishPh3: 'Metronome back',
             vanishOn: 'with metronome',
             vanishOff: 'metronome gone',
+            echoTitle: 'Listen and tap it back',
+            echoBpm: 'Tempo (BPM)',
+            echoStart: '▶ Start',
+            echoHint: 'Hear one bar, tap it back; each pass adds a bar, up to four bars.',
+            echoListen: 'Listen to {n} bar(s)',
+            echoYourTurn: 'Your turn ({n} bar(s))',
+            echoRound: 'Round {n}',
+            echoNext: 'next round {m} bar(s)',
+            echoCleared: 'All cleared ({n} bar(s))',
+            echoFail: 'Round {n} not passed',
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -377,6 +413,9 @@
         document.getElementById('vanishTitle').innerText = t.vanishTitle;
         document.getElementById('vanishBpmLbl').innerText = t.vanishBpm;
         document.getElementById('vanishHint').innerText = t.vanishHint;
+        document.getElementById('echoTitle').innerText = t.echoTitle;
+        document.getElementById('echoBpmLbl').innerText = t.echoBpm;
+        document.getElementById('echoHint').innerText = t.echoHint;
     }
 
     function toggleLang() {
@@ -698,7 +737,8 @@
         main: { btn: 'tapBtnMain', pad: 'tapPadMain', res: 'tapResultMain' },
         euc:  { btn: 'tapBtnEuc',  pad: 'tapPadEuc',  res: 'tapResultEuc' },
         beat: { btn: 'beatTap',    pad: 'tapPadBeat', res: 'tapResultBeat' },
-        vanish: { btn: 'vanishPlay', pad: 'tapPadVanish', res: 'tapResultVanish' }
+        vanish: { btn: 'vanishPlay', pad: 'tapPadVanish', res: 'tapResultVanish' },
+        echo: { btn: 'echoPlay', pad: 'tapPadEcho', res: 'tapResultEcho' }
     };
     function tapPadEl(card) { return document.getElementById(TAP_IDS[card].pad); }
     function tapResultEl(card) { return document.getElementById(TAP_IDS[card].res); }
@@ -771,6 +811,7 @@
         tap.timers.forEach(clearTimeout); tap.timers = [];
         if (tap.card === 'beat') beatStop();
         if (tap.card === 'vanish') vanishStop();
+        if (tap.card === 'echo') echoStop();
         tap.active = false;
         Object.keys(TAP_IDS).forEach(card => tapPadEl(card).classList.remove('on'));
         clearActiveSteps();
@@ -844,6 +885,7 @@
         if (euc.playing) eucStop();
         if (beat.playing) beatStop();
         if (vanish.running) vanishStop();
+        if (echo.running) echoStop();
         if (tap.active) tapAbort();
     }
 
@@ -1029,6 +1071,126 @@
         vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - now()) * 1000) + 150));
     }
 
+
+    // ---------- 聽了打回去（第五張卡） ----------
+    const echo = { bpm: 80, level: 1, maxLevel: 4, running: false, pat: [], timers: [] };
+
+    function echoRandomBar() {
+        const hits = 4 + Math.floor(Math.random() * 3);   // four to six hits in the bar
+        const idx = [];
+        for (let i = 0; i < 16; i++) idx.push(i);
+        const bar = new Array(16).fill(0);
+        for (let i = 0; i < hits; i++) {
+            const j = Math.floor(Math.random() * idx.length);
+            bar[idx.splice(j, 1)[0]] = 1;
+        }
+        return bar;
+    }
+
+    function echoDraw(activeStep, showPattern) {
+        const g = document.getElementById('echoGrid');
+        g.style.gridTemplateColumns = 'repeat(16, 1fr)';
+        g.innerHTML = '';
+        for (let i = 0; i < echo.pat.length; i++) {
+            const c = document.createElement('div');
+            const note = showPattern && echo.pat[i];
+            c.className = 'cell' + (note ? ' note' : '') + (activeStep === i ? ' active-step' : '');
+            c.id = 'echoc' + i;
+            c.innerText = (echo.pat.length <= 16) ? (note ? '1' : '0') : '';
+            g.appendChild(c);
+        }
+    }
+
+    function echoSetBpm(d) {
+        echo.bpm = Math.max(40, Math.min(200, echo.bpm + d));
+        document.getElementById('echoBVal').innerText = echo.bpm;
+    }
+
+    function echoStop() {
+        echo.timers.forEach(clearTimeout); echo.timers = [];
+        echo.running = false;
+        tapSetLabels();
+    }
+
+    function echoToggle() {
+        if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        echoStart(1);
+    }
+
+    function echoStart(level) {
+        resumeAudio();
+        stopAllPlayback();
+        echo.level = level;
+        echo.running = true;
+        echo.timers = [];
+        const bars = level, bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
+        echo.pat = [];
+        for (let b = 0; b < bars; b++) echo.pat = echo.pat.concat(echoRandomBar());
+        const totalSteps = echo.pat.length;
+        const gapSteps = 4;                       // one beat of silence to get set
+        const t0 = audioCtx.currentTime + 0.2;
+
+        tap.active = true; tap.card = 'echo';
+        tap.expected = []; tap.taps = []; tap.timers = [];
+        tapPadEl('echo').classList.add('on');
+        tapResultEl('echo').innerText = STRINGS[lang].echoListen.replace('{n}', bars);
+        tapSetLabels();
+        echoDraw(-1, true);
+
+        const highlight = (step, showPattern) => {
+            document.querySelectorAll('#echoGrid .cell').forEach(el => el.classList.remove('active-step'));
+            const el = document.getElementById('echoc' + step);
+            if (el) el.classList.add('active-step');
+            if (!showPattern) document.querySelectorAll('#echoGrid .cell').forEach(x => { x.classList.remove('note'); x.innerText = ''; });
+        };
+
+        // listen
+        for (let s = 0; s < totalSteps; s++) {
+            const when = t0 + s * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.5 : 0.3, audioCtx.destination);
+            if (echo.pat[s]) createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), audioCtx.destination);
+            echo.timers.push(setTimeout(() => highlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        // gap
+        for (let g = 0; g < gapSteps; g++) {
+            const when = t0 + (totalSteps + g) * stepDur;
+            if (g % 4 === 0) createClick(audioCtx, 'highClick', when, 0.3, audioCtx.destination);
+            echo.timers.push(setTimeout(() => highlight(g, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        // your turn
+        const tapStart = totalSteps + gapSteps;
+        echo.timers.push(setTimeout(() => { tapResultEl('echo').innerText = STRINGS[lang].echoYourTurn.replace('{n}', bars); echoDraw(-1, false); }, Math.max(0, (t0 + tapStart * stepDur - audioCtx.currentTime) * 1000)));
+        for (let s = 0; s < totalSteps; s++) {
+            const when = t0 + (tapStart + s) * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, 0.3, audioCtx.destination);
+            if (echo.pat[s]) tap.expected.push(when);
+            echo.timers.push(setTimeout(() => highlight(s, false), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        const endAt = t0 + (tapStart + totalSteps) * stepDur;
+        echo.timers.push(setTimeout(echoRoundEnd, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 200));
+    }
+
+    function echoRoundEnd() {
+        if (!echo.running) return;
+        const t = STRINGS[lang];
+        const now = audioCtx.currentTime;
+        const done = tap.expected.filter(x => x <= now + 0.05);
+        const r = scoreRun(done, tap.taps);
+        if (r.acc >= 70 && echo.level < echo.maxLevel) {
+            tapResultEl('echo').innerText = t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%　' + t.echoNext.replace('{m}', echo.level + 1);
+            const next = echo.level + 1;
+            echo.timers.push(setTimeout(() => { if (echo.running) echoStart(next); }, 1700));
+            return;
+        }
+        echoStop();
+        tap.active = false;
+        tapPadEl('echo').classList.remove('on');
+        tapSetLabels();
+        tapResultEl('echo').innerText = (r.acc >= 70)
+            ? t.echoCleared.replace('{n}', echo.level) + '　' + t.tapAccuracy + ' ' + r.acc + '%'
+            : t.echoFail.replace('{n}', echo.level) + '　' + t.tapAccuracy + ' ' + r.acc + '%　' + t.tapAvg + ' ' + r.avg + ' ms';
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('eucKMinus').onclick = () => eucSetSize(-1, 0);
         document.getElementById('eucKPlus').onclick = () => eucSetSize(1, 0);
@@ -1040,6 +1202,8 @@
         document.getElementById('beatBPlus').onclick = () => beatSetBpm(2);
         document.getElementById('vanishBMinus').onclick = () => vanishSetBpm(-2);
         document.getElementById('vanishBPlus').onclick = () => vanishSetBpm(2);
+        document.getElementById('echoBMinus').onclick = () => echoSetBpm(-2);
+        document.getElementById('echoBPlus').onclick = () => echoSetBpm(2);
         beatShowPreview();
     });
 
