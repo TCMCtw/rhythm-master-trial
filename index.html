@@ -184,7 +184,7 @@
         </div>
         <div>
             <label id="beatBpmLbl">BPM 速度</label>
-            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">80</span><button id="beatBPlus" type="button">+</button></div>
+            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">60</span><button id="beatBPlus" type="button">+</button></div>
         </div>
     </div>
 
@@ -983,7 +983,7 @@
 
 
     // ---------- 一拍節奏變化（第三張卡） ----------
-    const beat = { sub: 4, bpm: 80, playing: false, patterns: [], preview: null, timers: [] };
+    const beat = { sub: 4, bpm: 60, playing: false, patterns: [], preview: null, timers: [] };
     const BEAT_COUNT = 8;
 
     function beatPool(sub) {
