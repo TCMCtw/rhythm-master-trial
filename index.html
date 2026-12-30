@@ -112,11 +112,13 @@
 <div class="setbar">
     <span class="setlbl">你的裝置</span>
     <button class="setbtn" id="devPhone" type="button" onclick="setDevice('phone')">手機</button>
-    <button class="setbtn" id="devPc" type="button" onclick="setDevice('pc')">電腦</button>
+    <button class="setbtn" id="devMac" type="button" onclick="setDevice('mac')">Mac</button>
+    <button class="setbtn" id="devWin" type="button" onclick="setDevice('win')">Windows</button>
     <span class="setlbl">容許度</span>
     <button class="setbtn" type="button" onclick="setTol(-10)">−</button>
     <span id="tolVal">60 ms</span>
     <button class="setbtn" type="button" onclick="setTol(10)">＋</button>
+    <span id="devNote" style="color:#e67e22;"></span>
 </div>
 
 <div class="container">
@@ -364,7 +366,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.20 測試版',
+            txtVersion: 'v1.21 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -469,7 +471,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.20 test build',
+            txtVersion: 'v1.21 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1176,18 +1178,24 @@
     // 你的裝置與容許度：電腦的鍵盤/系統延遲比較大，先扣掉再判斷；手機不用
     const SETTINGS = { device: 'phone', tol: 60 };
     try { SETTINGS.device = localStorage.getItem('rmDevice') || 'phone'; } catch (e) {}
+    if (SETTINGS.device === 'pc') SETTINGS.device = 'mac';
     try { SETTINGS.tol = parseInt(localStorage.getItem('rmTol') || '60', 10) || 60; } catch (e) {}
 
-    function deviceDelay() { return SETTINGS.device === 'pc' ? 0.085 : 0; }
+    // Mac 量到約 85 ms（他今天在 Mac 上的實測）；Windows 還沒量過，所以不扣，畫面就顯示原始時間
+    const MAC_DELAY = 0.085;
+    function deviceDelay() { return SETTINGS.device === 'mac' ? MAC_DELAY : 0; }
     function tolOn() { return SETTINGS.tol / 1000; }
     function tolClose() { return (SETTINGS.tol * 2) / 1000; }
 
     function refreshSettings() {
-        const ph = document.getElementById('devPhone'), pc = document.getElementById('devPc');
-        if (ph) ph.className = 'setbtn' + (SETTINGS.device === 'phone' ? ' on' : '');
-        if (pc) pc.className = 'setbtn' + (SETTINGS.device === 'pc' ? ' on' : '');
+        ['phone', 'mac', 'win'].forEach(function (d) {
+            const el = document.getElementById('dev' + d.charAt(0).toUpperCase() + d.slice(1));
+            if (el) el.className = 'setbtn' + (SETTINGS.device === d ? ' on' : '');
+        });
         const tv = document.getElementById('tolVal');
         if (tv) tv.innerText = SETTINGS.tol + ' ms';
+        const nt = document.getElementById('devNote');
+        if (nt) nt.innerText = SETTINGS.device === 'win' ? 'Windows 的延遲還沒量過，先不扣（數字是原始時間）' : '';
     }
 
     function setDevice(d) {
