@@ -337,7 +337,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.9 測試版',
+            txtVersion: 'v1.10 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -441,7 +441,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.9 test build',
+            txtVersion: 'v1.10 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -982,7 +982,7 @@
                 else createClick(audioCtx, 'highClick', when, (step === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
             }
             if (i >= countIn && pat[step]) tap.expected.push(when);
-            tap.timers.push(setTimeout(() => {
+            if (i >= countIn) tap.timers.push(setTimeout(() => {
                 document.querySelectorAll('#' + gridId + ' .cell').forEach(c => c.classList.remove('active-step'));
                 const el = document.getElementById(prefix + step);
                 if (el) el.classList.add('active-step');
@@ -1385,7 +1385,7 @@
                     if (scored) tap.expected.push(when);
                     else createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
                 }
-                beat.timers.push(setTimeout(() => {
+                if (b >= countIn) beat.timers.push(setTimeout(() => {
                     document.querySelectorAll('#beatGrid .cell').forEach(el => el.classList.remove('active-step'));
                     const el = document.getElementById('beatc' + c); if (el) el.classList.add('active-step');
                 }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
