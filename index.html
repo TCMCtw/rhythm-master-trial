@@ -347,7 +347,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.13 測試版',
+            txtVersion: 'v1.14 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -452,7 +452,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.13 test build',
+            txtVersion: 'v1.14 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1048,7 +1048,8 @@
 
     function setRunMeta(cells, want, groupSize, labelKind, gap, chart) {
         const sp = cells.length > 1 ? Math.abs(cells[1] - cells[0]) : 0.15;
-        runMeta = { cells: cells, want: want, groupSize: groupSize, labelKind: labelKind, gap: gap || null, chart: !!chart, win: Math.max(0.05, sp * 0.45) };
+        // half a cell either side: a tap always belongs to the beat it is nearest to
+        runMeta = { cells: cells, want: want, groupSize: groupSize, labelKind: labelKind, gap: gap || null, chart: !!chart, win: Math.min(0.3, Math.max(0.05, sp * 0.5)) };
     }
 
     // one dot per hit: above the centre line = early, below = late, in milliseconds
@@ -1111,29 +1112,10 @@
         return h + '</span>';
     }
 
-    function compareBlock(taps) {
-        if (!runMeta || !runMeta.cells.length || !taps.length) return '';
-        const t = STRINGS[lang], m = runMeta, lat = tapLatency();
-        const used = taps.map(() => false);
-        const match = m.cells.map((cell, i) => {
-            let best = -1, bestErr = Infinity;
-            taps.forEach((u, j) => {
-                if (used[j]) return;
-                const e = Math.abs(u - (cell + lat));
-                if (e < bestErr) { bestErr = e; best = j; }
-            });
-            if (best >= 0 && bestErr <= m.win) { used[best] = true; return { j: best, err: taps[best] - (cell + lat) }; }
-            return null;
-        });
-        const offset = medianOf(match.filter(v => v).map(v => v.err));
-        const st = match.map((v, i) => {
-            if (!v) return m.want[i] ? 'miss' : 'off';
-            if (!m.want[i]) return 'extra';
-            const r = v.err - offset;
-            if (Math.abs(r) <= CMP_ON) return 'hit';
-            if (Math.abs(r) <= CMP_CLOSE) return 'near';
-            return r < 0 ? 'early' : 'late';
-        });
+    function compareBlock(r) {
+        if (!runMeta || !runMeta.cells.length || !r) return '';
+        const t = STRINGS[lang], m = runMeta;
+        const match = r.match, st = r.st;
         const gs = Math.max(1, m.groupSize || m.cells.length);
         const groups = Math.ceil(m.cells.length / gs);
         let html = '<span class="cmp' + (gs > 16 ? ' wide' : '') + '">';
@@ -1158,39 +1140,46 @@
         return audioCtx.outputLatency || audioCtx.baseLatency || 0;
     }
 
-    function scoreRun(expected, taps) {
+    // one matching for the score and for the rows, so the two can never disagree
+    function matchAndScore(taps, until) {
+        const m = runMeta;
         const lat = tapLatency();
         const used = taps.map(() => false);
-        const signedByIndex = [];
-        expected.forEach(exp => {
+        const limit = (until === undefined) ? Infinity : until;
+        const match = m.cells.map((cell, i) => {
+            if (cell > limit) return undefined;              // not due yet
             let best = -1, bestErr = Infinity;
             taps.forEach((u, j) => {
                 if (used[j]) return;
-                const e = Math.abs(u - (exp + lat));
+                const e = Math.abs(u - (cell + lat));
                 if (e < bestErr) { bestErr = e; best = j; }
             });
-            if (best >= 0 && bestErr <= 0.3) {
-                used[best] = true;
-                signedByIndex.push(taps[best] - (exp + lat));
-            } else { signedByIndex.push(null); }
+            if (best >= 0 && bestErr <= m.win) { used[best] = true; return { j: best, err: taps[best] - (cell + lat) }; }
+            return null;
         });
         // the player's own constant offset (device + habit) is not a mistake: remove it, judge the spread
-        const offset = medianOf(signedByIndex.filter(x => x !== null));
-        let good = 0, fair = 0, off = 0, miss = 0;
+        const offset = medianOf(match.filter(v => v).map(v => v.err));
+        let good = 0, fair = 0, off = 0, miss = 0, expected = 0;
         const perHit = [];
-        signedByIndex.forEach(e => {
-            if (e === null) { miss++; perHit.push(null); return; }
-            const r = Math.abs(e - offset);
-            perHit.push(r);
-            if (r <= 0.06) good++;
-            else if (r <= 0.12) fair++;
-            else off++;
+        const st = match.map((v, i) => {
+            if (v === undefined) { perHit.push(null); return 'off'; }
+            if (!m.want[i]) { perHit.push(null); return v ? 'extra' : 'off'; }
+            expected++;
+            if (!v) { miss++; perHit.push(null); return 'miss'; }
+            const e = Math.abs(v.err - offset);
+            perHit.push(e);
+            if (e <= CMP_ON) { good++; return 'hit'; }
+            if (e <= CMP_CLOSE) { fair++; return 'near'; }
+            off++;
+            return (v.err - offset) < 0 ? 'early' : 'late';
         });
         const extra = taps.filter((_, j) => !used[j]).length;
-        const acc = expected.length ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / expected.length) : 0;
+        const total = expected + extra;          // a tap too many costs exactly what a missed one costs
+        const acc = total ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / total) : 0;
         const hits = perHit.filter(x => x !== null);
         const avg = hits.length ? Math.round(1000 * hits.reduce((a, b) => a + b, 0) / hits.length) : 0;
-        return { good, fair, off, miss, extra, acc, avg, total: expected.length, perHit, signedByIndex, offset };
+        const signedByIndex = match.map(v => (v ? v.err : null));
+        return { good, fair, off, miss, extra, acc, avg, total, expected, perHit, signedByIndex, offset, match, st };
     }
 
     function tapFinish() {
@@ -1208,13 +1197,12 @@
             return;
         }
         const now = audioCtx.currentTime;
-        const done = tap.expected.filter(x => x <= now + 0.05);
-        const r = scoreRun(done, tap.taps);
+        const r = matchAndScore(tap.taps, now + 0.05);
         if (card === 'beat') { beatStop(); beatAfterShow(true); }
         if (card === 'vanish') {
             vanishStop();
             const onS = [], offS = [];
-            done.forEach((x, i) => {
+            runMeta.cells.forEach((c, i) => {
                 const e = r.signedByIndex[i];
                 if (e === null || e === undefined) return;
                 (vanish.phases[i] === 'off' ? offS : onS).push(e);
@@ -1239,7 +1227,7 @@
                 t.vanishOn + ' ' + onText,
                 t.vanishOff + ' ' + offText,
                 t.tapMiss + ' ' + r.miss + t.tapTimes
-            ]) + (sentence ? '<span class="rw">' + sentence + '</span>' : '') + compareBlock(tap.taps);
+            ]) + (sentence ? '<span class="rw">' + sentence + '</span>' : '') + compareBlock(r);
             return;
         }
         const offMs = Math.round(r.offset * 1000);
@@ -1252,7 +1240,7 @@
             offNote,
             t.tapMiss + ' ' + r.miss + t.tapTimes,
             t.tapExtra + ' ' + r.extra + t.tapTimes
-        ]) + compareBlock(tap.taps);
+        ]) + compareBlock(r);
     }
 
     function stopAllPlayback() {
@@ -1739,8 +1727,7 @@
         if (!echo.running) return;
         const t = STRINGS[lang];
         const now = audioCtx.currentTime;
-        const done = tap.expected.filter(x => x <= now + 0.05);
-        const r = scoreRun(done, tap.taps);
+        const r = matchAndScore(tap.taps, now + 0.05);
         echoStop();
         tap.active = false;
         tapPadEl('echo').classList.remove('on');
@@ -1752,13 +1739,13 @@
             tapResultEl('echo').innerHTML = resultHTML([
                 t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%',
                 t.echoNext.replace('{name}', STRINGS[lang].echoLevels[next - 1] || '')
-            ]) + compareBlock(tap.taps);
+            ]) + compareBlock(r);
             echoAfterShow(true);
             return;
         }
         tapResultEl('echo').innerHTML = (r.acc >= 70)
-            ? resultHTML([t.echoCleared.replace('{n}', echo.maxLevel), t.tapAccuracy + ' ' + r.acc + '%']) + compareBlock(tap.taps)
-            : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']) + compareBlock(tap.taps);
+            ? resultHTML([t.echoCleared.replace('{n}', echo.maxLevel), t.tapAccuracy + ' ' + r.acc + '%']) + compareBlock(r)
+            : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']) + compareBlock(r);
         echoAfterShow(true);
     }
 
