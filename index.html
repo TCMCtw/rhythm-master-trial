@@ -219,7 +219,7 @@
     <button id="vanishPlay" class="btn-play" type="button" onclick="vanishToggle()">▶ 開始（自己打）</button>
     <button id="tapPadVanish" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultVanish" class="tap-result"></p>
-    <p id="vanishHint" class="euc-hint">節拍器先響 2 小節，然後消失 2 小節，再回來。消失時照樣打，最後看誤差有沒有變大。</p>
+    <p id="vanishHint" class="euc-hint">一小節 4 拍：先預備 4 拍（聲音不一樣），接著有節拍器 2 小節，然後節拍器消失 2 小節，再回來 2 小節。消失時照樣打，最後看誤差有沒有變大。</p>
 </div>
 
 <div class="container" id="echoCard">
@@ -313,10 +313,14 @@
             vanishBpm: 'BPM 速度',
             vanishStart: '▶ 開始（自己打）',
             vanishStop: '■ 停止',
-            vanishHint: '節拍器先響 2 小節，然後消失 2 小節，再回來。消失時照樣打，最後看誤差有沒有變大。',
-            vanishPh1: '跟著打：節拍器響 2 小節',
-            vanishPh2: '節拍器消失了，繼續打',
-            vanishPh3: '節拍器回來了',
+            vanishHint: '一小節 4 拍：先預備 4 拍（聲音不一樣），接著有節拍器 2 小節，然後節拍器消失 2 小節，再回來 2 小節。消失時照樣打，最後看誤差有沒有變大。',
+            vanishPh1: '有節拍器',
+            vanishPh2: '節拍器消失',
+            vanishPh3: '節拍器回來',
+            vanishReady: '預備',
+            vanishBar: '第 {b} 小節',
+            vanishBeat: '第 {n} 拍',
+            vanishHint2: '一小節 4 拍：先預備 4 拍（聲音不一樣），接著有節拍器 2 小節，然後節拍器消失 2 小節，再回來 2 小節。',
             vanishOn: '有節拍器時',
             vanishOff: '節拍器消失時',
             echoTitle: '聽了打回去',
@@ -389,10 +393,14 @@
             vanishBpm: 'Tempo (BPM)',
             vanishStart: '▶ Start (tap it yourself)',
             vanishStop: '■ Stop',
-            vanishHint: 'The metronome plays two bars, disappears for two bars, then comes back. Keep tapping through the gap and see whether your error grows.',
-            vanishPh1: 'Tap along: metronome on for 2 bars',
-            vanishPh2: 'Metronome gone — keep going',
-            vanishPh3: 'Metronome back',
+            vanishHint: 'Four beats to a bar: four beats to get ready (they sound different), then two bars with the metronome, two bars without it, two bars with it again. Keep tapping through the gap and see whether your error grows.',
+            vanishPh1: 'metronome on',
+            vanishPh2: 'metronome gone',
+            vanishPh3: 'metronome back',
+            vanishReady: 'Get ready',
+            vanishBar: 'bar {b}',
+            vanishBeat: 'beat {n}',
+            vanishHint2: 'Four beats to a bar: four beats to get ready (they sound different), then two bars with the metronome, two bars without it, two bars with it again.',
             vanishOn: 'with metronome',
             vanishOff: 'metronome gone',
             echoTitle: 'Listen and tap it back',
@@ -1181,20 +1189,27 @@
             const k = i - countIn;
             let phase = 'on';
             if (inExercise && k >= onBeats && k < onBeats + offBeats) phase = 'off';
-            if (!inExercise || phase === 'on') {
-                createClick(audioCtx, 'highClick', when, (i % 4 === 0) ? 0.5 : 0.3, audioCtx.destination);
+            if (!inExercise) {
+                // count-in beats sound different from the metronome that follows
+                createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.3, audioCtx.destination);
+            } else if (phase === 'on') {
+                createClick(audioCtx, 'highClick', when, (k % 4 === 0) ? 0.5 : 0.3, audioCtx.destination);
             }
             if (inExercise) { tap.expected.push(when); vanish.phases.push(phase); }
+
+            const t2 = STRINGS[lang];
+            let label;
+            if (!inExercise) {
+                label = t2.vanishReady + ' ' + (i + 1);
+            } else {
+                const bar = Math.floor(k / 4) + 1, beat = (k % 4) + 1;
+                const ph = phase === 'on' ? (k < 8 ? t2.vanishPh1 : t2.vanishPh3) : t2.vanishPh2;
+                label = ph + ' · ' + t2.vanishBar.replace('{b}', bar) + ' ' + t2.vanishBeat.replace('{n}', beat);
+            }
+            vanish.timers.push(setTimeout(() => { tapResultEl('vanish').innerText = label; }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
 
-        const t1 = t0 + countIn * beatDur;
-        const t2 = t1 + onBeats * beatDur;
-        const t3 = t2 + offBeats * beatDur;
-        const now = () => audioCtx.currentTime;
-        vanish.timers.push(setTimeout(() => { tapResultEl('vanish').innerText = STRINGS[lang].vanishPh1; }, Math.max(0, (t1 - now()) * 1000)));
-        vanish.timers.push(setTimeout(() => { tapResultEl('vanish').innerText = STRINGS[lang].vanishPh2; }, Math.max(0, (t2 - now()) * 1000)));
-        vanish.timers.push(setTimeout(() => { tapResultEl('vanish').innerText = STRINGS[lang].vanishPh3; }, Math.max(0, (t3 - now()) * 1000)));
-        vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - now()) * 1000) + 150));
+        vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - audioCtx.currentTime) * 1000) + 150));
     }
 
 
