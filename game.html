@@ -100,7 +100,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.11 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.12 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -327,7 +327,12 @@
         var xOf = function (t) { return ML + ((t - t0) / span) * plotW; };
         var spacing = plotW / Math.max(1, pts.length - 1);
         var r = Math.max(3.5, Math.min(7, spacing * 0.3));
-        var COL = { perfect: '#57d9a3', good: '#a3e635', off: '#b06cf0' };
+        // same colours as the practice card: green on time, lime close, blue early, purple late
+        var colorOf = function (p) {
+            if (p.state === 'perfect') return '#57d9a3';
+            if (p.state === 'good') return '#a3e635';
+            return p.err < 0 ? '#4aa3ff' : '#b06cf0';
+        };
         var g = '<div class="lbl">每一下一個點：中線＝剛好，往上＝早，往下＝晚（毫秒；已扣掉裝置延遲與整場偏移）</div>';
         g += '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none">';
         [-range, -range / 2, 0, range / 2, range].forEach(function (v) {
@@ -336,7 +341,7 @@
             g += '<text x="' + (ML - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#8fa3c0">' + (v > 0 ? '+' + v : String(v)) + '</text>';
         });
         pts.forEach(function (p) {
-            g += '<circle cx="' + xOf(p.t).toFixed(1) + '" cy="' + yOf(p.err).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (COL[p.state] || '#8fa3c0') + '"/>';
+            g += '<circle cx="' + xOf(p.t).toFixed(1) + '" cy="' + yOf(p.err).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + colorOf(p) + '"/>';
         });
         g += '</svg>';
         box.innerHTML = g;
