@@ -347,7 +347,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.14 測試版',
+            txtVersion: 'v1.15 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -452,7 +452,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.14 test build',
+            txtVersion: 'v1.15 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1173,7 +1173,8 @@
             off++;
             return (v.err - offset) < 0 ? 'early' : 'late';
         });
-        const extra = taps.filter((_, j) => !used[j]).length;
+        // a tap on a rest counts as an extra, and so does a tap that landed near nothing at all
+        const extra = st.filter(v => v === 'extra').length + taps.filter((_, j) => !used[j]).length;
         const total = expected + extra;          // a tap too many costs exactly what a missed one costs
         const acc = total ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / total) : 0;
         const hits = perHit.filter(x => x !== null);
