@@ -366,7 +366,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.21 測試版',
+            txtVersion: 'v1.22 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -1044,9 +1044,15 @@
         tap.timers.push(setTimeout(tapFinish, Math.max(0, (tap.endAt - audioCtx.currentTime) * 1000) + 150));
     }
 
+    var lastTapAt = 0;
+
     function tapHit(ev, at) {
         if (ev && ev.preventDefault) ev.preventDefault();
         if (!tap.active) return;
+        // one press must count once: a held space bar repeats, and a touch can arrive as pointerdown + click
+        var stamp = (audioCtx ? audioCtx.currentTime : 0);
+        if (stamp && stamp - lastTapAt < 0.045) return;
+        lastTapAt = stamp;
         tap.taps.push(typeof at === 'number' ? at : audioCtx.currentTime);
         createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, (runGain || audioCtx.destination));
         const pad = tapPadEl(tap.card);
@@ -2005,7 +2011,7 @@ registerProcessor('clap-detector', ClapDetector);
         refreshSettings();
         document.addEventListener('keydown', ev => {
             if (!tap.active) return;
-            if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); tapHit(); }
+            if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); if (ev.repeat) return; tapHit(); }
         });
         beatShowPreview();
     });
