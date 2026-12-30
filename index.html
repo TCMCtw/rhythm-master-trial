@@ -56,7 +56,7 @@
         .cmp-grp { display: block; }
         .cmp-glab { display: block; font-size: 10px; color: #888; margin-bottom: 1px; }
         .cmp-pair { display: block; }
-        .cmp-row { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+        .cmp-row { display: flex; flex-wrap: nowrap; gap: 2px; margin-top: 2px; }
         .cmp-row i { display: block; flex: 0 0 18px; width: 18px; height: 15px; box-sizing: border-box; border-radius: 3px; background: #222; }
         .cmp.wide .cmp-row i { flex-basis: 15px; width: 15px; height: 13px; }
         .tchartWrap { display: block; flex: 1 0 100%; margin-top: 10px; }
@@ -347,7 +347,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.16 測試版',
+            txtVersion: 'v1.17 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -452,7 +452,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.16 test build',
+            txtVersion: 'v1.17 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1119,7 +1119,9 @@
         if (!runMeta || !runMeta.cells.length || !r) return '';
         const t = STRINGS[lang], m = runMeta;
         const match = r.match, st = r.st;
-        const gs = Math.max(1, m.groupSize || m.cells.length);
+        const perRow = Math.max(4, Math.floor(((cardW || 600) - 10) / 20));
+        let gs = Math.max(1, m.groupSize || m.cells.length);
+        if (gs > perRow) gs = Math.max(4, Math.floor(perRow / 4) * 4);   // keep pairs inside one line
         const groups = Math.ceil(m.cells.length / gs);
         let html = '<span class="cmp' + (gs > 16 ? ' wide' : '') + '">';
         html += compareLegendHTML();
@@ -1529,7 +1531,7 @@
             }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
 
-        setRunMeta(tap.expected.slice(), tap.expected.map(() => 1), tap.expected.length, 'cmpBar', vanish.phases.map(p => p === 'off' ? 1 : 0), true);
+        setRunMeta(tap.expected.slice(), tap.expected.map(() => 1), 4, 'cmpBar', vanish.phases.map(p => p === 'off' ? 1 : 0), true);
         vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - audioCtx.currentTime) * 1000) + 150));
     }
 
