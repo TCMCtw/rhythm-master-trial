@@ -34,7 +34,7 @@
         .euc-hint { font-size: 11px; color: #8FA3A0; margin: 6px 0 0 0; line-height: 1.6; }
         .play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
         .btn-tap { background: #8e44ad; color: #fff; height: 45px; font-size: 13px; margin-top: 8px; }
-        .tap-pad { display: none; background: #34495e; color: #fff; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #7f8c8d; }
+        .tap-pad { display: none; background: #34495e; color: #fff; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #7f8c8d; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
         .tap-pad.on { display: block; }
         .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
         .tap-result { font-size: 12px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
@@ -97,7 +97,7 @@
         <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ 播放 / 停止</button>
         <button id="tapBtnMain" class="btn-tap" onclick="tapToggle('main')">🎯 自己打（評分）</button>
     </div>
-    <button id="tapPadMain" class="tap-pad" onclick="tapHit()">跟著打（點這裡）</button>
+    <button id="tapPadMain" class="tap-pad" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultMain" class="tap-result"></p>
     <div class="export-row">
         <button id="btnExport" class="btn-export" onclick="exportWav()">💾 生成無雜音 WAV</button>
@@ -146,7 +146,7 @@
         <button id="eucPlay" class="btn-play" type="button" onclick="eucTogglePlay()">▶ 播放</button>
         <button id="tapBtnEuc" class="btn-tap" type="button" onclick="tapToggle('euc')">🎯 自己打（評分）</button>
     </div>
-    <button id="tapPadEuc" class="tap-pad" type="button" onclick="tapHit()">跟著打（點這裡）</button>
+    <button id="tapPadEuc" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultEuc" class="tap-result"></p>
     <p id="eucHint" class="euc-hint">4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。</p>
 </div>
@@ -175,7 +175,7 @@
         <button id="beatPlay" class="btn-play" type="button" onclick="beatTogglePlay()">▶ 播放</button>
         <button id="beatTap" class="btn-tap" type="button" onclick="tapToggle('beat')">🎯 自己打（評分）</button>
     </div>
-    <button id="tapPadBeat" class="tap-pad" type="button" onclick="tapHit()">跟著打（點這裡）</button>
+    <button id="tapPadBeat" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultBeat" class="tap-result"></p>
     <p id="beatHint" class="euc-hint">每拍換一個節奏，一次 8 拍；4 格有 16 種、3 格有 8 種、6 格有 64 種。先按播放聽一次，再按自己打。</p>
 </div>
@@ -189,7 +189,7 @@
     </div>
 
     <button id="vanishPlay" class="btn-play" type="button" onclick="vanishToggle()">▶ 開始（自己打）</button>
-    <button id="tapPadVanish" class="tap-pad" type="button" onclick="tapHit()">跟著打（點這裡）</button>
+    <button id="tapPadVanish" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultVanish" class="tap-result"></p>
     <p id="vanishHint" class="euc-hint">節拍器先響 2 小節，然後消失 2 小節，再回來。消失時照樣打，最後看誤差有沒有變大。</p>
 </div>
@@ -205,7 +205,7 @@
     <div id="echoGrid" class="grid"></div>
 
     <button id="echoPlay" class="btn-play" type="button" onclick="echoToggle()">▶ 開始</button>
-    <button id="tapPadEcho" class="tap-pad" type="button" onclick="tapHit()">換你打（點這裡）</button>
+    <button id="tapPadEcho" class="tap-pad" type="button" onpointerdown="tapHit(event)">換你打（點這裡）</button>
     <p id="tapResultEcho" class="tap-result"></p>
     <p id="echoHint" class="euc-hint">先聽一小節，再打回去；通過了就多一小節，最多 4 小節。</p>
 </div>
@@ -262,6 +262,10 @@
             tapExtra: '多打',
             tapTimes: ' 下',
             tapNoTaps: '沒有打到任何一下，再試一次。',
+            tapOffset: '整場',
+            tapLate: '偏晚',
+            tapEarly: '偏早',
+            tapRemoved: '（已扣除，不計分）',
             beatTitle: '一拍節奏變化',
             beatSub: '每拍幾格',
             beatSubOpts: ['4 格 · 16 分', '3 格 · 三連音', '6 格 · 六連音'],
@@ -288,7 +292,7 @@
             echoRound: '第 {n} 關',
             echoNext: '下一關 {m} 小節',
             echoCleared: '全部通過（{n} 小節）',
-            echoFail: '第 {n} 關沒有通過',
+            echoFail: '第 {n} 關再來一次會更順',
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -326,6 +330,10 @@
             tapExtra: 'extra',
             tapTimes: '',
             tapNoTaps: 'No taps were recorded. Try again.',
+            tapOffset: 'overall',
+            tapLate: 'late',
+            tapEarly: 'early',
+            tapRemoved: '(removed, not counted)',
             beatTitle: 'One-beat rhythm drills',
             beatSub: 'Cells per beat',
             beatSubOpts: ['4 cells · 16ths', '3 cells · triplets', '6 cells · sextuplets'],
@@ -352,7 +360,7 @@
             echoRound: 'Round {n}',
             echoNext: 'next round {m} bar(s)',
             echoCleared: 'All cleared ({n} bar(s))',
-            echoFail: 'Round {n} not passed',
+            echoFail: 'Round {n}: one more go will be smoother',
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -798,7 +806,8 @@
         tap.timers.push(setTimeout(tapFinish, Math.max(0, (tap.endAt - audioCtx.currentTime) * 1000) + 150));
     }
 
-    function tapHit() {
+    function tapHit(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
         if (!tap.active) return;
         tap.taps.push(audioCtx.currentTime);
         createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, audioCtx.destination);
@@ -818,29 +827,51 @@
         tapSetLabels();
     }
 
+    function medianOf(arr) {
+        const a = arr.slice().sort((x, y) => x - y);
+        if (!a.length) return 0;
+        const m = Math.floor(a.length / 2);
+        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    }
+
+    function tapLatency() {
+        if (!audioCtx) return 0;
+        return audioCtx.outputLatency || audioCtx.baseLatency || 0;
+    }
+
     function scoreRun(expected, taps) {
+        const lat = tapLatency();
         const used = taps.map(() => false);
-        let good = 0, fair = 0, off = 0, miss = 0;
-        const errs = [];
-        const perHit = [];
+        const signedByIndex = [];
         expected.forEach(exp => {
             let best = -1, bestErr = Infinity;
             taps.forEach((u, j) => {
                 if (used[j]) return;
-                const e = Math.abs(u - exp);
+                const e = Math.abs(u - (exp + lat));
                 if (e < bestErr) { bestErr = e; best = j; }
             });
-            if (best >= 0 && bestErr <= 0.25) {
-                used[best] = true; errs.push(bestErr); perHit.push(bestErr);
-                if (bestErr <= 0.06) good++;
-                else if (bestErr <= 0.12) fair++;
-                else off++;
-            } else { miss++; perHit.push(null); }
+            if (best >= 0 && bestErr <= 0.3) {
+                used[best] = true;
+                signedByIndex.push(taps[best] - (exp + lat));
+            } else { signedByIndex.push(null); }
+        });
+        // the player's own constant offset (device + habit) is not a mistake: remove it, judge the spread
+        const offset = medianOf(signedByIndex.filter(x => x !== null));
+        let good = 0, fair = 0, off = 0, miss = 0;
+        const perHit = [];
+        signedByIndex.forEach(e => {
+            if (e === null) { miss++; perHit.push(null); return; }
+            const r = Math.abs(e - offset);
+            perHit.push(r);
+            if (r <= 0.06) good++;
+            else if (r <= 0.12) fair++;
+            else off++;
         });
         const extra = taps.filter((_, j) => !used[j]).length;
         const acc = expected.length ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / expected.length) : 0;
-        const avg = errs.length ? Math.round(1000 * errs.reduce((a, b) => a + b, 0) / errs.length) : 0;
-        return { good, fair, off, miss, extra, acc, avg, total: expected.length, perHit };
+        const hits = perHit.filter(x => x !== null);
+        const avg = hits.length ? Math.round(1000 * hits.reduce((a, b) => a + b, 0) / hits.length) : 0;
+        return { good, fair, off, miss, extra, acc, avg, total: expected.length, perHit, signedByIndex, offset };
     }
 
     function tapFinish() {
@@ -859,23 +890,28 @@
         if (card === 'beat') beatStop();
         if (card === 'vanish') {
             vanishStop();
-            const onErr = [], offErr = [];
+            const onS = [], offS = [];
             done.forEach((x, i) => {
-                const e = r.perHit[i];
+                const e = r.signedByIndex[i];
                 if (e === null || e === undefined) return;
-                (vanish.phases[i] === 'off' ? offErr : onErr).push(e);
+                (vanish.phases[i] === 'off' ? offS : onS).push(e);
             });
-            const avgOf = arr => arr.length ? Math.round(1000 * arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+            const ms = arr => arr.length ? Math.round(1000 * medianOf(arr)) : 0;
+            const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v);
             tapResultEl(card).innerText =
                 t.tapAccuracy + ' ' + r.acc + '%　' +
-                t.vanishOn + ' ' + avgOf(onErr) + ' ms　' +
-                t.vanishOff + ' ' + avgOf(offErr) + ' ms　' +
+                t.vanishOn + ' ' + signed(ms(onS)) + ' ms　' +
+                t.vanishOff + ' ' + signed(ms(offS)) + ' ms　' +
                 t.tapMiss + ' ' + r.miss + t.tapTimes;
             return;
         }
+        const offMs = Math.round(r.offset * 1000);
+        const offNote = (Math.abs(offMs) >= 30)
+            ? '　' + t.tapOffset + ' ' + (offMs > 0 ? t.tapLate : t.tapEarly) + ' ' + Math.abs(offMs) + ' ms' + t.tapRemoved
+            : '';
         tapResultEl(card).innerText =
             t.tapAccuracy + ' ' + r.acc + '%　' +
-            t.tapAvg + ' ' + r.avg + ' ms　' +
+            t.tapAvg + ' ' + r.avg + ' ms' + offNote + '　' +
             t.tapMiss + ' ' + r.miss + t.tapTimes + '　' +
             t.tapExtra + ' ' + r.extra + t.tapTimes;
     }
@@ -1204,6 +1240,10 @@
         document.getElementById('vanishBPlus').onclick = () => vanishSetBpm(2);
         document.getElementById('echoBMinus').onclick = () => echoSetBpm(-2);
         document.getElementById('echoBPlus').onclick = () => echoSetBpm(2);
+        document.addEventListener('keydown', ev => {
+            if (!tap.active) return;
+            if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); tapHit(); }
+        });
         beatShowPreview();
     });
 
