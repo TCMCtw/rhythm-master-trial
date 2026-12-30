@@ -39,6 +39,11 @@
         .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
         .tap-result { font-size: 12px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
         #beatGrid { margin: 10px 0 4px 0; }
+        .btn-mic { background: #2a2a2a; color: #f1c40f; border: 1px solid #555; font-size: 12px; padding: 8px; margin: 0 auto 8px auto; display: block; max-width: 420px; }
+        .btn-mic.on { background: #8e44ad; color: #fff; border-color: #8e44ad; }
+        .mic-level { height: 4px; background: #2a2a2a; border-radius: 2px; max-width: 420px; margin: 0 auto 8px auto; overflow: hidden; display: none; }
+        .mic-level.on { display: block; }
+        .mic-level i { display: block; height: 100%; width: 0%; background: #2ecc71; }
     </style>
     <!-- MP3 encoding: lamejs 1.2.1 (LGPL-3.0), https://github.com/zhuker/lamejs - see lamejs-LICENSE.txt -->
     <script src="lame.min.js"></script>
@@ -46,6 +51,10 @@
 <body>
 
 <button id="btnLang" class="btn-lang" onclick="toggleLang()">EN</button>
+
+<button id="btnMic" class="btn-mic" type="button" onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+<div id="micLevel" class="mic-level"><i></i></div>
+<p id="micNote" class="euc-hint" style="text-align:center; display:none;"></p>
 
 <div class="container">
     <h4 id="appTitle" style="margin: 0 0 10px 0; color: #f1c40f;">節奏大師 12風格旗艦版</h4>
@@ -266,6 +275,10 @@
             tapLate: '偏晚',
             tapEarly: '偏早',
             tapRemoved: '（已扣除，不計分）',
+            micOn: '🎤 拍手輸入已開（再按一次關閉）',
+            micOff: '🎤 用拍手代替點擊（麥克風）',
+            micDenied: '麥克風沒開起來，請允許麥克風權限。',
+            micHint: '拍手會代替點擊；用耳機最準，喇叭放出來的聲音可能被當成拍手。',
             beatTitle: '一拍節奏變化',
             beatSub: '每拍幾格',
             beatSubOpts: ['4 格 · 16 分', '3 格 · 三連音', '6 格 · 六連音'],
@@ -334,6 +347,10 @@
             tapLate: 'late',
             tapEarly: 'early',
             tapRemoved: '(removed, not counted)',
+            micOn: '🎤 Clap input is on (press again to stop)',
+            micOff: '🎤 Clap instead of tapping (microphone)',
+            micDenied: 'The microphone did not start. Please allow microphone access.',
+            micHint: 'Claps replace taps; headphones give the cleanest result, speaker sound may be taken as a clap.',
             beatTitle: 'One-beat rhythm drills',
             beatSub: 'Cells per beat',
             beatSubOpts: ['4 cells · 16ths', '3 cells · triplets', '6 cells · sextuplets'],
@@ -424,6 +441,7 @@
         document.getElementById('echoTitle').innerText = t.echoTitle;
         document.getElementById('echoBpmLbl').innerText = t.echoBpm;
         document.getElementById('echoHint').innerText = t.echoHint;
+        document.getElementById('btnMic').innerText = clap.on ? t.micOn : t.micOff;
     }
 
     function toggleLang() {
@@ -1227,6 +1245,82 @@
         tapResultEl('echo').innerText = (r.acc >= 70)
             ? t.echoCleared.replace('{n}', echo.level) + '　' + t.tapAccuracy + ' ' + r.acc + '%'
             : t.echoFail.replace('{n}', echo.level) + '　' + t.tapAccuracy + ' ' + r.acc + '%　' + t.tapAvg + ' ' + r.avg + ' ms';
+    }
+
+
+    // ---------- 拍手輸入（麥克風，不用雲端） ----------
+    const clap = { on: false, stream: null, analyser: null, raf: null, last: 0, floor: 0.008 };
+
+    async function clapToggle() {
+        if (clap.on) { clapStop(); return; }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+            });
+            resumeAudio();
+            const src = audioCtx.createMediaStreamSource(stream);
+            const an = audioCtx.createAnalyser();
+            an.fftSize = 1024;
+            an.smoothingTimeConstant = 0.2;
+            src.connect(an);
+            clap.stream = stream; clap.analyser = an; clap.on = true;
+            document.getElementById('btnMic').classList.add('on');
+            document.getElementById('btnMic').innerText = STRINGS[lang].micOn;
+            document.getElementById('micLevel').classList.add('on');
+            const note = document.getElementById('micNote');
+            note.innerText = STRINGS[lang].micHint;
+            note.style.display = 'block';
+            clapLoop();
+        } catch (e) {
+            document.getElementById('btnMic').innerText = STRINGS[lang].micDenied;
+        }
+    }
+
+    function clapStop() {
+        if (clap.raf) cancelAnimationFrame(clap.raf);
+        if (clap.stream) clap.stream.getTracks().forEach(t => t.stop());
+        clap.on = false; clap.stream = null; clap.analyser = null;
+        document.getElementById('btnMic').classList.remove('on');
+        document.getElementById('btnMic').innerText = STRINGS[lang].micOff;
+        document.getElementById('micLevel').classList.remove('on');
+        document.getElementById('micNote').style.display = 'none';
+    }
+
+    function clapLoop() {
+        if (!clap.on) return;
+        const an = clap.analyser;
+        const time = new Float32Array(an.fftSize);
+        const freq = new Uint8Array(an.frequencyBinCount);
+        an.getFloatTimeDomainData(time);
+        let sum = 0;
+        for (let i = 0; i < time.length; i++) sum += time[i] * time[i];
+        const rms = Math.sqrt(sum / time.length);
+        const bar = document.querySelector('#micLevel i');
+        if (bar) bar.style.width = Math.min(100, Math.round(rms * 400)) + '%';
+
+        const now = audioCtx.currentTime;
+        if (rms > Math.max(0.02, clap.floor * 4) && now - clap.last > 0.12) {
+            an.getByteFrequencyData(freq);
+            const binHz = audioCtx.sampleRate / 2 / freq.length;
+            const peak = (lo, hi) => {
+                let best = 0;
+                for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) best = Math.max(best, freq[i]);
+                return best;
+            };
+            const band = (lo, hi) => {
+                let total = 0, n = 0;
+                for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) { total += freq[i]; n++; }
+                return n ? total / n : 0;
+            };
+            const lowMax = peak(300, 1500), high = band(2000, 8000);
+            // a clap is broadband with plenty of 2-8 kHz energy; the page's own clicks are near-pure low tones
+            if (high > 40 && high / Math.max(1, lowMax) > 0.45) {
+                clap.last = now;
+                tapHit();
+            }
+        }
+        clap.floor = clap.floor * 0.98 + rms * 0.02;
+        clap.raf = requestAnimationFrame(clapLoop);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
