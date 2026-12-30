@@ -100,7 +100,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.7 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.8 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -411,8 +411,14 @@
         G.mascot.mood = G.combo >= 10 ? 'happy' : 'idle';
     }
 
+    var lastTapAt = 0;
+
     function tap() {
         if (!G.playing || !G.ready) return;
+        // one press must count once: a held space bar repeats, and a touch can arrive as pointerdown + click
+        var stamp = (audio ? audio.currentTime : performance.now() / 1000);
+        if (stamp - lastTapAt < 0.045) return;
+        lastTapAt = stamp;
         ensureAudio();
         var now = (audio ? audio.currentTime : performance.now() / 1000) - G.t0;
         el.tapZone.classList.add('hit');
@@ -552,7 +558,7 @@
     el.tapZone.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tap(); });
     el.canvas.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tap(); });
     document.addEventListener('keydown', function (ev) {
-        if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); tap(); }
+        if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); if (ev.repeat) return; tap(); }
     });
     window.addEventListener('resize', function () { resize(); render(); });
 
