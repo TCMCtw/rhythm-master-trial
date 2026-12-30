@@ -234,6 +234,13 @@
 <div class="container" id="echoCard">
     <h4 id="echoTitle" style="margin: 0 0 10px 0; color: #f1c40f;">聽了打回去</h4>
 
+    <div class="controls" style="margin-top: 8px;">
+        <div style="grid-column: 1 / -1;">
+            <label id="echoLevelLbl">關卡（每一關都可以直接選）</label>
+            <select id="echoLevel" onchange="echoSetLevel()"></select>
+        </div>
+    </div>
+
     <div class="euc-row">
         <label id="echoBpmLbl">BPM 速度</label>
         <div class="euc-stepper"><button id="echoBMinus" type="button">−</button><span class="val" id="echoBVal">80</span><button id="echoBPlus" type="button">+</button></div>
@@ -244,7 +251,7 @@
     <button id="echoPlay" class="btn-play" type="button" onclick="echoToggle()">▶ 開始</button>
     <button id="tapPadEcho" class="tap-pad" type="button" onpointerdown="tapHit(event)">換你打（點這裡）</button>
     <p id="tapResultEcho" class="tap-result"></p>
-    <p id="echoHint" class="euc-hint">先聽一小節，再打回去；通過了就多一小節，最多 4 小節。</p>
+    <p id="echoHint" class="euc-hint">先聽，再打回去。從四分音符開始，過了就換下一關：先加小節，再換成八分、十六分。</p>
 </div>
 
 <footer>
@@ -365,13 +372,15 @@
             echoTitle: '聽了打回去',
             echoBpm: 'BPM 速度',
             echoStart: '▶ 開始',
-            echoHint: '先聽一小節，再打回去；通過了就多一小節，最多 4 小節。',
+            echoHint: '先聽，再打回去。從四分音符開始，過了就換下一關：先加小節，再換成八分、十六分。',
             echoListen: '先聽 {n} 小節',
             echoYourTurn: '換你打（{n} 小節）',
             echoRound: '第 {n} 關',
             echoNext: '下一關 {m} 小節',
             echoCleared: '全部通過（{n} 小節）',
             echoFail: '第 {n} 關再來一次會更順',
+            echoLevelLbl: '關卡（每一關都可以直接選）',
+            echoLevels: ['1 · 四分音符，1 小節', '2 · 四分音符，2 小節', '3 · 八分音符，1 小節', '4 · 八分音符，2 小節', '5 · 十六分音符，1 小節', '6 · 十六分音符，2 小節'],
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -456,13 +465,15 @@
             echoTitle: 'Listen and tap it back',
             echoBpm: 'Tempo (BPM)',
             echoStart: '▶ Start',
-            echoHint: 'Hear one bar, tap it back; each pass adds a bar, up to four bars.',
+            echoHint: 'Listen, then tap it back. Start with quarter notes; each pass moves to the next level — first more bars, then eighths, then sixteenths.',
             echoListen: 'Listen to {n} bar(s)',
             echoYourTurn: 'Your turn ({n} bar(s))',
             echoRound: 'Round {n}',
             echoNext: 'next round {m} bar(s)',
             echoCleared: 'All cleared ({n} bar(s))',
             echoFail: 'Round {n}: one more go will be smoother',
+            echoLevelLbl: 'Level (any level can be picked directly)',
+            echoLevels: ['1 · quarter notes, 1 bar', '2 · quarter notes, 2 bars', '3 · eighth notes, 1 bar', '4 · eighth notes, 2 bars', '5 · sixteenth notes, 1 bar', '6 · sixteenth notes, 2 bars'],
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -527,6 +538,8 @@
         document.getElementById('echoTitle').innerText = t.echoTitle;
         document.getElementById('echoBpmLbl').innerText = t.echoBpm;
         document.getElementById('echoHint').innerText = t.echoHint;
+        document.getElementById('echoLevelLbl').innerText = t.echoLevelLbl;
+        echoLevelFill();
         document.getElementById('btnMic').innerText = clap.on ? t.micOn : t.micOff;
     }
 
@@ -1317,16 +1330,23 @@
 
 
     // ---------- 聽了打回去（第五張卡） ----------
-    const echo = { bpm: 80, level: 1, maxLevel: 4, running: false, pat: [], timers: [] };
+    const ECHO_LEVELS = [
+        { step: 4, bars: 1 }, { step: 4, bars: 2 },
+        { step: 2, bars: 1 }, { step: 2, bars: 2 },
+        { step: 1, bars: 1 }, { step: 1, bars: 2 }
+    ];
+    const echo = { bpm: 80, level: 1, maxLevel: ECHO_LEVELS.length, running: false, pat: [], timers: [] };
 
-    function echoRandomBar() {
-        const hits = 4 + Math.floor(Math.random() * 3);   // four to six hits in the bar
-        const idx = [];
-        for (let i = 0; i < 16; i++) idx.push(i);
+    function echoRandomBar(step) {
+        step = step || 1;
+        const spots = [];
+        for (let i = 0; i < 16; i += step) spots.push(i);
         const bar = new Array(16).fill(0);
-        for (let i = 0; i < hits; i++) {
-            const j = Math.floor(Math.random() * idx.length);
-            bar[idx.splice(j, 1)[0]] = 1;
+        const hits = Math.max(2, Math.round(spots.length * 0.6));
+        bar[spots[0]] = 1;                       // the bar always starts with a hit
+        const rest = spots.slice(1);
+        for (let i = 1; i < hits && rest.length; i++) {
+            bar[rest.splice(Math.floor(Math.random() * rest.length), 1)[0]] = 1;
         }
         return bar;
     }
@@ -1349,6 +1369,29 @@
         if (echo.pat.length) return;
         echo.pat = echoRandomBar();
         echoDraw(-1, true);
+    }
+
+    function echoLevelFill() {
+        const sel = document.getElementById('echoLevel');
+        if (!sel) return;
+        const names = STRINGS[lang].echoLevels;
+        sel.innerHTML = '';
+        names.forEach((name, i) => {
+            const o = document.createElement('option');
+            o.value = String(i + 1);
+            o.text = name;
+            sel.appendChild(o);
+        });
+        sel.value = String(echo.level);
+    }
+
+    function echoSetLevel() {
+        if (tap.active && tap.card === 'echo') tapAbort();
+        echoStop();
+        echo.level = parseInt(document.getElementById('echoLevel').value) || 1;
+        echo.pat = [];
+        echoPreview();
+        tapResultEl('echo').innerText = '';
     }
 
     function echoSetBpm(d) {
@@ -1376,9 +1419,10 @@
         echo.level = level;
         echo.running = true;
         echo.timers = [];
-        const bars = level, bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
+        const cfg = ECHO_LEVELS[Math.max(0, Math.min(ECHO_LEVELS.length - 1, level - 1))];
+        const bars = cfg.bars, bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
         echo.pat = [];
-        for (let b = 0; b < bars; b++) echo.pat = echo.pat.concat(echoRandomBar());
+        for (let b = 0; b < bars; b++) echo.pat = echo.pat.concat(echoRandomBar(cfg.step));
         const totalSteps = echo.pat.length;
         const gapSteps = 4;                       // one beat of silence to get set
         const t0 = audioCtx.currentTime + 0.2;
@@ -1435,6 +1479,8 @@
                 t.echoNext.replace('{m}', echo.level + 1)
             ]);
             const next = echo.level + 1;
+            const sel = document.getElementById('echoLevel');
+            if (sel) sel.value = String(next);
             echo.timers.push(setTimeout(() => { if (echo.running) echoStart(next); }, 1700));
             return;
         }
@@ -1600,6 +1646,7 @@ registerProcessor('clap-detector', ClapDetector);
         document.getElementById('vanishBPlus').onclick = () => vanishSetBpm(2);
         document.getElementById('echoBMinus').onclick = () => echoSetBpm(-2);
         document.getElementById('echoBPlus').onclick = () => echoSetBpm(2);
+        echoLevelFill();
         beatShowPreview();
         echoPreview();
         document.addEventListener('keydown', ev => {
