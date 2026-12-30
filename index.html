@@ -758,8 +758,10 @@
 
     function tapSetLabels() {
         const t = STRINGS[lang];
+        const idle = { main: t.tapBtn, euc: t.tapBtn, beat: t.tapBtn, vanish: t.vanishStart, echo: t.echoStart };
+        const stop = { main: t.tapStop, euc: t.tapStop, beat: t.tapStop, vanish: t.vanishStop, echo: t.vanishStop };
         Object.keys(TAP_IDS).forEach(card => {
-            tapBtnEl(card).innerText = (tap.active && tap.card === card) ? t.tapStop : t.tapBtn;
+            tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : idle[card];
             tapPadEl(card).innerText = t.tapPad;
         });
         beatSetLabels();
