@@ -32,6 +32,12 @@
         .euc-stepper .val { min-width: 54px; text-align: center; font-size: 18px; font-weight: bold; }
         .euc-grp { font-size: 12px; color: #8FA3A0; margin: 2px 0 8px 0; min-height: 16px; }
         .euc-hint { font-size: 11px; color: #8FA3A0; margin: 6px 0 0 0; line-height: 1.6; }
+        .play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
+        .btn-tap { background: #8e44ad; color: #fff; height: 45px; font-size: 13px; margin-top: 8px; }
+        .tap-pad { display: none; background: #34495e; color: #fff; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #7f8c8d; }
+        .tap-pad.on { display: block; }
+        .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
+        .tap-result { font-size: 12px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
     </style>
     <!-- MP3 encoding: lamejs 1.2.1 (LGPL-3.0), https://github.com/zhuker/lamejs - see lamejs-LICENSE.txt -->
     <script src="lame.min.js"></script>
@@ -86,7 +92,12 @@
 
     <div id="grid" class="grid"></div>
 
-    <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ 播放 / 停止</button>
+    <div class="play-row">
+        <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ 播放 / 停止</button>
+        <button id="tapBtnMain" class="btn-tap" onclick="tapToggle('main')">🎯 自己打（評分）</button>
+    </div>
+    <button id="tapPadMain" class="tap-pad" onclick="tapHit()">跟著打（點這裡）</button>
+    <p id="tapResultMain" class="tap-result"></p>
     <div class="export-row">
         <button id="btnExport" class="btn-export" onclick="exportWav()">💾 生成無雜音 WAV</button>
         <button id="btnExportMp3" class="btn-export" onclick="exportMp3()">💾 生成 MP3</button>
@@ -130,7 +141,12 @@
     <div id="eucGrid" class="grid"></div>
     <p id="eucGrp" class="euc-grp"></p>
 
-    <button id="eucPlay" class="btn-play" type="button" onclick="eucTogglePlay()">▶ 播放</button>
+    <div class="play-row">
+        <button id="eucPlay" class="btn-play" type="button" onclick="eucTogglePlay()">▶ 播放</button>
+        <button id="tapBtnEuc" class="btn-tap" type="button" onclick="tapToggle('euc')">🎯 自己打（評分）</button>
+    </div>
+    <button id="tapPadEuc" class="tap-pad" type="button" onclick="tapHit()">跟著打（點這裡）</button>
+    <p id="tapResultEuc" class="tap-result"></p>
     <p id="eucHint" class="euc-hint">4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。</p>
 </div>
 
@@ -176,6 +192,16 @@
             eucPresetPlaceholder: '-- 選擇例子 --',
             eucGroup: '分組',
             eucHint: '4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。',
+            tapBtn: '🎯 自己打（評分）',
+            tapStop: '■ 停止評分',
+            tapPad: '跟著打（點這裡）',
+            tapReady: '預備 4 拍，然後跟著節拍打',
+            tapAccuracy: '準確度',
+            tapAvg: '平均誤差',
+            tapMiss: '沒打到',
+            tapExtra: '多打',
+            tapTimes: '下',
+            tapNoTaps: '沒有打到任何一下，再試一次。',
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -203,6 +229,16 @@
             eucPresetPlaceholder: '-- Select an example --',
             eucGroup: 'grouping',
             eucHint: '4 steps = 1 beat; hits use the accent sound above; each cycle starts on the first cell.',
+            tapBtn: '🎯 Tap it yourself',
+            tapStop: '■ Stop scoring',
+            tapPad: 'Tap here',
+            tapReady: 'Four beats to get ready, then tap with the beat',
+            tapAccuracy: 'Accuracy',
+            tapAvg: 'average error',
+            tapMiss: 'missed',
+            tapExtra: 'extra',
+            tapTimes: '',
+            tapNoTaps: 'No taps were recorded. Try again.',
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -249,6 +285,10 @@
         document.getElementById('eucHint').innerText = t.eucHint;
         eucSetLabel();
         eucRender();
+        document.getElementById('tapBtnMain').innerText = tap.active && tap.card === 'main' ? t.tapStop : t.tapBtn;
+        document.getElementById('tapBtnEuc').innerText = tap.active && tap.card === 'euc' ? t.tapStop : t.tapBtn;
+        document.getElementById('tapPadMain').innerText = t.tapPad;
+        document.getElementById('tapPadEuc').innerText = t.tapPad;
     }
 
     function toggleLang() {
@@ -258,6 +298,7 @@
     }
 
     function initGrid(pattern) {
+        if (typeof tap !== 'undefined' && tap.active) tapAbort();
         const g = document.getElementById('grid'); if (!g) return; g.innerHTML = '';
         for(let i=0; i<16; i++) {
             const c = document.createElement('div'); c.id = 's'+i;
@@ -326,6 +367,7 @@
 
     function togglePlay() {
         resumeAudio();
+        if (tap.active) tapAbort();
         if (isPlaying) { clearTimeout(timer); isPlaying = false; }
         else { if (euc.playing) eucStop(); step = 0; nextStepTime = audioCtx.currentTime + 0.05; isPlaying = true; scheduler(); }
         setPlayLabel();
@@ -511,6 +553,7 @@
 
     function eucTogglePlay() {
         resumeAudio();
+        if (tap.active) tapAbort();
         if (euc.playing) { eucStop(); return; }
         if (isPlaying) togglePlay();          // one card plays at a time
         euc.step = 0; euc.nextTime = audioCtx.currentTime + 0.05; euc.playing = true;
@@ -519,6 +562,7 @@
     }
 
     function eucApplyPreset() {
+        if (tap.active) tapAbort();
         const v = document.getElementById('eucPreset').value;
         if (!v) return;
         const parts = v.split(',');
@@ -528,6 +572,7 @@
     }
 
     function eucSetSize(dk, dn) {
+        if (tap.active) tapAbort();
         eucStop();
         if (dn) { euc.n = Math.max(2, Math.min(16, euc.n + dn)); euc.k = Math.max(1, Math.min(euc.k, euc.n)); }
         if (dk) { euc.k = Math.max(1, Math.min(euc.n, euc.k + dk)); }
@@ -537,6 +582,153 @@
     function eucSetBpm(d) {
         euc.bpm = Math.max(40, Math.min(200, euc.bpm + d));
         eucRender();
+    }
+
+
+    // ---------- 自己打 + 評分（兩張卡共用） ----------
+    const tap = { active: false, card: null, expected: [], taps: [], timers: [], endAt: 0 };
+
+    function tapPatternOf(card) {
+        if (card === 'main') {
+            const p = [];
+            for (let i = 0; i < 16; i++) {
+                const c = document.getElementById('s' + i);
+                p.push(c && c.classList.contains('note') ? 1 : 0);
+            }
+            return p;
+        }
+        return eucPattern(euc.k, euc.n);
+    }
+
+    function tapBpmOf(card) {
+        return card === 'main' ? (parseFloat(document.getElementById('bpm').value) || 80) : euc.bpm;
+    }
+
+    function tapGridId(card) { return card === 'main' ? 'grid' : 'eucGrid'; }
+    function tapPrefix(card) { return card === 'main' ? 's' : 'euc'; }
+    function tapPadEl(card) { return document.getElementById(card === 'main' ? 'tapPadMain' : 'tapPadEuc'); }
+    function tapResultEl(card) { return document.getElementById(card === 'main' ? 'tapResultMain' : 'tapResultEuc'); }
+    function tapBtnEl(card) { return document.getElementById(card === 'main' ? 'tapBtnMain' : 'tapBtnEuc'); }
+
+    function clearActiveSteps() {
+        document.querySelectorAll('.cell').forEach(c => c.classList.remove('active-step'));
+    }
+
+    function tapSetLabels() {
+        const t = STRINGS[lang];
+        tapBtnEl('main').innerText = (tap.active && tap.card === 'main') ? t.tapStop : t.tapBtn;
+        tapBtnEl('euc').innerText = (tap.active && tap.card === 'euc') ? t.tapStop : t.tapBtn;
+        tapPadEl('main').innerText = t.tapPad;
+        tapPadEl('euc').innerText = t.tapPad;
+    }
+
+    function tapToggle(card) {
+        if (tap.active && tap.card === card) { tapFinish(); return; }
+        tapStart(card);
+    }
+
+    function tapStart(card) {
+        resumeAudio();
+        stopAllPlayback();
+        tap.expected = []; tap.taps = []; tap.timers = [];
+        tap.active = true; tap.card = card;
+        tapResultEl(card).innerText = '';
+        tapPadEl(card).classList.add('on');
+        const t = STRINGS[lang];
+        tapResultEl(card).innerText = t.tapReady;
+        tapSetLabels();
+
+        const bpm = tapBpmOf(card), stepDur = 60 / bpm / 4;
+        const pat = tapPatternOf(card), n = pat.length;
+        const countIn = 16;        // four beats of clicks before the first cycle
+        const cycles = 4;
+        const total = countIn + cycles * n;
+        const t0 = audioCtx.currentTime + 0.15;
+        const gridId = tapGridId(card), prefix = tapPrefix(card);
+
+        for (let i = 0; i < total; i++) {
+            const when = t0 + i * stepDur;
+            const step = (i < countIn) ? (i % 16) : ((i - countIn) % n);
+            if (step % 4 === 0) {
+                createClick(audioCtx, 'highClick', when, (i === 0) ? 0.5 : 0.3, audioCtx.destination);
+            }
+            if (i >= countIn && pat[step]) tap.expected.push(when);
+            tap.timers.push(setTimeout(() => {
+                document.querySelectorAll('#' + gridId + ' .cell').forEach(c => c.classList.remove('active-step'));
+                const el = document.getElementById(prefix + step);
+                if (el) el.classList.add('active-step');
+            }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        tap.endAt = t0 + total * stepDur;
+        tap.timers.push(setTimeout(tapFinish, Math.max(0, (tap.endAt - audioCtx.currentTime) * 1000) + 150));
+    }
+
+    function tapHit() {
+        if (!tap.active) return;
+        tap.taps.push(audioCtx.currentTime);
+        createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, audioCtx.destination);
+        const pad = tapPadEl(tap.card);
+        pad.classList.add('hit');
+        setTimeout(() => pad.classList.remove('hit'), 90);
+    }
+
+    function tapAbort() {
+        tap.timers.forEach(clearTimeout); tap.timers = [];
+        tap.active = false;
+        tapPadEl('main').classList.remove('on');
+        tapPadEl('euc').classList.remove('on');
+        clearActiveSteps();
+        tapSetLabels();
+    }
+
+    function scoreRun(expected, taps) {
+        const used = taps.map(() => false);
+        let good = 0, fair = 0, off = 0, miss = 0;
+        const errs = [];
+        expected.forEach(exp => {
+            let best = -1, bestErr = Infinity;
+            taps.forEach((u, j) => {
+                if (used[j]) return;
+                const e = Math.abs(u - exp);
+                if (e < bestErr) { bestErr = e; best = j; }
+            });
+            if (best >= 0 && bestErr <= 0.25) {
+                used[best] = true; errs.push(bestErr);
+                if (bestErr <= 0.06) good++;
+                else if (bestErr <= 0.12) fair++;
+                else off++;
+            } else { miss++; }
+        });
+        const extra = taps.filter((_, j) => !used[j]).length;
+        const acc = expected.length ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / expected.length) : 0;
+        const avg = errs.length ? Math.round(1000 * errs.reduce((a, b) => a + b, 0) / errs.length) : 0;
+        return { good, fair, off, miss, extra, acc, avg, total: expected.length };
+    }
+
+    function tapFinish() {
+        if (!tap.active) return;
+        const card = tap.card;
+        tap.timers.forEach(clearTimeout); tap.timers = [];
+        tap.active = false;
+        tapPadEl(card).classList.remove('on');
+        clearActiveSteps();
+        tapSetLabels();
+        const t = STRINGS[lang];
+        if (!tap.taps.length) { tapResultEl(card).innerText = t.tapNoTaps; return; }
+        const now = audioCtx.currentTime;
+        const done = tap.expected.filter(x => x <= now + 0.05);
+        const r = scoreRun(done, tap.taps);
+        tapResultEl(card).innerText =
+            t.tapAccuracy + ' ' + r.acc + '%　' +
+            t.tapAvg + ' ' + r.avg + ' ms　' +
+            t.tapMiss + ' ' + r.miss + t.tapTimes + '　' +
+            t.tapExtra + ' ' + r.extra + t.tapTimes;
+    }
+
+    function stopAllPlayback() {
+        if (isPlaying) { clearTimeout(timer); isPlaying = false; setPlayLabel(); }
+        if (euc.playing) eucStop();
+        if (tap.active) tapAbort();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
