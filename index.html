@@ -59,9 +59,9 @@
         .cmp-row { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
         .cmp-row i { display: block; flex: 0 0 18px; width: 18px; height: 15px; box-sizing: border-box; border-radius: 3px; background: #222; }
         .cmp.wide .cmp-row i { flex-basis: 15px; width: 15px; height: 13px; }
-        .tchartWrap { display: block; margin-top: 10px; }
+        .tchartWrap { display: block; flex: 1 0 100%; margin-top: 10px; }
         .tchartLbl { display: block; font-size: 11px; color: #9fb3d1; margin-bottom: 2px; }
-        .tchart { display: block; width: 100%; height: auto; background: #10182a; border-radius: 8px; }
+        .tchart { display: block; width: 100%; height: 200px; background: #10182a; border-radius: 8px; }
         .cmp-row i.o-on { background: #f1c40f; }
         .cmp-row i.o-off { background: #2b2b2b; border: 1px solid #3a3a3a; }
         .cmp-row i.p-hit { background: #2ecc71; }
@@ -347,7 +347,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.15 測試版',
+            txtVersion: 'v1.16 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -452,7 +452,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.15 test build',
+            txtVersion: 'v1.16 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1053,13 +1053,14 @@
     }
 
     // one dot per hit: above the centre line = early, below = late, in milliseconds
-    function timingChartHTML(match, st) {
+    function timingChartHTML(match, st, cardW) {
         const m = runMeta, t = STRINGS[lang];
         if (!m || !m.chart || m.cells.length < 3) return '';
         const pts = [];
         m.cells.forEach((c, i) => { const v = match[i]; if (v) pts.push({ t: c, err: v.err * 1000, st: st[i] }); });
         if (pts.length < 2) return '';
-        const VW = 600, VH = 150, ML = 42, MR = 8, MT = 16, MB = 12;
+        // the viewBox is as wide as the box it sits in, so one unit is one pixel on any screen
+        const VW = Math.max(280, Math.round(cardW || 600)), VH = 200, ML = 44, MR = 10, MT = 18, MB = 14;
         const plotW = VW - ML - MR, plotH = VH - MT - MB;
         const midY = MT + plotH / 2;
         let maxAbs = 0;
@@ -1070,8 +1071,10 @@
         const span = (t1 - t0) || 1;
         const xOf = tm => ML + ((tm - t0) / span) * plotW;
         const COL = { hit: '#2ecc71', near: '#a3e635', early: '#4aa3ff', late: '#b06cf0', miss: '#c0392b', extra: '#e67e22', off: '#33405c' };
+        const spacing = plotW / Math.max(1, pts.length - 1);
+        const dotR = Math.max(3.5, Math.min(7, spacing * 0.3));
         let g = '<span class="tchartWrap"><span class="tchartLbl">' + t.tchartLbl + '</span>';
-        g += '<svg class="tchart" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="xMidYMid meet">';
+        g += '<svg class="tchart" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none">';
         if (m.gap) {
             let start = -1;
             for (let i = 0; i <= m.cells.length; i++) {
@@ -1087,14 +1090,14 @@
         [-range, -range / 2, 0, range / 2, range].forEach(v => {
             const y = yOf(v);
             g += '<line x1="' + ML + '" y1="' + y.toFixed(1) + '" x2="' + (VW - MR) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? '#8fa3c0' : '#26314d') + '" stroke-width="' + (v === 0 ? 1.6 : 1) + '"/>';
-            g += '<text x="' + (ML - 7) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#7f8ea8">' + (v > 0 ? '+' + v : String(v)) + '</text>';
+            g += '<text x="' + (ML - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#8fa3c0">' + (v > 0 ? '+' + v : String(v)) + '</text>';
         });
         for (let i = 4; i < m.cells.length; i += 4) {
             const x = xOf(m.cells[i]).toFixed(1);
             g += '<line x1="' + x + '" y1="' + MT + '" x2="' + x + '" y2="' + (MT + plotH) + '" stroke="#243050" stroke-width="1" stroke-dasharray="3 3"/>';
         }
         pts.forEach(p => {
-            g += '<circle cx="' + xOf(p.t).toFixed(1) + '" cy="' + yOf(p.err).toFixed(1) + '" r="5" fill="' + (COL[p.st] || '#8fa3c0') + '"/>';
+            g += '<circle cx="' + xOf(p.t).toFixed(1) + '" cy="' + yOf(p.err).toFixed(1) + '" r="' + dotR.toFixed(1) + '" fill="' + (COL[p.st] || '#8fa3c0') + '"/>';
         });
         g += '</svg></span>';
         return g;
@@ -1112,7 +1115,7 @@
         return h + '</span>';
     }
 
-    function compareBlock(r) {
+    function compareBlock(r, cardW) {
         if (!runMeta || !runMeta.cells.length || !r) return '';
         const t = STRINGS[lang], m = runMeta;
         const match = r.match, st = r.st;
@@ -1131,7 +1134,7 @@
             html += '<span class="cmp-row">' + st.slice(a, b).map(v => '<i class="p-' + v + '"></i>').join('') + '</span>';
             html += '</span></span>';
         }
-        if (m.chart) html += timingChartHTML(match, st);
+        if (m.chart) html += timingChartHTML(match, st, cardW);
         return html + '</span>';
     }
 
@@ -1228,7 +1231,7 @@
                 t.vanishOn + ' ' + onText,
                 t.vanishOff + ' ' + offText,
                 t.tapMiss + ' ' + r.miss + t.tapTimes
-            ]) + (sentence ? '<span class="rw">' + sentence + '</span>' : '') + compareBlock(r);
+            ]) + (sentence ? '<span class="rw">' + sentence + '</span>' : '') + compareBlock(r, tapResultEl(card).clientWidth);
             return;
         }
         const offMs = Math.round(r.offset * 1000);
@@ -1241,7 +1244,7 @@
             offNote,
             t.tapMiss + ' ' + r.miss + t.tapTimes,
             t.tapExtra + ' ' + r.extra + t.tapTimes
-        ]) + compareBlock(r);
+        ]) + compareBlock(r, tapResultEl(card).clientWidth);
     }
 
     function stopAllPlayback() {
@@ -1740,13 +1743,13 @@
             tapResultEl('echo').innerHTML = resultHTML([
                 t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%',
                 t.echoNext.replace('{name}', STRINGS[lang].echoLevels[next - 1] || '')
-            ]) + compareBlock(r);
+            ]) + compareBlock(r, tapResultEl('echo').clientWidth);
             echoAfterShow(true);
             return;
         }
         tapResultEl('echo').innerHTML = (r.acc >= 70)
-            ? resultHTML([t.echoCleared.replace('{n}', echo.maxLevel), t.tapAccuracy + ' ' + r.acc + '%']) + compareBlock(r)
-            : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']) + compareBlock(r);
+            ? resultHTML([t.echoCleared.replace('{n}', echo.maxLevel), t.tapAccuracy + ' ' + r.acc + '%']) + compareBlock(r, tapResultEl('echo').clientWidth)
+            : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']) + compareBlock(r, tapResultEl('echo').clientWidth);
         echoAfterShow(true);
     }
 
