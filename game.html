@@ -100,7 +100,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.8 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.9 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -242,7 +242,7 @@
         }
         G.cells = cells; G.notes = notes; G.countIn = countIn; G.beat = beat; G.cell = cell;
         G.endAt = countIn + ROUNDS * 2 * 4 * beat + 0.8;
-        G.combo = 0; G.maxCombo = 0; G.extra = 0; G.miss = 0; G.fx = [];
+        G.combo = 0; G.maxCombo = 0; G.extra = 0; G.miss = 0; G.fx = []; G.taps = [];
         G.playing = false;
         el.lvName.textContent = '第 ' + G.level + ' 關 · ' + st.name;
         el.acc.textContent = '準確度 100%';
@@ -353,7 +353,7 @@
         el.clearAcc.textContent = acc + '%';
         el.clearPass.textContent = '70% 過關（1 顆星）　85%（2 顆）　95%（3 顆）';
         el.clearTitle.textContent = acc >= 70 ? '過關！' : '再來一次會更順';
-        var line = '連續打中（Combo）最高 ' + G.maxCombo + '　完美 ' + j.perfect + '　不錯 ' + j.good + '　差得多 ' + j.off + '　漏掉 ' + G.miss + '　多打 ' + G.extra;
+        var line = '連續打中（Combo）最高 ' + G.maxCombo + '　完美 ' + j.perfect + '　不錯 ' + j.good + '　差得多 ' + j.off + '　漏掉 ' + j.miss + '　多打 ' + G.extra;
         if (acc >= 70 && G.level < STYLES.length) {
             if (G.unlocked <= G.level) { G.unlocked = Math.min(STYLES.length, G.level + 1); try { localStorage.setItem('rmGame2Unlocked', String(G.unlocked)); } catch (e) {} }
             line += '\n解鎖第 ' + G.unlocked + ' 關！';
@@ -386,19 +386,40 @@
     }
 
     function judgeAll() {
+        var notes = G.notes;
+        var assigned = {};
+        var freeTaps = [];
+        (G.taps || []).forEach(function (tp) {
+            if (tp.note >= 0 && !assigned[tp.note]) assigned[tp.note] = tp;
+            else freeTaps.push(tp);          // a tap on a note already taken, or on nothing
+        });
+        // a stray tap is far more often a hit that drifted than a real extra:
+        // give it the nearest note that has no tap yet, within a third of a second
+        notes.forEach(function (n, i) {
+            if (assigned[i]) return;
+            var bestK = -1, bestD = 0.35;
+            freeTaps.forEach(function (tp, k) {
+                var d = Math.abs(tp.at - n.t);
+                if (d < bestD) { bestD = d; bestK = k; }
+            });
+            if (bestK >= 0) assigned[i] = freeTaps.splice(bestK, 1)[0];
+        });
         var errs = [];
-        G.notes.forEach(function (n) { if (n.hit && typeof n.err === 'number') errs.push(n.err - deviceDelay()); });
+        notes.forEach(function (n, i) { if (assigned[i]) errs.push(assigned[i].at - n.t - deviceDelay()); });
         var offset = medianOf(errs);
-        var perfect = 0, good = 0, off = 0;
-        G.notes.forEach(function (n) {
-            if (!n.hit || typeof n.err !== 'number') { return; }
+        var perfect = 0, good = 0, off = 0, miss = 0;
+        notes.forEach(function (n, i) {
+            var tp = assigned[i];
+            if (!tp) { n.hit = false; n.state = 'miss'; miss++; return; }
+            n.hit = true; n.err = tp.at - n.t;
             var e = Math.abs((n.err - deviceDelay()) - offset);
             n.state = e <= tolOn() ? 'perfect' : (e <= tolClose() ? 'good' : 'off');
             if (n.state === 'perfect') perfect++; else if (n.state === 'good') good++; else off++;
         });
-        var denom = G.notes.length + G.extra;
+        G.extra = freeTaps.length;
+        var denom = notes.length + G.extra;
         var acc = denom ? Math.round(100 * (perfect + good * 0.6 + off * 0.25) / denom) : 0;
-        return { perfect: perfect, good: good, off: off, acc: acc, offset: offset };
+        return { perfect: perfect, good: good, off: off, miss: miss, acc: acc, offset: offset };
     }
 
     function updateCombo() {
@@ -431,6 +452,7 @@
             if (e < bestErr) { bestErr = e; best = n; }
         }
         if (!best || bestErr > 0.15) {
+            G.taps.push({ at: now, note: -1 });
             G.extra++; G.combo = 0; updateCombo();
             if (audio) tone(300, audio.currentTime + 0.001, 0.05, 0.07, 'sine');
             return;
@@ -438,6 +460,7 @@
         best.hit = true;
         best.err = now - best.t;
         best.state = stateFor(best.err - deviceDelay() - runningOffset());
+        G.taps.push({ at: now, note: G.notes.indexOf(best) });
         G.combo++;
         G.maxCombo = Math.max(G.maxCombo, G.combo);
         if (audio) hitSound(G.combo);
