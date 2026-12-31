@@ -138,6 +138,7 @@
         <div class="big" id="clearAcc">100%</div>
         <p id="clearPass" class="rule"></p>
         <p id="clearLine"></p>
+        <p id="clearTip" class="rule"></p>
         <div id="clearChart"></div>
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
@@ -159,7 +160,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.17 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.18 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -243,6 +244,12 @@
     G.stars = loadStars();
     function lsInt(k, d) { try { var v = parseInt(localStorage.getItem(k) || '', 10); return isNaN(v) ? d : v; } catch (e) { return d; } }
     G.plays = lsInt('rmGamePlays', 0);
+    G.fails = (function () {
+        var a = [];
+        try { a = JSON.parse(localStorage.getItem('rmGameFails') || '[]'); } catch (e) { a = []; }
+        if (!Array.isArray(a) || a.length !== STYLES.length) a = STYLES.map(function () { return 0; });
+        return a.map(function (v) { return Math.max(0, parseInt(v, 10) || 0); });
+    })();
     G.pid = (function () {
         var v = '';
         try { v = localStorage.getItem('rmGamePid') || ''; } catch (e) {}
@@ -511,6 +518,19 @@
             line += '\n解鎖第 ' + G.unlocked + ' 關！';
         }
         el.clearLine.textContent = line;
+        var tip = document.getElementById('clearTip');
+        if (acc >= 70) {
+            G.fails[G.level - 1] = 0;
+            tip.innerHTML = '';
+        } else {
+            G.fails[G.level - 1] = (G.fails[G.level - 1] || 0) + 1;
+            if (G.fails[G.level - 1] >= 3) {
+                tip.innerHTML = '這一關已經試了三次，先不急。<a href="https://tcmctw.github.io/rhythm-master-trial/?v=32" target="_blank" rel="noopener" style="color:#ffd166">到練習版把這個風格打熟</a>，回來再打會順很多。';
+            } else {
+                tip.innerHTML = '';
+            }
+        }
+        try { localStorage.setItem('rmGameFails', JSON.stringify(G.fails)); } catch (e) {}
         var wasAll = allCleared();
         recordStars(G.level, stars);
         G.plays = (G.plays || 0) + 1;
