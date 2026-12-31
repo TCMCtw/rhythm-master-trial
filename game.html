@@ -115,11 +115,8 @@
             <button class="sbtn" id="gDevPhone" onclick="__game.setDevice('phone')">手機</button>
             <button class="sbtn" id="gDevMac" onclick="__game.setDevice('mac')">Mac</button>
             <button class="sbtn" id="gDevWin" onclick="__game.setDevice('win')">Windows</button>
-            <span>容許度</span>
-            <button class="sbtn" onclick="__game.setTol(-10)">−</button>
-            <span id="gTolVal">60 ms</span>
-            <button class="sbtn" onclick="__game.setTol(10)">＋</button>
         </div>
+        <p id="tolNote" style="font-size:12px; color:#9fb3d1; line-height:1.6; margin:6px 0 0 0">判定容許度統一 60 ms，大家同一把尺（遊戲版不能調；裝置選擇只是延遲補償）。<br><span style="color:#8fa3c0">Judging tolerance is fixed at 60 ms for everyone; the device choice only compensates for input delay.</span></p>
         <p id="gDevNote" style="color:#e67e22; font-size:12px;"></p>
         <button class="btn" id="btnStart">▶ 先聽示範（預備 4 拍）</button>
         <div id="lvRow"></div>
@@ -161,7 +158,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.19 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.20 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -188,7 +185,7 @@
     var SETTINGS = { device: 'phone', tol: 60 };
     try { SETTINGS.device = localStorage.getItem('rmDevice') || 'phone'; } catch (e) {}
     if (SETTINGS.device === 'pc') SETTINGS.device = 'mac';
-    try { SETTINGS.tol = parseInt(localStorage.getItem('rmTol') || '60', 10) || 60; } catch (e) {}
+    SETTINGS.tol = 60;   // 遊戲版固定 60 ms（Ray 2026-12-31），玩家不能調
     var MAC_DELAY = 0.085;               // Mac 實測約 85 ms；Windows 還沒量過，不扣
     function deviceDelay() { return SETTINGS.device === 'mac' ? MAC_DELAY : 0; }
     function tolOn() { return SETTINGS.tol / 1000; }
@@ -204,7 +201,7 @@
         if (nt) nt.textContent = SETTINGS.device === 'win' ? 'Windows 的延遲還沒量過，先不扣（數字是原始時間）' : '';
     }
     function setDevice(d) { SETTINGS.device = d; try { localStorage.setItem('rmDevice', d); } catch (e) {} refreshSettings(); }
-    function setTol(d) { SETTINGS.tol = Math.max(20, Math.min(200, SETTINGS.tol + d)); try { localStorage.setItem('rmTol', String(SETTINGS.tol)); } catch (e) {} refreshSettings(); }          // one listen bar + one tap bar per round
+    function setTol(d) { SETTINGS.tol = 60; refreshSettings(); }   // 固定，不給調          // one listen bar + one tap bar per round
 
     var el = {
         canvas: document.getElementById('stage'),
