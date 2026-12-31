@@ -44,6 +44,20 @@
     .stars i { font-style: normal; color: #33405c; }
     .stars i.on { color: #ffd166; text-shadow: 0 0 18px rgba(255,209,102,0.6); }
     #finalePanel { background: radial-gradient(circle at 50% 28%, rgba(255,209,102,0.20), rgba(9,13,24,0.985) 58%), #090d18; overflow: hidden; }
+    #lbAsk { margin: 10px 0 2px 0; }
+    #lbAsk p { font-size: 13px; color: #b9c8de; margin: 0 0 6px 0; }
+    .lbRow { display: flex; gap: 8px; justify-content: center; align-items: center; }
+    #lbName { height: 44px; width: 190px; border-radius: 10px; border: 1px solid #3a4a66; background: #131b2d; color: #fff; font-size: 16px; padding: 0 12px; }
+    .lbBtn { min-width: 0; height: 44px; padding: 0 18px; margin-top: 8px; font-size: 15px; }
+    #lbBoard { width: 100%; max-width: 560px; margin: 12px 0 0 0; }
+    #lbBoard table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    #lbBoard th { color: #8fa3c0; font-weight: normal; font-size: 11.5px; padding: 4px 6px; border-bottom: 1px solid #24304a; }
+    #lbBoard td { padding: 5px 6px; border-bottom: 1px solid #1a2233; color: #cfe0f5; }
+    #lbBoard tr.me td { color: #ffd166; }
+    #lbBoard .rk { color: #8fa3c0; width: 34px; }
+    #lbBoard .nm { text-align: left; }
+    #lbBoard .st { color: #ffd166; }
+    #lbNote { font-size: 11.5px; color: #6f7f9c; margin-top: 6px; }
     #finalePanel h1 { font-size: 28px; letter-spacing: 1px; text-shadow: 0 0 26px rgba(255,209,102,0.55); }
     .finaleBig { font-size: 34px; font-weight: 800; color: #ffd166; margin: 6px 0 2px 0; letter-spacing: 2px; }
     #finaleLevels { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 520px; margin: 10px 0 2px 0; }
@@ -135,10 +149,17 @@
         <div class="finaleBig" id="finaleTotal">★ 0 / 36</div>
         <p id="finaleLine"></p>
         <div id="finaleLevels"></div>
+        <div id="lbAsk">
+            <p>要上名人榜嗎？打個名字（12 字內，以後可以改）</p>
+            <div class="lbRow"><input id="lbName" maxlength="12" placeholder="你的名字"><button class="btn lbBtn" id="lbSubmit">上榜</button></div>
+            <p id="lbMsg"></p>
+            <button class="btn alt lbBtn" id="lbSkip">先不要</button>
+        </div>
+        <div id="lbBoard"></div>
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.16 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.17 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -220,6 +241,24 @@
     try { G.unlocked = Math.min(STYLES.length, parseInt(localStorage.getItem('rmGame2Unlocked') || '1', 10) || 1); } catch (e) { G.unlocked = 1; }
     try { G.level = Math.min(G.unlocked, parseInt(localStorage.getItem('rmGame2Level') || '1', 10) || 1); } catch (e) { G.level = 1; }
     G.stars = loadStars();
+    function lsInt(k, d) { try { var v = parseInt(localStorage.getItem(k) || '', 10); return isNaN(v) ? d : v; } catch (e) { return d; } }
+    G.plays = lsInt('rmGamePlays', 0);
+    G.pid = (function () {
+        var v = '';
+        try { v = localStorage.getItem('rmGamePid') || ''; } catch (e) {}
+        if (!v) { v = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); try { localStorage.setItem('rmGamePid', v); } catch (e) {} }
+        return v;
+    })();
+    G.best = (function () {
+        var a = [];
+        try { a = JSON.parse(localStorage.getItem('rmGameBest') || '[]'); } catch (e) { a = []; }
+        if (!Array.isArray(a) || a.length !== STYLES.length) a = STYLES.map(function () { return 0; });
+        return a.map(function (v) { return Math.max(0, Math.min(100, parseInt(v, 10) || 0)); });
+    })();
+    G.name = '';
+    try { G.name = localStorage.getItem('rmGameName') || ''; } catch (e) {}
+    var LB_ENDPOINT = 'https://script.google.com/macros/s/AKfycbycggWcf3Xfu6rfYi-FFrzOPrgVpF2WIuknHB6TCOuU2H-8ZEEV65ePTGp5d2JyAUO2/exec';   // Google Apps Script Web App URL（空字串＝名人榜尚未開通，介面自動隱藏）
+    var LB_GAME = 'rhythm-master-game';   // 這款遊戲在共用後端裡的代號，每個遊戲自己一個
 
     function resize() {
         var r = el.canvas.getBoundingClientRect();
@@ -474,6 +513,12 @@
         el.clearLine.textContent = line;
         var wasAll = allCleared();
         recordStars(G.level, stars);
+        G.plays = (G.plays || 0) + 1;
+        try { localStorage.setItem('rmGamePlays', String(G.plays)); } catch (e) {}
+        if (acc > (G.best[G.level - 1] || 0)) {
+            G.best[G.level - 1] = acc;
+            try { localStorage.setItem('rmGameBest', JSON.stringify(G.best)); } catch (e) {}
+        }
         var done = (!wasAll && allCleared());
         el.btnNext.disabled = !(acc >= 70 && G.level < STYLES.length) && !done;
         el.btnNext.textContent = done ? '🏆 看總成績' : (G.level < STYLES.length ? '下一關 →' : '全部打完了');
@@ -540,7 +585,107 @@
         document.getElementById('clearPanel').classList.remove('on');
         document.getElementById('finalePanel').classList.add('on');
         fanfare();
+        lbOpen();
     }
+
+    // ---------- 名人榜 ----------
+    function lbTotalStars() {
+        G.stars = G.stars || loadStars();
+        return G.stars.reduce(function (a, b) { return a + b; }, 0);
+    }
+    function lbScore() {
+        return G.best.reduce(function (a, b) { return a + b; }, 0);
+    }
+    function lbOpen() {
+        var ask = document.getElementById('lbAsk');
+        var board = document.getElementById('lbBoard');
+        if (!LB_ENDPOINT) { ask.style.display = 'none'; board.style.display = 'none'; return; }
+        ask.style.display = 'block';
+        board.style.display = 'none';
+        var inp = document.getElementById('lbName');
+        inp.value = G.name || '';
+        document.getElementById('lbSubmit').disabled = false;
+        lbLoad();
+    }
+    function lbPayload() {
+        return { game: LB_GAME, pid: G.pid, name: (G.name || '').slice(0, 12), stars: lbTotalStars(), score: lbScore(), plays: G.plays || 0,
+                 detail: G.stars.join(','), best: G.best.join(','), ver: 'v0.17' };
+    }
+    function lbMsg(t, color) {
+        var el = document.getElementById('lbMsg');
+        if (!el) return;
+        el.textContent = t || '';
+        el.style.color = color || '#ff8fab';
+        el.style.fontSize = '12.5px';
+        el.style.margin = '4px 0 0 0';
+    }
+    function lbCheck(name, done) {
+        if (!LB_ENDPOINT) { done(false); return; }
+        var cbName = '__lbChk' + Math.floor(Math.random() * 1e6);
+        var fired = false;
+        window[cbName] = function (d) { if (fired) return; fired = true; done(!!(d && d.taken)); try { delete window[cbName]; } catch (e) {} };
+        var sc = document.createElement('script');
+        sc.src = LB_ENDPOINT + (LB_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=check&game=' + encodeURIComponent(LB_GAME) +
+                 '&name=' + encodeURIComponent(name) + '&pid=' + encodeURIComponent(G.pid) + '&callback=' + cbName + '&t=' + Date.now();
+        sc.onerror = function () { if (fired) return; fired = true; done(false); };
+        document.body.appendChild(sc);
+        setTimeout(function () { if (!fired) { fired = true; done(false); try { delete window[cbName]; } catch (e) {} } }, 8000);
+    }
+    function lbSubmit() {
+        var inp = document.getElementById('lbName');
+        var name = (inp.value || '').trim().slice(0, 12);
+        if (!name) { inp.focus(); lbMsg('先打一個名字'); return; }
+        if (!LB_ENDPOINT) return;
+        var btn = document.getElementById('lbSubmit');
+        btn.disabled = true; btn.textContent = '檢查名字…';
+        lbMsg('');
+        lbCheck(name, function (taken) {
+            if (taken) {
+                btn.disabled = false; btn.textContent = '上榜';
+                lbMsg('這個名字已經有人用了，換一個');
+                return;
+            }
+            G.name = name;
+            try { localStorage.setItem('rmGameName', name); } catch (e) {}
+            btn.textContent = '送出中…';
+            lbPost();
+        });
+    }
+    function lbPost() {
+        var btn = document.getElementById('lbSubmit');
+        var p = lbPayload();
+        fetch(LB_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
+            .catch(function () {})
+            .then(function () {
+                btn.textContent = '已上榜 ✓';
+                setTimeout(function () { btn.disabled = false; btn.textContent = '更新我的成績'; lbLoad(); }, 1800);
+            });
+    }
+    function lbLoad() {
+        if (!LB_ENDPOINT) return;
+        var cbName = '__lbCb' + Math.floor(Math.random() * 1e6);
+        window[cbName] = function (data) { lbRender(data); try { delete window[cbName]; } catch (e) {} };
+        var sc = document.createElement('script');
+        sc.src = LB_ENDPOINT + (LB_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=list&game=' + encodeURIComponent(LB_GAME) + '&callback=' + cbName + '&t=' + Date.now();
+        sc.onerror = function () { lbRender(null); };
+        document.body.appendChild(sc);
+        setTimeout(function () { if (window[cbName]) { lbRender(null); try { delete window[cbName]; } catch (e) {} } }, 8000);
+    }
+    function lbRender(data) {
+        var board = document.getElementById('lbBoard');
+        if (!board) return;
+        board.style.display = 'block';
+        var rows = (data && data.rows) || [];
+        if (!rows.length) { board.innerHTML = '<p style="font-size:12.5px;color:#6f7f9c">名人榜還沒有人上榜，你可以當第一個。</p>'; return; }
+        var h = '<table><tr><th class="rk">#</th><th class="nm">名字</th><th>星星</th><th>總分</th><th>次數</th></tr>';
+        rows.forEach(function (r, i) {
+            var me = (r.pid === G.pid) ? ' class="me"' : '';
+            h += '<tr' + me + '><td class="rk">' + (i + 1) + '</td><td class="nm">' + lbEsc(r.name) + '</td><td class="st">' + r.stars + '/36</td><td>' + r.score + '</td><td>' + r.plays + '</td></tr>';
+        });
+        h += '</table><div id="lbNote">排序：星星多者在前，同星星比總分，再同分比次數（少的在前）。</div>';
+        board.innerHTML = h;
+    }
+    function lbEsc(t) { return String(t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
     function medianOf(a) {
         if (!a.length) return 0;
@@ -759,6 +904,11 @@
         document.getElementById('finalePanel').classList.remove('on');
         pickLevel(1); start();
     });
+    document.getElementById('lbSubmit').addEventListener('click', function () { lbSubmit(); });
+    document.getElementById('lbSkip').addEventListener('click', function () {
+        document.getElementById('lbAsk').style.display = 'none';
+        lbLoad();
+    });
     document.getElementById('btnFinaleBack').addEventListener('click', function () {
         document.getElementById('finalePanel').classList.remove('on');
         el.startPanel.classList.add('on');
@@ -781,7 +931,7 @@
         if (btn) btn.textContent = box.classList.contains('on') ? '收起說明 ▴' : '更多說明 ▾';
     }
 
-    window.__game = { G: G, STYLES: STYLES, start: start, run: run, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol, toggleMore: toggleMore, showFinale: showFinale, allCleared: allCleared, recordStars: recordStars, loadStars: loadStars };
+    window.__game = { G: G, STYLES: STYLES, start: start, run: run, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol, toggleMore: toggleMore, showFinale: showFinale, lbRender: lbRender, lbPayload: lbPayload, lbOpen: lbOpen, allCleared: allCleared, recordStars: recordStars, loadStars: loadStars };
 })();
 </script>
 </body>
