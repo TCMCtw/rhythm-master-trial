@@ -158,7 +158,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.22 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.23 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -263,7 +263,8 @@
     G.name = '';
     try { G.name = localStorage.getItem('rmGameName') || ''; } catch (e) {}
     var LB_ENDPOINT = 'https://script.google.com/macros/s/AKfycbycggWcf3Xfu6rfYi-FFrzOPrgVpF2WIuknHB6TCOuU2H-8ZEEV65ePTGp5d2JyAUO2/exec';   // Google Apps Script Web App URL（空字串＝名人榜尚未開通，介面自動隱藏）
-    var LB_GAME = 'rhythm-master-game';   // 這款遊戲在共用後端裡的代號，每個遊戲自己一個
+    var LB_GAME = 'rhythm-master-game';
+    var LB_ENABLED = false;   // 名人榜入口開關：後端修好後改成 true 就整塊出現   // 這款遊戲在共用後端裡的代號，每個遊戲自己一個
 
     function resize() {
         var r = el.canvas.getBoundingClientRect();
@@ -622,7 +623,7 @@
     function lbOpen() {
         var ask = document.getElementById('lbAsk');
         var board = document.getElementById('lbBoard');
-        if (!LB_ENDPOINT) { ask.style.display = 'none'; board.style.display = 'none'; return; }
+        if (!LB_ENDPOINT || !LB_ENABLED) { ask.style.display = 'none'; board.style.display = 'none'; return; }
         ask.style.display = 'block';
         board.style.display = 'none';
         var inp = document.getElementById('lbName');
