@@ -72,8 +72,8 @@
 
     <div id="startPanel" class="panel on">
         <h1>節奏大師 · 遊戲版</h1>
-        <p>每一關是一種拉丁風格。先聽一小節（鼓＋重音），下一小節換你打它的重音。</p>
-        <p>一小節聽、一小節你打，共 4 輪；連續打中會累積連續打中（Combo）。</p>
+        <p>每一關是一種拉丁風格。先聽一小節（鼓＋重音），聽完按「開始打」，接著連續 4 輪都由你打。</p>
+        <p>按下面的「先聽示範」會先數 4 拍、播一小節示範，然後停下來等你按「開始打」。按下之後連續 4 輪（每輪先聽一小節、再換你打一小節）不會再停；連續打中會累積連續打中（Combo）。</p>
         <p class="rule">70% 過關（1 顆星）　85%（2 顆）　95%（3 顆）</p>
         <div id="setRow">
             <span>你的裝置</span>
@@ -86,8 +86,15 @@
             <button class="sbtn" onclick="__game.setTol(10)">＋</button>
         </div>
         <p id="gDevNote" style="color:#e67e22; font-size:12px;"></p>
-        <button class="btn" id="btnStart">▶ 開始（預備 4 拍）</button>
+        <button class="btn" id="btnStart">▶ 先聽示範（預備 4 拍）</button>
         <div id="lvRow"></div>
+    </div>
+
+    <div id="goPanel" class="panel">
+        <h1>示範結束</h1>
+        <p id="goLine"></p>
+        <p>按「開始打」後會先數 4 拍，接著連續 4 輪都由你打，中間不會再停。</p>
+        <button class="btn" id="btnGo">▶ 開始打（連續 4 輪）</button>
     </div>
 
     <div id="clearPanel" class="panel">
@@ -100,7 +107,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.13 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.14 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -155,6 +162,8 @@
         barFill: document.getElementById('barFill'),
         tapZone: document.getElementById('tapZone'),
         startPanel: document.getElementById('startPanel'),
+        goPanel: document.getElementById('goPanel'),
+        goLine: document.getElementById('goLine'),
         clearPanel: document.getElementById('clearPanel'),
         clearTitle: document.getElementById('clearTitle'),
         clearStars: document.getElementById('clearStars'),
@@ -170,7 +179,7 @@
     var W = 0, H = 0, DPR = 1, audio = null;
 
     var G = {
-        level: 1, unlocked: 1, playing: false,
+        level: 1, unlocked: 1, playing: false, previewing: false, bars: [],
         notes: [], cells: [], t0: 0, now: 0, endAt: 0,
         combo: 0, maxCombo: 0, extra: 0, miss: 0,
         fx: [], bubbles: [], mascot: { squash: 0, mood: 'idle' },
@@ -229,19 +238,26 @@
         var st = STYLES[G.level - 1];
         var beat = 60 / BPM, cell = beat / 4;
         var countIn = 4 * beat;
-        var cells = [], notes = [];
-        for (var r = 0; r < ROUNDS; r++) {
-            var listenStart = countIn + (r * 2) * 4 * beat;
-            var tapStart = listenStart + 4 * beat;
+        var cells = [], notes = [], bars = [];
+        // 第 1 輪的示範（聽一小節）已經在「先聽示範」播過，所以這裡從第 1 輪的「你打」開始，
+        // 接著第 2～4 輪各是「聽一小節 + 你打一小節」；按一次「開始打」就連續跑完 4 輪。
+        var cursor = countIn;
+        function addBar(kind) {
             for (var i = 0; i < 16; i++) {
-                cells.push({ t: listenStart + i * cell, i: i, kind: 'listen' });
-                var c = { t: tapStart + i * cell, i: i, kind: 'tap', want: !!st.pat[i], hit: false, missed: false, err: null };
+                var c = { t: cursor + i * cell, i: i, kind: kind };
+                if (kind === 'tap') {
+                    c.want = !!st.pat[i]; c.hit = false; c.missed = false; c.err = null;
+                    if (st.pat[i]) notes.push(c);
+                }
                 cells.push(c);
-                if (st.pat[i]) notes.push(c);
             }
+            bars.push(kind);
+            cursor += 4 * beat;
         }
-        G.cells = cells; G.notes = notes; G.countIn = countIn; G.beat = beat; G.cell = cell;
-        G.endAt = countIn + ROUNDS * 2 * 4 * beat + 0.8;
+        addBar('tap');
+        for (var r = 2; r <= ROUNDS; r++) { addBar('listen'); addBar('tap'); }
+        G.cells = cells; G.notes = notes; G.bars = bars; G.countIn = countIn; G.beat = beat; G.cell = cell;
+        G.endAt = cursor + 0.15;          // 第 4 輪打完就停，不再多播一小節
         G.combo = 0; G.maxCombo = 0; G.extra = 0; G.miss = 0; G.fx = []; G.taps = [];
         G.playing = false;
         el.lvName.textContent = '第 ' + G.level + ' 關 · ' + st.name;
@@ -252,17 +268,69 @@
         render();
     }
 
+    // 第一段：只播示範（數 4 拍 + 一小節），播完停下來，等使用者按「開始打」
     function start() {
         ensureAudio();
         build();
         el.startPanel.classList.remove('on');
+        el.goPanel.classList.remove('on');
         el.clearPanel.classList.remove('on');
+        G.previewing = true;
+        G.playing = true;
+        G.scheduled = false;
+        G.ready = false;
+        G.now = 0;
+        G.previewEnd = G.countIn + 4 * G.beat;
+        el.say.textContent = '準備中…';
+        // nothing moves until the sound clock is really running: on a phone the context can take a moment
+        var go = function () {
+            if (!audio) { G.t0 = performance.now() / 1000 + 0.45; }
+            else { G.t0 = audio.currentTime + 0.45; }
+            G.ready = true;
+            schedulePreview();
+            requestAnimationFrame(loop);
+        };
+        if (audio && audio.state !== 'running') {
+            audio.resume().then(function () { setTimeout(go, 60); }).catch(function () { setTimeout(go, 60); });
+        } else {
+            setTimeout(go, 30);
+        }
+    }
+
+    function schedulePreview() {
+        if (!audio) return;
+        for (var i = 0; i < 4; i++) countSound(G.t0 + i * G.beat, i === 0);
+        var pat = STYLES[G.level - 1].pat;
+        for (var k = 0; k < 16; k++) {
+            var when = G.t0 + G.countIn + k * G.cell;
+            if (k % 4 === 0) pulseSound(when, k === 0);
+            if (pat[k]) accentSound(when);
+        }
+    }
+
+    function endPreview() {
+        G.playing = false; G.ready = false; G.previewing = false; G.now = 0;
+        el.barFill.style.width = '0%';
+        el.say.textContent = '';
+        render();
+        var st = STYLES[G.level - 1];
+        el.goLine.textContent = '第 ' + G.level + ' 關 · ' + st.name + '　剛才聽的是示範，現在換你打。';
+        el.goPanel.classList.add('on');
+    }
+
+    // 第二段：按「開始打」後，數 4 拍，然後連續跑完 4 輪（中間不再停）
+    function run() {
+        ensureAudio();
+        build();
+        el.startPanel.classList.remove('on');
+        el.goPanel.classList.remove('on');
+        el.clearPanel.classList.remove('on');
+        G.previewing = false;
         G.playing = true;
         G.scheduled = false;
         G.ready = false;
         G.now = 0;
         el.say.textContent = '準備中…';
-        // nothing moves until the sound clock is really running: on a phone the context can take a moment
         var go = function () {
             if (!audio) { G.t0 = performance.now() / 1000 + 0.45; }
             else { G.t0 = audio.currentTime + 0.45; }
@@ -299,6 +367,13 @@
         // the picture follows the sound clock, so they can never drift apart
         var now = (audio ? audio.currentTime : performance.now() / 1000) - G.t0;
         G.now = now;
+        if (G.previewing) {
+            el.barFill.style.width = (Math.max(0, Math.min(1, now / (G.previewEnd || 1))) * 100).toFixed(1) + '%';
+            render();
+            if (now > (G.previewEnd || 0) + 0.05) { endPreview(); return; }
+            requestAnimationFrame(loop);
+            return;
+        }
         for (var i = 0; i < G.notes.length; i++) {
             var n = G.notes[i];
             if (!n.hit && !n.missed && now - n.t > 0.25) {
@@ -438,7 +513,7 @@
     var lastTapAt = 0;
 
     function tap() {
-        if (!G.playing || !G.ready) return;
+        if (!G.playing || !G.ready || G.previewing) return;
         // one press must count once: a held space bar repeats, and a touch can arrive as pointerdown + click
         var stamp = (audio ? audio.currentTime : performance.now() / 1000);
         if (stamp - lastTapAt < 0.045) return;
@@ -490,7 +565,7 @@
         var x0 = (W - totalW) / 2;
         var curCell = -1;
         if (now >= (G.countIn || 0)) curCell = Math.floor(((now - G.countIn) % barLen) / (G.cell || 0.17));
-        var isTapBar = (idx % 2) === 1;
+        var isTapBar = G.previewing ? false : !!(G.bars && G.bars[idx] === 'tap');
         for (var k = 0; k < 16; k++) {
             var x = x0 + k * (cellW + gap);
             var on = !!st.pat[k];
@@ -517,7 +592,7 @@
             ctx.arc(W / 2, H * 0.24, 30 + p.t * 50, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
         }
         // phase label
-        el.say.textContent = G.playing ? (now < (G.countIn || 0) ? '預備 ' + Math.max(1, Math.ceil(-now / (G.beat || 0.7))) : (isTapBar ? '換你打！' : '先聽一小節')) : '';
+        el.say.textContent = G.playing ? (now < (G.countIn || 0) ? '預備 ' + Math.max(1, Math.ceil(-now / (G.beat || 0.7))) : (G.previewing ? '先聽示範的一小節' : (isTapBar ? '換你打！' : '先聽一小節'))) : '';
     }
 
     function noteAtBar(idx, k) {
@@ -579,6 +654,7 @@
     }
 
     document.getElementById('btnStart').addEventListener('click', function () { start(); });
+    document.getElementById('btnGo').addEventListener('click', function () { run(); });
     el.btnRetry.addEventListener('click', function () { start(); });
     el.btnNext.addEventListener('click', function () { if (G.level < STYLES.length) { pickLevel(G.level + 1); start(); } });
     el.tapZone.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tap(); });
@@ -591,7 +667,7 @@
     resize(); build(); buildLevelRow(); refreshSettings(); render();
     requestAnimationFrame(function tick() { if (!G.playing) { G.now = 0; render(); } requestAnimationFrame(tick); });
 
-    window.__game = { G: G, STYLES: STYLES, start: start, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol };
+    window.__game = { G: G, STYLES: STYLES, start: start, run: run, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol };
 })();
 </script>
 </body>
