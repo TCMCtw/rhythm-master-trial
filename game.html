@@ -123,6 +123,7 @@
         <p id="gDevNote" style="color:#e67e22; font-size:12px;"></p>
         <button class="btn" id="btnStart">▶ 先聽示範（預備 4 拍）</button>
         <div id="lvRow"></div>
+        <button class="btn" id="btnFinaleOpen" style="display:none; margin-top:14px">🏆 總成績 / 名人榜</button>
     </div>
 
     <div id="goPanel" class="panel">
@@ -160,7 +161,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.18 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.19 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -576,7 +577,7 @@
         noiseHit(t + 0.56, 0.10, 6500);
         [523.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, t + 0.9 + i * 0.16, 0.5, 0.13, 'triangle'); });
     }
-    function showFinale() {
+    function showFinale(quiet) {
         G.stars = G.stars || loadStars();
         var total = G.stars.reduce(function (a, b) { return a + b; }, 0);
         document.getElementById('finaleTotal').textContent = '★ ' + total + ' / ' + (STYLES.length * 3);
@@ -604,7 +605,7 @@
         }
         document.getElementById('clearPanel').classList.remove('on');
         document.getElementById('finalePanel').classList.add('on');
-        fanfare();
+        if (!quiet) fanfare();
         lbOpen();
     }
 
@@ -907,6 +908,11 @@
         });
     }
 
+    function syncFinaleButton() {
+        var b = document.getElementById('btnFinaleOpen');
+        if (b) b.style.display = allCleared() ? 'inline-block' : 'none';
+    }
+
     function pickLevel(n) {
         G.level = n;
         try { localStorage.setItem('rmGame2Level', String(n)); } catch (e) {}
@@ -914,6 +920,7 @@
     }
 
     document.getElementById('btnStart').addEventListener('click', function () { start(); });
+    document.getElementById('btnFinaleOpen').addEventListener('click', function () { showFinale(true); });
     document.getElementById('btnGo').addEventListener('click', function () { run(); });
     el.btnRetry.addEventListener('click', function () { start(); });
     el.btnNext.addEventListener('click', function () {
@@ -940,7 +947,7 @@
     });
     window.addEventListener('resize', function () { resize(); render(); });
 
-    resize(); build(); buildLevelRow(); refreshSettings(); render();
+    resize(); build(); buildLevelRow(); syncFinaleButton(); refreshSettings(); render();
     requestAnimationFrame(function tick() { if (!G.playing) { G.now = 0; render(); } requestAnimationFrame(tick); });
 
     function toggleMore() {
