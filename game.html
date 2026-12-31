@@ -43,6 +43,16 @@
     .stars { font-size: 32px; letter-spacing: 6px; margin: 6px 0 2px 0; }
     .stars i { font-style: normal; color: #33405c; }
     .stars i.on { color: #ffd166; text-shadow: 0 0 18px rgba(255,209,102,0.6); }
+    #finalePanel { background: radial-gradient(circle at 50% 28%, rgba(255,209,102,0.20), rgba(9,13,24,0.985) 58%), #090d18; overflow: hidden; }
+    #finalePanel h1 { font-size: 28px; letter-spacing: 1px; text-shadow: 0 0 26px rgba(255,209,102,0.55); }
+    .finaleBig { font-size: 34px; font-weight: 800; color: #ffd166; margin: 6px 0 2px 0; letter-spacing: 2px; }
+    #finaleLevels { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 520px; margin: 10px 0 2px 0; }
+    #finaleLevels span { font-size: 12px; color: #9fb3d1; background: #141c2c; border: 1px solid #24304a; border-radius: 8px; padding: 4px 7px; }
+    #finaleLevels span b { color: #ffd166; font-weight: normal; letter-spacing: 1px; }
+    #finaleFx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #finaleFx i { position: absolute; top: -20px; width: 8px; height: 8px; border-radius: 2px; opacity: 0.9; animation: fall linear infinite; }
+    @keyframes fall { 0% { transform: translateY(-30px) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(540deg); opacity: 0.15; } }
+    #finaleStars { letter-spacing: 4px; }
     #lvRow { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; justify-content: center; max-width: 620px; }
     #lvRow button { min-width: 0; width: auto; padding: 0 11px; height: 38px; font-size: 13px; margin-top: 0; }
     #clearChart { width: 100%; max-width: 640px; margin-top: 8px; }
@@ -118,7 +128,17 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.15 測試版 · 設計：朱元雷</div>
+
+    <div id="finalePanel" class="panel">
+        <div id="finaleFx"></div>
+        <h1 id="finaleTitle">🏆 12 關全部過關！</h1>
+        <div class="finaleBig" id="finaleTotal">★ 0 / 36</div>
+        <p id="finaleLine"></p>
+        <div id="finaleLevels"></div>
+        <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
+        <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
+    </div>
+    <div id="foot">v0.16 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -199,6 +219,7 @@
 
     try { G.unlocked = Math.min(STYLES.length, parseInt(localStorage.getItem('rmGame2Unlocked') || '1', 10) || 1); } catch (e) { G.unlocked = 1; }
     try { G.level = Math.min(G.unlocked, parseInt(localStorage.getItem('rmGame2Level') || '1', 10) || 1); } catch (e) { G.level = 1; }
+    G.stars = loadStars();
 
     function resize() {
         var r = el.canvas.getBoundingClientRect();
@@ -451,11 +472,74 @@
             line += '\n解鎖第 ' + G.unlocked + ' 關！';
         }
         el.clearLine.textContent = line;
-        el.btnNext.disabled = !(acc >= 70 && G.level < STYLES.length);
-        el.btnNext.textContent = G.level < STYLES.length ? '下一關 →' : '全部打完了';
+        var wasAll = allCleared();
+        recordStars(G.level, stars);
+        var done = (!wasAll && allCleared());
+        el.btnNext.disabled = !(acc >= 70 && G.level < STYLES.length) && !done;
+        el.btnNext.textContent = done ? '🏆 看總成績' : (G.level < STYLES.length ? '下一關 →' : '全部打完了');
         chartHTML();
         el.clearPanel.classList.add('on');
         render();
+        if (done) setTimeout(showFinale, 1600);
+    }
+
+    // ---------- 12 關全破的慶祝 ----------
+    function loadStars() {
+        var a = [];
+        try { a = JSON.parse(localStorage.getItem('rmGameStars') || '[]'); } catch (e) { a = []; }
+        if (!Array.isArray(a) || a.length !== STYLES.length) a = STYLES.map(function () { return 0; });
+        return a.map(function (v) { return Math.max(0, Math.min(3, parseInt(v, 10) || 0)); });
+    }
+    function recordStars(level, n) {
+        G.stars = G.stars || loadStars();
+        if (n > (G.stars[level - 1] || 0)) {
+            G.stars[level - 1] = n;
+            try { localStorage.setItem('rmGameStars', JSON.stringify(G.stars)); } catch (e) {}
+        }
+    }
+    function allCleared() {
+        G.stars = G.stars || loadStars();
+        for (var i = 0; i < STYLES.length; i++) if (!G.stars[i]) return false;
+        return true;
+    }
+    function fanfare() {
+        if (!audio) return;
+        var t = audio.currentTime + 0.06;
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, t + i * 0.13, 0.45, 0.22, 'triangle'); });
+        tone(1046.5, t + 0.56, 0.95, 0.16, 'sine');
+        tone(783.99, t + 0.56, 0.9, 0.10, 'sine');
+        noiseHit(t + 0.56, 0.10, 6500);
+        [523.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, t + 0.9 + i * 0.16, 0.5, 0.13, 'triangle'); });
+    }
+    function showFinale() {
+        G.stars = G.stars || loadStars();
+        var total = G.stars.reduce(function (a, b) { return a + b; }, 0);
+        document.getElementById('finaleTotal').textContent = '★ ' + total + ' / ' + (STYLES.length * 3);
+        var perfect = G.stars.filter(function (v) { return v === 3; }).length;
+        document.getElementById('finaleLine').textContent = '12 個風格都過了，總共 ' + total + ' 顆星，其中 ' + perfect + ' 關拿到三顆星。';
+        var box = document.getElementById('finaleLevels');
+        box.innerHTML = '';
+        STYLES.forEach(function (st, i) {
+            var sp = document.createElement('span');
+            var n = G.stars[i] || 0;
+            sp.innerHTML = (i + 1) + '. ' + st.name + ' <b>' + '★★★☆☆☆'.slice(3 - n, 6 - n) + '</b>';
+            box.appendChild(sp);
+        });
+        var fx = document.getElementById('finaleFx');
+        fx.innerHTML = '';
+        var colors = ['#ffd166', '#57d9a3', '#6fa8ff', '#ff8fab', '#c9a7ff'];
+        for (var i = 0; i < 34; i++) {
+            var el = document.createElement('i');
+            el.style.left = (Math.random() * 100).toFixed(1) + '%';
+            el.style.background = colors[i % colors.length];
+            el.style.animationDuration = (2.2 + Math.random() * 2.2).toFixed(2) + 's';
+            el.style.animationDelay = (Math.random() * 2.5).toFixed(2) + 's';
+            el.style.width = el.style.height = (5 + Math.round(Math.random() * 6)) + 'px';
+            fx.appendChild(el);
+        }
+        document.getElementById('clearPanel').classList.remove('on');
+        document.getElementById('finalePanel').classList.add('on');
+        fanfare();
     }
 
     function medianOf(a) {
@@ -667,7 +751,18 @@
     document.getElementById('btnStart').addEventListener('click', function () { start(); });
     document.getElementById('btnGo').addEventListener('click', function () { run(); });
     el.btnRetry.addEventListener('click', function () { start(); });
-    el.btnNext.addEventListener('click', function () { if (G.level < STYLES.length) { pickLevel(G.level + 1); start(); } });
+    el.btnNext.addEventListener('click', function () {
+        if (allCleared() && G.level >= STYLES.length) { showFinale(); return; }
+        if (G.level < STYLES.length) { pickLevel(G.level + 1); start(); }
+    });
+    document.getElementById('btnFinaleAgain').addEventListener('click', function () {
+        document.getElementById('finalePanel').classList.remove('on');
+        pickLevel(1); start();
+    });
+    document.getElementById('btnFinaleBack').addEventListener('click', function () {
+        document.getElementById('finalePanel').classList.remove('on');
+        el.startPanel.classList.add('on');
+    });
     el.tapZone.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tap(); });
     el.canvas.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tap(); });
     document.addEventListener('keydown', function (ev) {
@@ -686,7 +781,7 @@
         if (btn) btn.textContent = box.classList.contains('on') ? '收起說明 ▴' : '更多說明 ▾';
     }
 
-    window.__game = { G: G, STYLES: STYLES, start: start, run: run, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol, toggleMore: toggleMore };
+    window.__game = { G: G, STYLES: STYLES, start: start, run: run, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol, toggleMore: toggleMore, showFinale: showFinale, allCleared: allCleared, recordStars: recordStars, loadStars: loadStars };
 })();
 </script>
 </body>
