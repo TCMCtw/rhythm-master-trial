@@ -15,6 +15,7 @@
 var SHEET_ID = '';          // 留空＝自動建立／使用本專案建立的試算表；也可以填一張試算表的 ID
 var DEFAULT_GAME = 'rhythm-master-game';   // 沒帶 game 代號時用的預設值
 var SHEET_NAME = 'leaderboard';
+var HISTORY_NAME = 'history';   // 每次送出的歷史紀錄（名人榜本身只留最好一次）
 var MAX_ROWS = 50;          // 榜單最多回傳幾筆
 var MAX_PLAYERS = 500;      // 表最多留幾位玩家
 
@@ -26,6 +27,9 @@ function doGet(e) {
   if (action === 'list') {
     out.game = p.game || DEFAULT_GAME;
     out.rows = topRows_(out.game);
+  } else if (action === 'history') {
+    out.game = p.game || DEFAULT_GAME;
+    out.rows = historyRows_(out.game, p.pid, p.name);
   } else if (action === 'check') {
     out.game = p.game || DEFAULT_GAME;
     out.taken = nameTaken_(out.game, p.name, p.pid);
@@ -125,6 +129,7 @@ function upsert_(b) {
   } else {
     sh.appendRow(vals);
   }
+  appendHistory_(game, pid, name, num_(b.stars, 0, 36), num_(b.score, 0, 1200), num_(b.plays, 0, 100000));
   trim_();
 }
 
@@ -179,4 +184,38 @@ function setup() {
   Logger.log('SHEET_URL=' + url);
   Logger.log('SHARE=' + shared.join(' | '));
   return url;
+}
+
+// ---------- 歷史紀錄 ----------
+function historySheet_() {
+  var ss = ss_();
+  var sh = ss.getSheetByName(HISTORY_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(HISTORY_NAME);
+    sh.appendRow(['game', 'pid', 'name', 'stars', 'score', 'plays', 'at']);
+  }
+  return sh;
+}
+
+function appendHistory_(game, pid, name, stars, score, plays) {
+  try { historySheet_().appendRow([game, pid, name, stars, score, plays, new Date()]); } catch (e) {}
+}
+
+// 同一個玩家（pid 或名字）的每一次紀錄，新的在前
+function historyRows_(game, pid, name) {
+  var sh = historySheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var rows = sh.getRange(2, 1, last - 1, 7).getValues();
+  var g = String(game), p = String(pid || ''), n = String(name || '').trim().toLowerCase();
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (String(r[0]) !== g) continue;
+    var match = p ? String(r[1]) === p : (n && String(r[2]).trim().toLowerCase() === n);
+    if (!match) continue;
+    out.push({ at: r[6] ? new Date(r[6]).toISOString() : '', stars: Number(r[3]) || 0, score: Number(r[4]) || 0, plays: Number(r[5]) || 0, name: String(r[2]) });
+  }
+  out.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+  return out.slice(0, 60);
 }
