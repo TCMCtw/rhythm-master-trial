@@ -29,7 +29,16 @@ function doGet(e) {
     out.rows = topRows_(out.game);
   } else if (action === 'history') {
     out.game = p.game || DEFAULT_GAME;
-    out.rows = historyRows_(out.game, p.pid, p.name);
+    if (p.pid) {
+      out.rows = historyRows_(out.game, p.pid, '');
+      out.code = codeOf_(out.game, p.pid);
+    } else if (p.name && p.code) {
+      var pid2 = pidByName_(out.game, p.name, p.code);
+      if (!pid2) { out.ok = false; out.error = 'bad_code'; out.rows = []; }
+      else { out.rows = historyRows_(out.game, pid2, ''); out.code = String(p.code); }
+    } else {
+      out.ok = false; out.error = 'need_code'; out.rows = [];
+    }
   } else if (action === 'check') {
     out.game = p.game || DEFAULT_GAME;
     out.taken = nameTaken_(out.game, p.name, p.pid);
@@ -76,7 +85,7 @@ function sheet_() {
   var sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
-    sh.appendRow(['game', 'pid', 'name', 'stars', 'score', 'plays', 'detail', 'best', 'updated']);
+    sh.appendRow(['game', 'pid', 'name', 'stars', 'score', 'plays', 'detail', 'best', 'updated', 'code']);
   }
   return sh;
 }
@@ -108,6 +117,48 @@ function nameTaken_(game, name, pid) {
   return false;
 }
 
+// 6 碼復原碼：同一個遊戲裡不重複
+function newCode_(game) {
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  var used = {};
+  if (last > 1) {
+    var rows = sh.getRange(2, 1, last - 1, 10).getValues();
+    for (var i = 0; i < rows.length; i++) if (String(rows[i][0]) === String(game)) used[String(rows[i][9])] = 1;
+  }
+  for (var t = 0; t < 50; t++) {
+    var c = String(Math.floor(100000 + Math.random() * 900000));
+    if (!used[c]) return c;
+  }
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function codeOf_(game, pid) {
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return '';
+  var rows = sh.getRange(2, 1, last - 1, 10).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(game) && String(rows[i][1]) === String(pid)) return String(rows[i][9] || '');
+  }
+  return '';
+}
+
+// 名字＋復原碼 → 那個玩家的 pid（跨裝置接回用）
+function pidByName_(game, name, code) {
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last < 2) return '';
+  var rows = sh.getRange(2, 1, last - 1, 10).getValues();
+  var n = String(name).trim().toLowerCase();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) !== String(game)) continue;
+    if (String(rows[i][2]).trim().toLowerCase() !== n) continue;
+    if (String(rows[i][9] || '') === String(code)) return String(rows[i][1]);
+  }
+  return '';
+}
+
 function upsert_(b) {
   var game = clean_(b.game, 40) || DEFAULT_GAME;
   var pid = clean_(b.pid, 40);
@@ -122,8 +173,10 @@ function upsert_(b) {
       if (String(ids[i][0]) === game && String(ids[i][1]) === pid) { row = i + 2; break; }
     }
   }
+  var code = row ? String(sh.getRange(row, 10).getValue() || '') : '';
+  if (!code) code = newCode_(game);
   var vals = [game, pid, name, num_(b.stars, 0, 36), num_(b.score, 0, 1200), num_(b.plays, 0, 100000),
-              clean_(b.detail, 60), clean_(b.best, 60), new Date()];
+              clean_(b.detail, 60), clean_(b.best, 60), new Date(), code];
   if (row) {
     sh.getRange(row, 1, 1, vals.length).setValues([vals]);
   } else {
@@ -159,7 +212,7 @@ function topRows_(game) {
   var data = all.filter(function (r) { return String(r[0]) === String(game || DEFAULT_GAME); });
   data.sort(cmp_);
   return data.slice(0, MAX_ROWS).map(function (r) {
-    return { pid: String(r[1]), name: String(r[2]), stars: Number(r[3]) || 0, score: Number(r[4]) || 0,
+    return { name: String(r[2]), stars: Number(r[3]) || 0, score: Number(r[4]) || 0,
              plays: Number(r[5]) || 0, updated: r[8] ? new Date(r[8]).toISOString() : '' };
   });
 }
