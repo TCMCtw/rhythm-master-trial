@@ -125,6 +125,7 @@
         .btn-lang { z-index: 30; }
         .setbar .setbtn { font-size: 13px; height: 30px; }
         footer { font-size: 12px; }
+        .export-hint { font-size: 12px; color: #8fa3c0; line-height: 1.5; margin: 6px 0 0 0; text-align: left; }
         .card-brief { font-size: 13px; color: #d8d8d8; line-height: 1.55; margin: 0 0 6px 0; text-align: left; }
         .more-btn { width: auto; margin: 0 0 8px 0; padding: 5px 11px; font-size: 12.5px; background: #2a2a2a; color: #9fb3d1; border: 1px solid #3a4a66; border-radius: 6px; display: inline-block; }
         .card-more { display: none; text-align: left; font-size: 12.5px; color: #b9c6d6; line-height: 1.7; background: #171d2b; border: 1px solid #24304a; border-radius: 8px; padding: 9px 11px; margin: 0 0 9px 0; }
@@ -211,12 +212,13 @@
         <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ 播放 / 停止</button>
         <button id="tapBtnMain" class="btn-tap" onclick="tapToggle('main')">🎯 自己打（評分）</button>
     </div>
+    <div class="export-row">
+        <button id="btnExport" class="btn-export" onclick="exportWav()">💾 生成示範音 WAV</button>
+        <button id="btnExportMp3" class="btn-export" onclick="exportMp3()">💾 生成示範音 MP3</button>
+    </div>
+    <p id="exportHint" class="export-hint"></p>
     <button id="tapPadMain" class="tap-pad" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultMain" class="tap-result"></p>
-    <div class="export-row">
-        <button id="btnExport" class="btn-export" onclick="exportWav()">💾 生成無雜音 WAV</button>
-        <button id="btnExportMp3" class="btn-export" onclick="exportMp3()">💾 生成 MP3</button>
-    </div>
 
 </div>
 
@@ -436,8 +438,9 @@
             btnRandom: '🎲 隨機重音',
             lblStyle: '12 種風格選擇', stylePlaceholder: '-- 選擇風格 --',
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
-            btnExport: '💾 生成無雜音 WAV',
-            btnExportMp3: '💾 生成 MP3',
+            btnExport: '💾 生成示範音 WAV',
+            exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
+            btnExportMp3: '💾 生成示範音 MP3',
             txtVersion: 'v1.24 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
@@ -541,8 +544,9 @@
             btnRandom: '🎲 Random accents',
             lblStyle: '12 style presets', stylePlaceholder: '-- Select a style --',
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
-            btnExport: '💾 Export clean WAV',
-            btnExportMp3: '💾 Export MP3',
+            btnExport: '💾 Export demo WAV',
+            exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
+            btnExportMp3: '💾 Export demo MP3',
             txtVersion: 'v1.24 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
@@ -664,6 +668,7 @@
         document.getElementById('playBtn').innerText = isPlaying ? t.playStop : t.playIdle;
         document.getElementById('btnExport').innerText = t.btnExport;
         document.getElementById('btnExportMp3').innerText = t.btnExportMp3;
+        document.getElementById('exportHint').innerText = t.exportHint;
         document.getElementById('txtVersion').innerText = t.txtVersion;
         document.getElementById('txtMade').innerText = t.txtMade;
         document.getElementById('txtLicense').innerHTML = t.txtLicense;
