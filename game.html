@@ -158,7 +158,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.21 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.22 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -698,11 +698,13 @@
         var board = document.getElementById('lbBoard');
         if (!board) return;
         board.style.display = 'block';
-        var rows = (data && data.rows) || [];
+        if (!data) { board.innerHTML = '<p style="font-size:12.5px;color:#6f7f9c">名人榜目前連不上，稍後重新整理再試（你的成績還是會存在這台裝置）。</p>'; return; }
+        if (data.ok === false) { board.innerHTML = '<p style="font-size:12.5px;color:#6f7f9c">名人榜暫時無法查詢，稍後再試。</p>'; return; }
+        var rows = data.rows || [];
         if (!rows.length) { board.innerHTML = '<p style="font-size:12.5px;color:#6f7f9c">名人榜還沒有人上榜，你可以當第一個。</p>'; return; }
         var h = '<table><tr><th class="rk">#</th><th class="nm">名字</th><th>星星</th><th>總分</th><th>次數</th></tr>';
         rows.forEach(function (r, i) {
-            var me = (r.pid === G.pid) ? ' class="me"' : '';
+            var me = (G.name && r.name === G.name) ? ' class="me"' : '';
             h += '<tr' + me + '><td class="rk">' + (i + 1) + '</td><td class="nm">' + lbEsc(r.name) + '</td><td class="st">' + r.stars + '/36</td><td>' + r.score + '</td><td>' + r.plays + '</td></tr>';
         });
         h += '</table><div id="lbNote">排序：星星多者在前，同星星比總分，再同分比次數（少的在前）。</div>';
