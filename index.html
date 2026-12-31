@@ -98,16 +98,48 @@
         .setbar .setbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
         #tolVal { color: #ffd166; font-weight: bold; min-width: 52px; text-align: center; }
     </style>
+    <style id="layoutV124">
+        /* v1.24 版面：格子縮小、字放大（Ray 2026-12-31：方格太大，字太小） */
+        .container { max-width: 680px; margin: 0 auto 10px auto; }
+        .grid { gap: 5px; margin: 10px 0; }
+        .cell { font-size: 15px; }
+        #echoGrid { grid-template-columns: repeat(8, 1fr) !important; }
+        .mixer-channel { font-size: 12.5px; }
+        label { font-size: 15px; }
+        input, select { font-size: 15px; padding: 9px 10px; }
+        button { font-size: 15px; }
+        .btn-play { font-size: 17px; height: 46px; }
+        .btn-tap { font-size: 15px; }
+        .btn-export { font-size: 14px; }
+        .btn-mic { font-size: 15px; }
+        .tap-result { font-size: 15px; }
+        .tap-result .rw { font-size: 14px; }
+        .cmp-legend { font-size: 12px; }
+        .cmp-glab { font-size: 11.5px; }
+        .tchartLbl { font-size: 12px; }
+        .beat-item .idx { font-size: 11px; }
+        #beatListLbl, #beatNowLbl { font-size: 13px !important; }
+        .euc-grp { font-size: 13px; }
+        .euc-hint { font-size: 12.5px; }
+        .setbar { font-size: 13px; padding: 8px 68px 8px 12px; }
+        .btn-lang { z-index: 30; }
+        .setbar .setbtn { font-size: 13px; height: 30px; }
+        footer { font-size: 12px; }
+        .card-brief { font-size: 13px; color: #d8d8d8; line-height: 1.55; margin: 0 0 6px 0; text-align: left; }
+        .more-btn { width: auto; margin: 0 0 8px 0; padding: 5px 11px; font-size: 12.5px; background: #2a2a2a; color: #9fb3d1; border: 1px solid #3a4a66; border-radius: 6px; display: inline-block; }
+        .card-more { display: none; text-align: left; font-size: 12.5px; color: #b9c6d6; line-height: 1.7; background: #171d2b; border: 1px solid #24304a; border-radius: 8px; padding: 9px 11px; margin: 0 0 9px 0; }
+        .card-more.on { display: block; }
+        .card-more b { color: #f1c40f; }
+        .mic-row { margin: 10px 0 0 0; }
+        .mic-row .btn-mic { margin: 0 auto 6px auto; }
+        .mic-row .mic-note { margin: 0 0 4px 0; }
+    </style>
     <!-- MP3 encoding: lamejs 1.2.1 (LGPL-3.0), https://github.com/zhuker/lamejs - see lamejs-LICENSE.txt -->
     <script src="lame.min.js"></script>
 </head>
 <body>
 
 <button id="btnLang" class="btn-lang" onclick="toggleLang()">EN</button>
-
-<button id="btnMic" class="btn-mic" type="button" onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
-<div id="micLevel" class="mic-level"><i></i></div>
-<p id="micNote" class="euc-hint" style="text-align:center; display:none;"></p>
 
 <div class="setbar">
     <span class="setlbl">你的裝置</span>
@@ -123,6 +155,9 @@
 
 <div class="container">
     <h4 id="appTitle" style="margin: 0 0 10px 0; color: #f1c40f;">節奏大師 12風格旗艦版</h4>
+    <p class="card-brief" id="mainBrief"></p>
+    <button class="more-btn" type="button" id="mainMoreBtn" onclick="toggleMore('main')"></button>
+    <div class="card-more" id="mainMore"></div>
 
     <div class="mixer">
         <div class="mixer-channel">
@@ -167,6 +202,11 @@
 
     <div id="grid" class="grid"></div>
 
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
     <div class="play-row">
         <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ 播放 / 停止</button>
         <button id="tapBtnMain" class="btn-tap" onclick="tapToggle('main')">🎯 自己打（評分）</button>
@@ -182,6 +222,9 @@
 
 <div class="container" id="eucCard">
     <h4 id="eucTitle" style="margin: 0 0 10px 0; color: #f1c40f;">歐幾里得節奏</h4>
+    <p class="card-brief" id="eucBrief"></p>
+    <button class="more-btn" type="button" id="eucMoreBtn" onclick="toggleMore('euc')"></button>
+    <div class="card-more" id="eucMore"></div>
 
     <div class="euc-row">
         <label id="eucHitsLbl">打幾下（hits）</label>
@@ -216,6 +259,11 @@
     <div id="eucGrid" class="grid"></div>
     <p id="eucGrp" class="euc-grp"></p>
 
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
     <div class="play-row">
         <button id="eucPlay" class="btn-play" type="button" onclick="eucTogglePlay()">▶ 播放</button>
         <button id="tapBtnEuc" class="btn-tap" type="button" onclick="tapToggle('euc')">🎯 自己打（評分）</button>
@@ -227,6 +275,9 @@
 
 <div class="container" id="beatCard">
     <h4 id="beatTitle" style="margin: 0 0 10px 0; color: #f1c40f;">一拍節奏變化</h4>
+    <p class="card-brief" id="beatBrief"></p>
+    <button class="more-btn" type="button" id="beatMoreBtn" onclick="toggleMore('beat')"></button>
+    <div class="card-more" id="beatMore"></div>
 
     <div class="controls" style="margin-top: 8px;">
         <div>
@@ -257,6 +308,11 @@
         </div>
     </div>
 
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
     <div class="play-row">
         <button id="beatPlay" class="btn-play" type="button" onclick="beatTogglePlay()">▶ 播放</button>
         <button id="beatTap" class="btn-tap" type="button" onclick="beatTapToggle()">🎯 自己打</button>
@@ -272,6 +328,9 @@
 
 <div class="container" id="vanishCard">
     <h4 id="vanishTitle" style="margin: 0 0 10px 0; color: #f1c40f;">消失的節拍器</h4>
+    <p class="card-brief" id="vanishBrief"></p>
+    <button class="more-btn" type="button" id="vanishMoreBtn" onclick="toggleMore('vanish')"></button>
+    <div class="card-more" id="vanishMore"></div>
 
     <div class="euc-row">
         <label id="vanishBpmLbl">BPM 速度</label>
@@ -279,6 +338,11 @@
     </div>
 
     <p id="vanishLead" style="font-size:14px;color:#f1c40f;margin:8px 0 6px 0;text-align:center;">預備 4 下後，從頭打到尾（共 24 下）</p>
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
     <button id="vanishPlay" class="btn-play" type="button" onclick="vanishToggle()">▶ 開始（自己打）</button>
     <button id="tapPadVanish" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultVanish" class="tap-result"></p>
@@ -287,6 +351,9 @@
 
 <div class="container" id="echoCard">
     <h4 id="echoTitle" style="margin: 0 0 10px 0; color: #f1c40f;">聽了打回去</h4>
+    <p class="card-brief" id="echoBrief"></p>
+    <button class="more-btn" type="button" id="echoMoreBtn" onclick="toggleMore('echo')"></button>
+    <div class="card-more" id="echoMore"></div>
 
     <div class="controls" style="margin-top: 8px;">
         <div style="grid-column: 1 / -1;">
@@ -302,6 +369,11 @@
 
     <div id="echoGrid" class="grid"></div>
 
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
     <div class="play-row">
         <button id="echoPlay" class="btn-play" type="button" onclick="echoPlayPattern()">▶ 播放（先聽）</button>
         <button id="echoTapBtn" class="btn-play" type="button" onclick="echoTapBack()">🎯 打回去（評分）</button>
@@ -366,7 +438,7 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.23 測試版',
+            txtVersion: 'v1.24 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -471,7 +543,7 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.21 test build',
+            txtVersion: 'v1.24 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -630,7 +702,8 @@
         document.getElementById('beatRetry').innerText = t.echoRetryBtn;
         document.getElementById('beatNextBtn').innerText = t.echoNextBtn;
         echoLevelFill();
-        document.getElementById('btnMic').innerText = clap.on ? t.micOn : t.micOff;
+        micSync();
+        moreSync();
     }
 
     function toggleLang() {
@@ -1040,7 +1113,7 @@
             mCells.push(t0 + (countIn + c * n + i) * stepDur);
             mWant.push(pat[i] ? 1 : 0);
         }
-        setRunMeta(mCells, mWant, n, 'cmpCycle');
+        setRunMeta(mCells, mWant, n, 'cmpCycle', null, true);
         tap.timers.push(setTimeout(tapFinish, Math.max(0, (tap.endAt - audioCtx.currentTime) * 1000) + 150));
     }
 
@@ -1081,6 +1154,64 @@
         if (!a.length) return 0;
         const m = Math.floor(a.length / 2);
         return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    }
+
+
+    // ---------- 每張卡的說明（短句在上、長的收合；中英跟著語言切換） ----------
+    const MORE = {
+        zh: {
+            open: '更多說明 ▾', close: '收起說明 ▴',
+            brief: {
+                main: '一小節切成 16 格，綠格是重音。按播放聽，或按「自己打」跟著打；12 種風格可以直接選。',
+                euc: '打點數和分格數丟給歐幾里得演算法，排出平均分散的節奏；常用例子可以直接套。',
+                beat: '每一拍換一個節奏，連續 8 拍；先按播放聽一次，再按自己打。',
+                vanish: '節拍器會愈來愈小聲到完全不見，你要自己維持速度打完 24 下。',
+                echo: '先聽一小節，再把它打回去；一共 5 關，音符從四分到十六分。'
+            },
+            more: {
+                main: '<b>這是什麼</b><br>4/4 一小節切成 16 格，一格一個十六分音符。綠色＝重音（鼓邊），深色＝輕音（腳踏鼓）。<br><b>怎麼用</b><br>重音數 3–10 決定一小節幾個重音，按「隨機重音」重抽；「12 種風格選擇」會把 BPM、重音數和重音位置一次換成那個風格的典型節奏。<br><b>自己打（評分）</b><br>先預備 4 拍，接著連續 4 圈都由你打。打完給準確度、原題對照（上排原題、下排你打的）和點點圖（往上＝早、往下＝晚、中線＝剛好）。電腦按空白鍵，手機點下方敲擊區。<br><b>輸出</b><br>「生成無雜音 WAV／MP3」把目前的節奏存成音檔，可以拿去當伴奏。',
+                euc: '<b>這是什麼</b><br>把 N 個打點平均分在 M 格裡（歐幾里得演算法），排出來的節奏通常聽起來很順、很有世界音樂的味道。<br><b>例子</b><br>3 個打點、8 格＝1 0 0 1 0 0 1 0（tresillo，分組 3+3+2）。<br><b>怎麼用</b><br>改打點數／分格數／BPM 會即時重排；「常用例子」可以直接套經典節奏。每個組合的第一格一定有打點。<br><b>自己打（評分）</b><br>先預備 4 拍，再連續 4 圈都由你打；結果有準確度、原題對照和點點圖。',
+                beat: '<b>這是什麼</b><br>練「每一拍都是不同的節奏」還能穩住拍子：連續 8 拍，每拍一個新節奏。<br><b>怎麼用</b><br>每拍幾格可以選 4 格（十六分）、3 格（三連音）、6 格（六連音）。左邊列出這個格數所有可能的節奏（4 格 15 種、3 格 7 種、6 格 63 種），右邊「現在打」是這一題；按「換題」重抽。<br><b>自己打（評分）</b><br>先預備 4 拍，再一次 8 拍；結果會標出是第幾拍出錯，並給點點圖。',
+                vanish: '<b>這是什麼</b><br>練「沒有節拍器也能穩住」：節拍器會愈來愈小聲，最後完全不見，你要自己把速度撐住。<br><b>怎麼打</b><br>預備 4 下（聲音不一樣）之後開始，每拍一下、一共 24 下（6 小節）。<br><b>看結果</b><br>分兩段：有節拍器時的平均偏差、消失之後的平均偏差。兩個差很多代表你原本是靠節拍器撐著；差很小代表你心裡有自己的拍子。<br><b>小提示</b><br>用耳機聽最準；如果有開拍手輸入，喇叭的聲音可能被當成拍手。',
+                echo: '<b>這是什麼</b><br>聽一小節、打回去，練「聽完馬上記住再打」的能力。<br><b>流程</b><br>按「播放（先聽）」：4 下預備拍之後播題目，可以多聽幾次。按「打回去（評分）」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示。<br><b>5 關</b><br>四分音符 1–2 小節、八分音符 1–2 小節、最後十六分音符 1 小節。過了自動換下一關；卡住可以按「重打同一題」。'
+            }
+        },
+        en: {
+            open: 'More ▾', close: 'Less ▴',
+            brief: {
+                main: '16 cells to a bar, green cells are the accents. Press play to listen, or press Tap it yourself and play along; the 12 styles can be picked directly.',
+                euc: 'Give the hit count and the step count to the Euclidean algorithm and it spreads the hits evenly; the common examples can be applied in one click.',
+                beat: 'One new rhythm per beat, eight beats in a row. Listen once with play, then tap it yourself.',
+                vanish: 'The metronome fades to nothing; keep the tempo yourself and play all 24 hits.',
+                echo: 'Listen to one bar, then play it back. Five levels, from quarter notes to sixteenths.'
+            },
+            more: {
+                main: '<b>What this is</b><br>A 4/4 bar cut into 16 cells, one sixteenth note each. Green = accent (rim), dark = light (hat).<br><b>How to use it</b><br>Accent count 3–10 sets how many accents a bar has; Random accent draws a new set; the 12-style menu sets BPM, accent count and accent positions to that style in one go.<br><b>Tap it yourself</b><br>Four beats of count-in, then four rounds that are all yours. You get accuracy, the pattern above and your taps below, and the timing chart (up = early, down = late, centre line = on the beat). Space bar on a computer, the pad on a phone.<br><b>Export</b><br>Clean WAV / MP3 saves the current pattern as an audio file you can practise with.',
+                euc: '<b>What this is</b><br>N hits spread over M steps by the Euclidean algorithm; the result usually sounds even and a little like world music.<br><b>Example</b><br>3 hits over 8 steps = 1 0 0 1 0 0 1 0 (tresillo, grouped 3+3+2).<br><b>How to use it</b><br>Change hits / steps / BPM and the pattern updates at once; the common examples apply a classic rhythm. The first step of every pattern is always a hit.<br><b>Tap it yourself</b><br>Four beats of count-in, then four rounds; you get accuracy, the pattern comparison and the timing chart.',
+                beat: '<b>What this is</b><br>Training a different rhythm on every beat while the pulse stays steady: eight beats, one new rhythm each.<br><b>How to use it</b><br>Cells per beat can be 4 (sixteenths), 3 (triplets) or 6 (sextuplets). The left list shows every possible rhythm for that grid (15 for 4 cells, 7 for 3, 63 for 6); the right side shows the one to play now. New pattern draws another.<br><b>Tap it yourself</b><br>Four beats of count-in, then eight beats; the result says which beat went wrong and shows the timing chart.',
+                vanish: '<b>What this is</b><br>Training a steady tempo with no metronome: the click gets quieter and then disappears, and you keep the pulse.<br><b>How to play</b><br>Four count-in clicks (a different sound), then one hit per beat, 24 hits in all (six bars).<br><b>Reading the result</b><br>Two parts: the average offset while the click was there, and the average offset after it vanished. A big gap means the click was carrying you; a small gap means you had the pulse yourself.<br><b>Tip</b><br>Headphones are the most accurate; if clap input is on, speaker sound can be taken as a clap.',
+                echo: '<b>What this is</b><br>Listen to a bar and play it back: training the memory between hearing and playing.<br><b>Flow</b><br>Play (listen first): four count-in clicks, then the pattern, and you can listen as often as you like. Play it back: four count-in clicks, then it is your turn straight away, the pattern is not played again and the cells keep showing it.<br><b>Five levels</b><br>Quarter notes 1–2 bars, eighth notes 1–2 bars, then sixteenths for 1 bar. Passing moves you up; Retry the same one repeats it.'
+            }
+        }
+    };
+
+    function toggleMore(k) {
+        const el = document.getElementById(k + 'More');
+        if (!el) return;
+        el.classList.toggle('on');
+        moreSync();
+    }
+
+    function moreSync() {
+        const t = MORE[lang] || MORE.zh;
+        ['main', 'euc', 'beat', 'vanish', 'echo'].forEach(function (k) {
+            const b = document.getElementById(k + 'Brief');
+            const m = document.getElementById(k + 'More');
+            const btn = document.getElementById(k + 'MoreBtn');
+            if (b) b.textContent = t.brief[k];
+            if (m) m.innerHTML = t.more[k];
+            if (btn) btn.textContent = (m && m.classList.contains('on')) ? t.close : t.open;
+        });
     }
 
     // ---------- 原題 vs 我打的（每張 自己打 卡共用） ----------
@@ -1498,7 +1629,7 @@
                 mCells.push(t0 + (countIn + b) * beatDur + c * cellDur);
                 mWant.push((beat.patterns[b] && beat.patterns[b][c]) ? 1 : 0);
             }
-            setRunMeta(mCells, mWant, sub, 'cmpBar');
+            setRunMeta(mCells, mWant, sub, 'cmpBar', null, true);
         }
         if (scored) {
             beatAfterShow(false);
@@ -1806,7 +1937,7 @@
             eCells.push(t0 + (tapStart + s) * stepDur);
             eWant.push(echo.pat[s] ? 1 : 0);
         }
-        setRunMeta(eCells, eWant, 16, 'cmpBar');
+        setRunMeta(eCells, eWant, 16, 'cmpBar', null, true);
         const endAt = t0 + (tapStart + totalSteps) * stepDur;
         tap.endAt = endAt;
         echo.timers.push(setTimeout(echoRoundEnd, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 200));
@@ -1935,6 +2066,17 @@ registerProcessor('clap-detector', ClapDetector);
         clapLoop();
     }
 
+    function micBtns() { return Array.from(document.querySelectorAll('button[data-mic]')); }
+    function micSync() {
+        const t = STRINGS[lang];
+        micBtns().forEach(b => { b.classList.toggle('on', clap.on); b.innerText = clap.on ? t.micOn : t.micOff; });
+        document.querySelectorAll('.mic-row .mic-level').forEach(el => el.classList.toggle('on', clap.on));
+        document.querySelectorAll('.mic-row .mic-note').forEach(n => {
+            n.innerText = t.micHint;
+            n.style.display = clap.on ? 'block' : 'none';
+        });
+    }
+
     async function clapToggle() {
         if (clap.on) { clapStop(); return; }
         try {
@@ -1944,14 +2086,9 @@ registerProcessor('clap-detector', ClapDetector);
             resumeAudio();
             await clapAttach(stream);
             clap.on = true;
-            document.getElementById('btnMic').classList.add('on');
-            document.getElementById('btnMic').innerText = STRINGS[lang].micOn;
-            document.getElementById('micLevel').classList.add('on');
-            const note = document.getElementById('micNote');
-            note.innerText = STRINGS[lang].micHint;
-            note.style.display = 'block';
+            micSync();
         } catch (e) {
-            document.getElementById('btnMic').innerText = STRINGS[lang].micDenied;
+            micBtns().forEach(b => b.innerText = STRINGS[lang].micDenied);
         }
     }
 
@@ -1960,10 +2097,7 @@ registerProcessor('clap-detector', ClapDetector);
         if (clap.node) { try { clap.node.disconnect(); } catch (e) {} clap.node = null; }
         if (clap.stream) clap.stream.getTracks().forEach(t => t.stop());
         clap.on = false; clap.stream = null; clap.analyser = null;
-        document.getElementById('btnMic').classList.remove('on');
-        document.getElementById('btnMic').innerText = STRINGS[lang].micOff;
-        document.getElementById('micLevel').classList.remove('on');
-        document.getElementById('micNote').style.display = 'none';
+        micSync();
     }
 
     function clapLoop() {
@@ -1975,8 +2109,8 @@ registerProcessor('clap-detector', ClapDetector);
         let sum = 0;
         for (let i = 0; i < time.length; i++) sum += time[i] * time[i];
         const rms = Math.sqrt(sum / time.length);
-        const bar = document.querySelector('#micLevel i');
-        if (bar) bar.style.width = Math.min(100, Math.round(rms * 400)) + '%';
+        const barW = Math.min(100, Math.round(rms * 400)) + '%';
+        document.querySelectorAll('.mic-row .mic-level i').forEach(bar => { bar.style.width = barW; });
         const now = audioCtx.currentTime;
         if (rms > Math.max(0.02, clap.floor * 4) && now - clap.last > 0.12) {
             an.getByteFrequencyData(freq);

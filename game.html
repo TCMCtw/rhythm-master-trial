@@ -53,6 +53,12 @@
         background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
     #setRow .sbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
     #gTolVal { color: #ffd166; font-weight: bold; min-width: 50px; text-align: center; }
+    .brief { font-size: 13px; line-height: 1.6; color: #d8d8d8; }
+    .moreBtn { width: auto; margin: 2px 0 8px 0; padding: 5px 11px; font-size: 12.5px; background: #1b2336; color: #9fb3d1; border: 1px solid #3a4a66; border-radius: 6px; cursor: pointer; }
+    .moreBox { display: none; text-align: left; font-size: 12.5px; color: #b9c6d6; line-height: 1.7; background: #171d2b; border: 1px solid #24304a; border-radius: 8px; padding: 9px 11px; margin: 0 0 9px 0; }
+    .moreBox.on { display: block; }
+    .moreBox p { margin: 0 0 7px 0; }
+    .moreBox .en { color: #8fa3c0; }
     #foot { position: absolute; bottom: 3px; left: 0; right: 0; text-align: center; font-size: 10px; color: #44536e; }
 </style>
 </head>
@@ -72,8 +78,13 @@
 
     <div id="startPanel" class="panel on">
         <h1>節奏大師 · 遊戲版</h1>
-        <p>每一關是一種拉丁風格。先聽一小節（鼓＋重音），聽完按「開始打」，接著連續 4 輪都由你打。</p>
-        <p>按下面的「先聽示範」會先數 4 拍、播一小節示範，然後停下來等你按「開始打」。按下之後連續 4 輪（每輪先聽一小節、再換你打一小節）不會再停；連續打中會累積連續打中（Combo）。</p>
+        <p class="brief">每一關一種拉丁風格：先聽一小節示範，再換你打一小節，連續跑完 4 輪，70% 過關。</p>
+        <button class="moreBtn" type="button" id="moreBtn" onclick="__game.toggleMore()">更多說明 ▾</button>
+        <div class="moreBox" id="moreBox">
+            <p>按「先聽示範」會先數 4 拍、播一小節示範，然後停下來等你按「開始打」。按下之後連續跑完 4 輪：第 1 輪直接換你打（示範已經聽過），第 2～4 輪先聽一小節、再換你打一小節，中間不會停。連續打中會累積 Combo。</p>
+            <p>打完第 4 輪直接進成績，不會再多播一小節。成績的點點圖：中線＝剛好、往上＝早、往下＝晚（毫秒，已扣掉裝置延遲）。</p>
+            <p class="en">Every level is one Latin style: listen to a one-bar demo, then play that bar back. Four rounds run without stopping and 70% passes. The timing chart puts the centre line on the beat, above it early, below it late.</p>
+        </div>
         <p class="rule">70% 過關（1 顆星）　85%（2 顆）　95%（3 顆）</p>
         <div id="setRow">
             <span>你的裝置</span>
@@ -93,7 +104,7 @@
     <div id="goPanel" class="panel">
         <h1>示範結束</h1>
         <p id="goLine"></p>
-        <p>按「開始打」後會先數 4 拍，接著連續 4 輪都由你打，中間不會再停。</p>
+        <p>按「開始打」後會先數 4 拍，接著連續跑完 4 輪：第 1 輪直接換你打，第 2～4 輪先聽一小節再換你打，中間不會再停。</p>
         <button class="btn" id="btnGo">▶ 開始打（連續 4 輪）</button>
     </div>
 
@@ -107,7 +118,7 @@
         <button class="btn" id="btnNext">下一關 →</button>
         <button class="btn alt" id="btnRetry">再玩一次</button>
     </div>
-    <div id="foot">v0.14 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.15 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -667,7 +678,15 @@
     resize(); build(); buildLevelRow(); refreshSettings(); render();
     requestAnimationFrame(function tick() { if (!G.playing) { G.now = 0; render(); } requestAnimationFrame(tick); });
 
-    window.__game = { G: G, STYLES: STYLES, start: start, run: run, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol };
+    function toggleMore() {
+        var box = document.getElementById('moreBox');
+        var btn = document.getElementById('moreBtn');
+        if (!box) return;
+        box.classList.toggle('on');
+        if (btn) btn.textContent = box.classList.contains('on') ? '收起說明 ▴' : '更多說明 ▾';
+    }
+
+    window.__game = { G: G, STYLES: STYLES, start: start, run: run, tap: tap, pickLevel: pickLevel, build: build, setDevice: setDevice, setTol: setTol, toggleMore: toggleMore };
 })();
 </script>
 </body>
