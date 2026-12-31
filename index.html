@@ -1613,7 +1613,8 @@
         runGain = newRunGain();
         const sub = beat.sub, bpm = beat.bpm;
         const beatDur = 60 / bpm, cellDur = beatDur / sub;
-        const countIn = 4;
+        // 預備拍拍數一律跟題目拍子（Ray 2026-12-31：4 格 4 拍、3 格 3 拍、6 格 6 拍）
+        const countIn = sub;
         if (!beat.patterns.length || beat.seqSub !== sub) {
             beat.patterns = [];
             for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
