@@ -14,7 +14,7 @@
         .cell.note { background: #2ecc71; color: white; border-color: #27ae60; }
         .cell.active-step { border: 2px solid #ffffff; box-shadow: 0 0 8px #ffffff; }
         .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin-bottom: 6px; }
-        label { font-size: 10px; color: #f1c40f; font-weight: bold; }
+        label { font-size: 14px; color: #f1c40f; font-weight: bold; line-height: 1.35; }
         input, select { width: 100%; padding: 8px; background: #1a1a1a; color: white; border: 1px solid #555; border-radius: 6px; font-size: 13px; box-sizing: border-box; }
         button { padding: 10px; border-radius: 8px; border: none; font-size: 14px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 4px; }
         .btn-play { background: #2ecc71; color: white; height: 45px; font-size: 16px; margin-top: 8px; }
@@ -24,19 +24,115 @@
         .btn-lang { position: fixed; top: 10px; right: 10px; width: auto; padding: 6px 12px; font-size: 12px; background: #2a2a2a; color: #f1c40f; border: 1px solid #555; margin-top: 0; z-index: 10; }
         footer { margin-top: 14px; font-size: 11px; color: #8FA3A0; line-height: 1.7; }
         footer a { color: #2FBFAA; }
+        .container + .container { margin-top: 12px; }
+        .euc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; text-align: left; }
+        .euc-stepper { display: flex; align-items: center; border: 1px solid #555; border-radius: 8px; overflow: hidden; flex: 0 0 auto; }
+        .euc-stepper button { width: 46px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 0; background: #2a2a2a; color: #fff; font-size: 20px; line-height: 1; }
+        .euc-stepper button:disabled { color: #666; }
+        .euc-stepper .val { min-width: 54px; text-align: center; font-size: 18px; font-weight: bold; }
+        .euc-grp { font-size: 12px; color: #8FA3A0; margin: 2px 0 8px 0; min-height: 16px; }
+        .euc-hint { font-size: 11px; color: #8FA3A0; margin: 6px 0 0 0; line-height: 1.6; }
+        .play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
+        .btn-tap { background: #8e44ad; color: #fff; height: 45px; font-size: 13px; margin-top: 8px; }
+        .tap-pad { display: none; background: #34495e; color: #fff; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #7f8c8d; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+        .tap-pad.on { display: block; }
+        .tap-pad .pad-sub { display: block; font-size: 12px; font-weight: normal; opacity: 0.75; margin-top: 4px; }
+        .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
+        .tap-result .ri { white-space: nowrap; }
+        .tap-result.gap { font-size: 19px; color: #ffffff; font-weight: bold; }
+        .tap-result .rw { display: block; white-space: normal; font-size: 13px; color: #d8d8d8; margin-top: 3px; }
+        .tap-result { font-size: 14px; color: #f1c40f; margin: 6px 0 0 0; min-height: 16px; line-height: 1.6; }
+        .cmp { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 8px; }
+        .cmp-legend { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11px; color: #aaa; line-height: 1.4; white-space: normal; }
+        .cmp-legend .lg { display: inline-flex; align-items: center; gap: 4px; }
+        .cmp-legend .lg i { display: block; width: 11px; height: 11px; border-radius: 2px; }
+        .cmp-legend .lg i.lg-gap { background: linear-gradient(90deg, #f1c40f 0 50%, #00d6c8 50% 100%); }
+        .cmp-legend .lg i.p-hit { background: #2ecc71; }
+        .cmp-legend .lg i.p-near { background: #a3e635; }
+        .cmp-legend .lg i.p-early { background: #4aa3ff; }
+        .cmp-legend .lg i.p-late { background: #b06cf0; }
+        .cmp-legend .lg i.p-miss { background: #3a1f1f; border: 1px solid #c0392b; }
+        .cmp-legend .lg i.p-extra { background: #e67e22; }
+        .cmp-grp { display: block; }
+        .cmp-glab { display: block; font-size: 10px; color: #888; margin-bottom: 1px; }
+        .cmp-pair { display: block; }
+        .cmp-row { display: flex; flex-wrap: nowrap; gap: 2px; margin-top: 2px; }
+        .cmp-row i { display: block; flex: 0 0 18px; width: 18px; height: 15px; box-sizing: border-box; border-radius: 3px; background: #222; }
+        .cmp.wide .cmp-row i { flex-basis: 15px; width: 15px; height: 13px; }
+        .tchartWrap { display: block; flex: 1 0 100%; margin-top: 10px; }
+        .tchartLbl { display: block; font-size: 11px; color: #9fb3d1; margin-bottom: 2px; }
+        .tchart { display: block; width: 100%; height: 200px; background: #10182a; border-radius: 8px; }
+        .cmp-row i.o-on { background: #f1c40f; }
+        .cmp-row i.o-off { background: #2b2b2b; border: 1px solid #3a3a3a; }
+        .cmp-row i.p-hit { background: #2ecc71; }
+        .cmp-row i.p-near { background: #a3e635; }
+        .cmp-row i.p-early { background: #4aa3ff; }
+        .cmp-row i.p-late { background: #b06cf0; }
+        .cmp-row i.o-gap { background: linear-gradient(90deg, #f1c40f 0 50%, #00d6c8 50% 100%); }
+        .cmp-row i.o-off.o-gap { background: linear-gradient(90deg, #2b2b2b 0 50%, #00d6c8 50% 100%); }
+        .cmp-row i.p-miss { background: #3a1f1f; border: 1px solid #c0392b; }
+        .cmp-row i.p-extra { background: #e67e22; }
+        .cmp-row i.p-off { background: #1c1c1c; }
+        #beatGrid { margin: 10px 0 4px 0; }
+        #appTitle, #eucTitle, #beatTitle, #vanishTitle, #echoTitle { font-size: 21px !important; line-height: 1.3; }
+        .play-row.three { grid-template-columns: 1fr 1fr 1fr; }
+        .play-row.three button { font-size: 13px; }
+        .beat-new { width: auto; padding: 3px 9px; font-size: 12px; background: #2a2a2a; color: #f1c40f; border: 1px solid #555; margin: 0; border-radius: 6px; }
+        .beat-split { display: grid; grid-template-columns: 42% 1fr; gap: 8px; align-items: start; margin: 10px 0 6px 0; }
+        .beat-list { max-height: 268px; overflow-y: auto; background: #181818; border: 1px solid #333; border-radius: 8px; padding: 6px; }
+        .beat-item { display: flex; align-items: center; gap: 3px; margin: 0 0 4px 0; padding: 2px; opacity: 0.7; border-radius: 4px; }
+        .beat-item.on { opacity: 1; outline: 2px solid #f1c40f; }
+        .beat-item .idx { font-size: 10px; color: #8FA3A0; width: 12px; text-align: right; flex: 0 0 auto; }
+        .beat-item .mini { width: 16px; height: 16px; border-radius: 2px; background: #3d3d3d; border: 1px solid #555; flex: 0 0 auto; }
+        .beat-item .mini.note { background: #2ecc71; border-color: #27ae60; }
+        .btn-mic { background: #2a2a2a; color: #f1c40f; border: 1px solid #555; font-size: 14px; padding: 8px; margin: 0 auto 8px auto; display: block; max-width: 420px; }
+        .btn-mic.on { background: #8e44ad; color: #fff; border-color: #8e44ad; }
+        .mic-level { height: 4px; background: #2a2a2a; border-radius: 2px; max-width: 420px; margin: 0 auto 8px auto; overflow: hidden; display: none; }
+        .mic-level.on { display: block; }
+        .mic-level i { display: block; height: 100%; width: 0%; background: #2ecc71; }
+        .setbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            padding: 7px 12px; background: rgba(12,16,28,0.96); border-bottom: 1px solid #24304a; font-size: 12px; color: #9fb3d1; }
+        .setbar .setlbl { color: #8fa3c0; }
+        .setbar .setbtn { width: auto; height: 28px; min-width: 0; padding: 0 10px; font-size: 12px; border-radius: 8px;
+            background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
+        .setbar .setbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
+        #tolVal { color: #ffd166; font-weight: bold; min-width: 52px; text-align: center; }
     </style>
-    <style id="layoutNarrow">
-        /* 窄欄版面預覽：置中窄欄、格子縮小、字放大（Ray 2026-12-31） */
+    <style id="layoutV124">
+        /* v1.24 版面：格子縮小、字放大（Ray 2026-12-31：方格太大，字太小） */
         .container { max-width: 680px; margin: 0 auto 10px auto; }
         .grid { gap: 5px; margin: 10px 0; }
         .cell { font-size: 15px; }
+        #echoGrid { grid-template-columns: repeat(8, 1fr) !important; }
         .mixer-channel { font-size: 12.5px; }
         label { font-size: 15px; }
         input, select { font-size: 15px; padding: 9px 10px; }
         button { font-size: 15px; }
         .btn-play { font-size: 17px; height: 46px; }
+        .btn-tap { font-size: 15px; }
         .btn-export { font-size: 14px; }
+        .btn-mic { font-size: 15px; }
+        .tap-result { font-size: 15px; }
+        .tap-result .rw { font-size: 14px; }
+        .cmp-legend { font-size: 12px; }
+        .cmp-glab { font-size: 11.5px; }
+        .tchartLbl { font-size: 12px; }
+        .beat-item .idx { font-size: 11px; }
+        #beatListLbl, #beatNowLbl { font-size: 13px !important; }
+        .euc-grp { font-size: 13px; }
+        .euc-hint { font-size: 12.5px; }
+        .setbar { font-size: 13px; padding: 8px 68px 8px 12px; }
+        .btn-lang { z-index: 30; }
+        .setbar .setbtn { font-size: 13px; height: 30px; }
         footer { font-size: 12px; }
+        .card-brief { font-size: 13px; color: #d8d8d8; line-height: 1.55; margin: 0 0 6px 0; text-align: left; }
+        .more-btn { width: auto; margin: 0 0 8px 0; padding: 5px 11px; font-size: 12.5px; background: #2a2a2a; color: #9fb3d1; border: 1px solid #3a4a66; border-radius: 6px; display: inline-block; }
+        .card-more { display: none; text-align: left; font-size: 12.5px; color: #b9c6d6; line-height: 1.7; background: #171d2b; border: 1px solid #24304a; border-radius: 8px; padding: 9px 11px; margin: 0 0 9px 0; }
+        .card-more.on { display: block; }
+        .card-more b { color: #f1c40f; }
+        .mic-row { margin: 10px 0 0 0; }
+        .mic-row .btn-mic { margin: 0 auto 6px auto; }
+        .mic-row .mic-note { margin: 0 0 4px 0; }
     </style>
     <!-- MP3 encoding: lamejs 1.2.1 (LGPL-3.0), https://github.com/zhuker/lamejs - see lamejs-LICENSE.txt -->
     <script src="lame.min.js"></script>
@@ -45,8 +141,23 @@
 
 <button id="btnLang" class="btn-lang" onclick="toggleLang()">EN</button>
 
+<div class="setbar">
+    <span class="setlbl">你的裝置</span>
+    <button class="setbtn" id="devPhone" type="button" onclick="setDevice('phone')">手機</button>
+    <button class="setbtn" id="devMac" type="button" onclick="setDevice('mac')">Mac</button>
+    <button class="setbtn" id="devWin" type="button" onclick="setDevice('win')">Windows</button>
+    <span class="setlbl">容許度</span>
+    <button class="setbtn" type="button" onclick="setTol(-10)">−</button>
+    <span id="tolVal">60 ms</span>
+    <button class="setbtn" type="button" onclick="setTol(10)">＋</button>
+    <span id="devNote" style="color:#e67e22;"></span>
+</div>
+
 <div class="container">
     <h4 id="appTitle" style="margin: 0 0 10px 0; color: #f1c40f;">節奏大師 12風格旗艦版</h4>
+    <p class="card-brief" id="mainBrief"></p>
+    <button class="more-btn" type="button" id="mainMoreBtn" onclick="toggleMore('main')"></button>
+    <div class="card-more" id="mainMore"></div>
 
     <div class="mixer">
         <div class="mixer-channel">
@@ -91,21 +202,218 @@
 
     <div id="grid" class="grid"></div>
 
-    <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ 播放 / 停止</button>
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
+    <div class="play-row">
+        <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ 播放 / 停止</button>
+        <button id="tapBtnMain" class="btn-tap" onclick="tapToggle('main')">🎯 自己打（評分）</button>
+    </div>
+    <button id="tapPadMain" class="tap-pad" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
+    <p id="tapResultMain" class="tap-result"></p>
     <div class="export-row">
         <button id="btnExport" class="btn-export" onclick="exportWav()">💾 生成無雜音 WAV</button>
         <button id="btnExportMp3" class="btn-export" onclick="exportMp3()">💾 生成 MP3</button>
     </div>
 
-    <footer>
-        <span id="txtMade">設計：朱元雷（Gemini Studio，2026 年 2 月）</span><br>
-        <span id="txtLicense">© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a></span><br>
-        <span id="txtVersion">v1.1</span>
-    </footer>
 </div>
+
+<div class="container" id="eucCard">
+    <h4 id="eucTitle" style="margin: 0 0 10px 0; color: #f1c40f;">歐幾里得節奏</h4>
+    <p class="card-brief" id="eucBrief"></p>
+    <button class="more-btn" type="button" id="eucMoreBtn" onclick="toggleMore('euc')"></button>
+    <div class="card-more" id="eucMore"></div>
+
+    <div class="euc-row">
+        <label id="eucHitsLbl">打幾下（hits）</label>
+        <div class="euc-stepper"><button id="eucKMinus" type="button">−</button><span class="val" id="eucKVal">3</span><button id="eucKPlus" type="button">+</button></div>
+    </div>
+    <div class="euc-row">
+        <label id="eucStepsLbl">分幾格（steps）</label>
+        <div class="euc-stepper"><button id="eucNMinus" type="button">−</button><span class="val" id="eucNVal">8</span><button id="eucNPlus" type="button">+</button></div>
+    </div>
+    <div class="euc-row">
+        <label id="eucBpmLbl">BPM 速度</label>
+        <div class="euc-stepper"><button id="eucBMinus" type="button">−</button><span class="val" id="eucBVal">100</span><button id="eucBPlus" type="button">+</button></div>
+    </div>
+
+    <div class="controls" style="margin-top: 8px;">
+        <div style="grid-column: 1 / -1;">
+            <label id="eucPresetLbl">常用例子</label>
+            <select id="eucPreset" onchange="eucApplyPreset()">
+                <option value="">-- 選擇例子 --</option>
+                <option value="3,8">3 / 8</option>
+                <option value="4,9">4 / 9</option>
+                <option value="7,12">7 / 12</option>
+                <option value="5,8">5 / 8</option>
+                <option value="2,5">2 / 5</option>
+                <option value="5,12">5 / 12</option>
+                <option value="4,7">4 / 7</option>
+                <option value="7,16">7 / 16</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="eucGrid" class="grid"></div>
+    <p id="eucGrp" class="euc-grp"></p>
+
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
+    <div class="play-row">
+        <button id="eucPlay" class="btn-play" type="button" onclick="eucTogglePlay()">▶ 播放</button>
+        <button id="tapBtnEuc" class="btn-tap" type="button" onclick="tapToggle('euc')">🎯 自己打（評分）</button>
+    </div>
+    <button id="tapPadEuc" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
+    <p id="tapResultEuc" class="tap-result"></p>
+    <p id="eucHint" class="euc-hint">4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。</p>
+</div>
+
+<div class="container" id="beatCard">
+    <h4 id="beatTitle" style="margin: 0 0 10px 0; color: #f1c40f;">一拍節奏變化</h4>
+    <p class="card-brief" id="beatBrief"></p>
+    <button class="more-btn" type="button" id="beatMoreBtn" onclick="toggleMore('beat')"></button>
+    <div class="card-more" id="beatMore"></div>
+
+    <div class="controls" style="margin-top: 8px;">
+        <div>
+            <label id="beatSubLbl">每拍幾格</label>
+            <select id="beatSub" onchange="beatSetSub()">
+                <option value="4">4 格 · 16 分</option>
+                <option value="3">3 格 · 三連音</option>
+                <option value="6">6 格 · 六連音</option>
+            </select>
+        </div>
+        <div>
+            <label id="beatBpmLbl">BPM 速度</label>
+            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">60</span><button id="beatBPlus" type="button">+</button></div>
+        </div>
+    </div>
+
+    <div class="beat-split">
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 4px 2px;">
+                <div id="beatListLbl" style="font-size:12px;color:#8FA3A0;">音型</div>
+                <button id="beatNew" class="beat-new" type="button" onclick="beatNewSequence()">換題</button>
+            </div>
+            <div id="beatList" class="beat-list"></div>
+        </div>
+        <div>
+            <div id="beatNowLbl" style="font-size:12px;color:#8FA3A0;margin:0 0 4px 2px;">現在打</div>
+            <div id="beatGrid" class="grid" style="margin-top:0;"></div>
+        </div>
+    </div>
+
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
+    <div class="play-row">
+        <button id="beatPlay" class="btn-play" type="button" onclick="beatTogglePlay()">▶ 播放</button>
+        <button id="beatTap" class="btn-tap" type="button" onclick="beatTapToggle()">🎯 自己打</button>
+    </div>
+    <button id="tapPadBeat" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
+    <p id="tapResultBeat" class="tap-result"></p>
+    <div id="beatAfter" class="play-row" style="display: none;">
+        <button id="beatRetry" class="btn-play" type="button" onclick="beatRun(true)">重打（同一題）</button>
+        <button id="beatNextBtn" class="btn-play" type="button" onclick="beatNextPlay()">下一題</button>
+    </div>
+    <p id="beatHint" class="euc-hint">每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。</p>
+</div>
+
+<div class="container" id="vanishCard">
+    <h4 id="vanishTitle" style="margin: 0 0 10px 0; color: #f1c40f;">消失的節拍器</h4>
+    <p class="card-brief" id="vanishBrief"></p>
+    <button class="more-btn" type="button" id="vanishMoreBtn" onclick="toggleMore('vanish')"></button>
+    <div class="card-more" id="vanishMore"></div>
+
+    <div class="euc-row">
+        <label id="vanishBpmLbl">BPM 速度</label>
+        <div class="euc-stepper"><button id="vanishBMinus" type="button">−</button><span class="val" id="vanishBVal">90</span><button id="vanishBPlus" type="button">+</button></div>
+    </div>
+
+    <p id="vanishLead" style="font-size:14px;color:#f1c40f;margin:8px 0 6px 0;text-align:center;">預備 4 下後，從頭打到尾（共 24 下）</p>
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
+    <button id="vanishPlay" class="btn-play" type="button" onclick="vanishToggle()">▶ 開始（自己打）</button>
+    <button id="tapPadVanish" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
+    <p id="tapResultVanish" class="tap-result"></p>
+    <p id="vanishHint" class="euc-hint">一小節 4 拍。預備 4 拍（聲音不一樣）之後就開始打，每拍一下，一共 24 下；節拍器消失時不要停。</p>
+</div>
+
+<div class="container" id="echoCard">
+    <h4 id="echoTitle" style="margin: 0 0 10px 0; color: #f1c40f;">聽了打回去</h4>
+    <p class="card-brief" id="echoBrief"></p>
+    <button class="more-btn" type="button" id="echoMoreBtn" onclick="toggleMore('echo')"></button>
+    <div class="card-more" id="echoMore"></div>
+
+    <div class="controls" style="margin-top: 8px;">
+        <div style="grid-column: 1 / -1;">
+            <label id="echoLevelLbl">關卡（每一關都可以直接選）</label>
+            <select id="echoLevel" onchange="echoSetLevel()"></select>
+        </div>
+    </div>
+
+    <div class="euc-row">
+        <label id="echoBpmLbl">BPM 速度</label>
+        <div class="euc-stepper"><button id="echoBMinus" type="button">−</button><span class="val" id="echoBVal">80</span><button id="echoBPlus" type="button">+</button></div>
+    </div>
+
+    <div id="echoGrid" class="grid"></div>
+
+    <div class="mic-row">
+        <button class="btn-mic" type="button" data-mic onclick="clapToggle()">🎤 用拍手代替點擊（麥克風）</button>
+        <div class="mic-level"><i></i></div>
+        <p class="mic-note euc-hint" style="text-align:center; display:none;"></p>
+    </div>
+    <div class="play-row">
+        <button id="echoPlay" class="btn-play" type="button" onclick="echoPlayPattern()">▶ 播放（先聽）</button>
+        <button id="echoTapBtn" class="btn-play" type="button" onclick="echoTapBack()">🎯 打回去（評分）</button>
+    </div>
+    <button id="tapPadEcho" class="tap-pad" type="button" onpointerdown="tapHit(event)">換你打（點這裡）</button>
+    <p id="tapResultEcho" class="tap-result"></p>
+    <div id="echoAfter" class="play-row" style="display: none;">
+        <button id="echoRetry" class="btn-play" type="button" onclick="echoTapBack()">重打（同一題）</button>
+        <button id="echoNext" class="btn-play" type="button" onclick="echoNext()">下一題</button>
+    </div>
+    <p id="echoHint" class="euc-hint">先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。</p>
+</div>
+
+<footer>
+    <span id="txtMade">設計：朱元雷（Gemini Studio，2026 年 2 月）</span><br>
+    <span id="txtLicense">© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a></span><br>
+    <span id="txtVersion">v1.1</span>
+</footer>
 
 <script>
     let isPlaying = false, step = 0, nextStepTime = 0, timer = null, audioCtx = null;
+    let runGain = null;   // every run plays through this, so stop can silence sounds already queued
+
+    function newRunGain() {
+        if (!audioCtx) return null;
+        const g = audioCtx.createGain();
+        g.gain.value = 1;
+        g.connect(audioCtx.destination);
+        return g;
+    }
+
+    function stopRunAudio() {
+        if (!runGain || !audioCtx) { runGain = null; return; }
+        try {
+            runGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            runGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            runGain.disconnect();
+        } catch (e) {}
+        runGain = null;
+    }
 
     const latinStyles = {
         son32:[1,0,0,1,0,0,1,0,0,0,1,0,1,0,0,0], son23:[0,0,1,0,1,0,0,0,1,0,0,1,0,0,1,0],
@@ -130,8 +438,94 @@
             playIdle: '▶ 播放 / 停止', playStart: '▶ 播放', playStop: '⏹ 停止',
             btnExport: '💾 生成無雜音 WAV',
             btnExportMp3: '💾 生成 MP3',
-            txtVersion: 'v1.1',
+            txtVersion: 'v1.24 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
+            eucTitle: '歐幾里得節奏',
+            eucHits: '打幾下（hits）',
+            eucSteps: '分幾格（steps）',
+            eucBpm: 'BPM 速度',
+            eucPreset: '常用例子',
+            eucPresetPlaceholder: '-- 選擇例子 --',
+            eucGroup: '分組',
+            eucHint: '4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。',
+            tapBtn: '🎯 自己打（評分）',
+            tapStop: '■ 停止評分',
+            tapPad: '跟著打（點這裡）',
+            tapPadSub: '電腦可按空白鍵',
+            tapPadFine: '按空白鍵打',
+            tapPadFineSub: '也可以點這裡',
+            tapReady: '預備 4 拍，然後跟著節拍打',
+            tapAccuracy: '準確度',
+            tapAvg: '平均誤差',
+            tapMiss: '沒打到',
+            tapExtra: '多打',
+            tapTimes: ' 下',
+            tapNoTaps: '沒有打到任何一下，再試一次。',
+            tapOffset: '整場',
+            tapLate: '偏晚',
+            tapEarly: '偏早',
+            tapRemoved: '（已扣除，不計分）',
+            micOn: '🎤 拍手輸入已開（再按一次關閉）',
+            micOff: '🎤 用拍手代替點擊（麥克風）',
+            micDenied: '麥克風沒開起來，請允許麥克風權限。',
+            micHint: '拍手會代替點擊；用耳機最準，喇叭放出來的聲音可能被當成拍手。',
+            beatTitle: '一拍節奏變化',
+            beatSub: '每拍幾格',
+            beatSubOpts: ['4 格 · 16 分', '3 格 · 三連音', '6 格 · 六連音'],
+            beatBpm: 'BPM 速度',
+            beatPlay: '▶ 播放',
+            beatStop: '■ 停止',
+            beatListLbl: '音型', beatNowLbl: '現在打',
+            beatTapBtn: '🎯 自己打',
+            beatNew: '換題',
+
+            beatHint: '每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。',
+            vanishTitle: '消失的節拍器',
+            vanishBpm: 'BPM 速度',
+            vanishStart: '▶ 開始（自己打）',
+            vanishStop: '■ 停止',
+            vanishHint: '一小節 4 拍。預備 4 拍（聲音不一樣）之後就開始打，每拍一下，一共 24 下；節拍器消失時不要停。',
+            vanishPh1: '有節拍器',
+            vanishPh2: '節拍器消失',
+            vanishPh3: '節拍器回來',
+            vanishReady: '預備',
+            vanishGapBig: '節拍器消失，繼續打！',
+            vanishNoGap: '消失那段沒有打',
+            vanishNoData: '沒有打',
+            vanishStartBig: '開始打！',
+            vanishLead: '預備 4 下後，從頭打到尾（共 24 下）',
+            vanishSteady: '消失那段跟有節拍器時差不多。',
+            vanishRush: '消失那段比有節拍器時早了 {d} ms，有一點趕。',
+            vanishDrag: '消失那段比有節拍器時晚了 {d} ms，有一點拖。',
+            vanishBar: '第 {b} 小節',
+            vanishBeat: '第 {n} 拍',
+            vanishHint2: '一小節 4 拍：先預備 4 拍（聲音不一樣），接著有節拍器 2 小節，然後節拍器消失 2 小節，再回來 2 小節。',
+            vanishOn: '有節拍器時',
+            vanishOff: '節拍器消失時',
+            echoTitle: '聽了打回去',
+            echoBpm: 'BPM 速度',
+            echoStart: '▶ 開始',
+            echoHint: '先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。',
+            echoPlayBtn: '▶ 播放（先聽）',
+            echoTapBtnLbl: '🎯 打回去（評分）',
+            echoRetryBtn: '重打（同一題）',
+            echoNextBtn: '下一題',
+            echoHeard: '聽完了，按「打回去」換你打',
+            echoListen: '預備 4 下，換你打（{n} 小節）',
+            echoYourTurn: '換你打（{n} 小節）',
+            echoRound: '第 {n} 關',
+            echoNext: '過了，下一關：{name}',
+            echoCleared: '全部 {n} 關通過，很穩！',
+            echoFail: '第 {n} 關再來一次會更順',
+            echoLevelLbl: '關卡（每一關都可以直接選）',
+            cmpLegend: '上排是原題，下排是你打的',
+            cmpHit: '準', cmpNear: '差一點', cmpEarly: '早', cmpLate: '晚', cmpMiss: '漏打', cmpExtra: '多打', cmpGap: '節拍器消失',
+            tchartLbl: '每一下一個點：中線＝剛好，往上＝早，往下＝晚（左邊是毫秒；已扣掉裝置延遲與整場偏移，跟分數和顏色同一個算法）',
+            cmpCycle: '第 {n} 圈',
+            cmpBar: '第 {n} 小節',
+            echoLevels: ['1 · 四分音符，1 小節', '2 · 四分音符，2 小節',
+                         '3 · 八分音符，1 小節', '4 · 八分音符，2 小節',
+                         '5 · 十六分音符，1 小節'],
             txtMade: '設計：朱元雷（Gemini Studio，2026 年 2 月）',
             txtLicense: '© 2026 朱元雷 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC 4.0</a> · 教學使用不限收費，詳見 <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: 'EN'
@@ -149,8 +543,94 @@
             playIdle: '▶ Play / Stop', playStart: '▶ Play', playStop: '⏹ Stop',
             btnExport: '💾 Export clean WAV',
             btnExportMp3: '💾 Export MP3',
-            txtVersion: 'v1.1',
+            txtVersion: 'v1.24 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
+            eucTitle: 'Euclidean rhythm',
+            eucHits: 'Hits',
+            eucSteps: 'Steps',
+            eucBpm: 'Tempo (BPM)',
+            eucPreset: 'Common examples',
+            eucPresetPlaceholder: '-- Select an example --',
+            eucGroup: 'grouping',
+            eucHint: '4 steps = 1 beat; hits use the accent sound above; each cycle starts on the first cell.',
+            tapBtn: '🎯 Tap it yourself',
+            tapStop: '■ Stop scoring',
+            tapPad: 'Tap here',
+            tapPadSub: 'on a computer, press the space bar',
+            tapPadFine: 'Press the space bar',
+            tapPadFineSub: 'or tap here',
+            tapReady: 'Four beats to get ready, then tap with the beat',
+            tapAccuracy: 'Accuracy',
+            tapAvg: 'average error',
+            tapMiss: 'missed',
+            tapExtra: 'extra',
+            tapTimes: '',
+            tapNoTaps: 'No taps were recorded. Try again.',
+            tapOffset: 'overall',
+            tapLate: 'late',
+            tapEarly: 'early',
+            tapRemoved: '(removed, not counted)',
+            micOn: '🎤 Clap input is on (press again to stop)',
+            micOff: '🎤 Clap instead of tapping (microphone)',
+            micDenied: 'The microphone did not start. Please allow microphone access.',
+            micHint: 'Claps replace taps; headphones give the cleanest result, speaker sound may be taken as a clap.',
+            beatTitle: 'One-beat rhythm drills',
+            beatSub: 'Cells per beat',
+            beatSubOpts: ['4 cells · 16ths', '3 cells · triplets', '6 cells · sextuplets'],
+            beatBpm: 'Tempo (BPM)',
+            beatPlay: '▶ Play',
+            beatStop: '■ Stop',
+            beatListLbl: 'Patterns', beatNowLbl: 'Now',
+            beatTapBtn: '🎯 Tap it',
+            beatNew: 'New set',
+
+            beatHint: 'One new rhythm per beat, eight beats at a time; 15 patterns at 4 cells, 7 at 3 cells, 63 at 6 cells. Press play to hear it once, then tap it yourself.',
+            vanishTitle: 'Vanishing metronome',
+            vanishBpm: 'Tempo (BPM)',
+            vanishStart: '▶ Start (tap it yourself)',
+            vanishStop: '■ Stop',
+            vanishHint: 'Four beats to a bar. After four beats to get ready (they sound different) start tapping, one per beat, 24 in all; do not stop when the metronome goes away.',
+            vanishPh1: 'metronome on',
+            vanishPh2: 'metronome gone',
+            vanishPh3: 'metronome back',
+            vanishReady: 'Get ready',
+            vanishGapBig: 'Metronome gone — keep tapping!',
+            vanishNoGap: 'nothing tapped while the metronome was gone',
+            vanishNoData: 'no taps',
+            vanishStartBig: 'Start tapping!',
+            vanishLead: 'After four beats to get ready, tap from start to finish (24 taps)',
+            vanishSteady: 'The silent bars matched the metronome bars.',
+            vanishRush: 'In the silent bars you were {d} ms early — slightly rushing.',
+            vanishDrag: 'In the silent bars you were {d} ms late — slightly dragging.',
+            vanishBar: 'bar {b}',
+            vanishBeat: 'beat {n}',
+            vanishHint2: 'Four beats to a bar: four beats to get ready (they sound different), then two bars with the metronome, two bars without it, two bars with it again.',
+            vanishOn: 'with metronome',
+            vanishOff: 'metronome gone',
+            echoTitle: 'Listen and tap it back',
+            echoBpm: 'Tempo (BPM)',
+            echoStart: '▶ Start',
+            echoHint: 'Press Play to hear four count-in beats and the pattern - listen as often as you like (this is the only place the question is played). Then press Tap it back: four count-in beats and it is your turn straight away, with the pattern still shown in the grid. Five levels: quarter notes 1 to 2 bars, eighths 1 to 2 bars, then sixteenths for 1 bar. Any level can be picked directly.',
+            echoPlayBtn: '▶ Play (listen)',
+            echoTapBtnLbl: '🎯 Tap it back (scored)',
+            echoRetryBtn: 'Retry (same)',
+            echoNextBtn: 'New pattern',
+            echoHeard: 'Heard it - press Tap it back when ready',
+            echoListen: 'Four count-in beats, then your turn ({n} bar(s))',
+            echoYourTurn: 'Your turn ({n} bar(s))',
+            echoRound: 'Round {n}',
+            echoNext: 'Passed - next: {name}',
+            echoCleared: 'All {n} levels cleared - steady work!',
+            echoFail: 'Round {n}: one more go will be smoother',
+            echoLevelLbl: 'Level (any level can be picked directly)',
+            cmpLegend: 'Top row: the pattern. Bottom row: your taps',
+            cmpHit: 'on time', cmpNear: 'close', cmpEarly: 'early', cmpLate: 'late', cmpMiss: 'missed', cmpExtra: 'extra', cmpGap: 'metronome off',
+            tchartLbl: 'One dot per hit: centre line = on the beat, above = early, below = late (ms on the left; device delay and the run offset are already removed, the same basis as the score and the colours)',
+            cmpCycle: 'cycle {n}',
+            cmpBar: 'bar {n}',
+            echoLevels: ['1 · quarter notes, 1 bar', '2 · quarter notes, 2 bars',
+                         '3 · eighth notes, 1 bar', '4 · eighth notes, 2 bars',
+                         '5 · sixteenth notes, 1 bar'],
             txtMade: 'Designed by Yuan-Lei Chu (Gemini Studio, February 2026)',
             txtLicense: '© 2026 Yuan-Lei Chu (朱元雷) · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> · Free for teaching use, paid or unpaid; details at <a href="https://tcmctw.github.io/" target="_blank" rel="noopener">tcmctw.github.io</a>',
             langBtn: '中文'
@@ -188,6 +668,42 @@
         document.getElementById('txtMade').innerText = t.txtMade;
         document.getElementById('txtLicense').innerHTML = t.txtLicense;
         document.getElementById('btnLang').innerText = t.langBtn;
+        document.getElementById('eucTitle').innerText = t.eucTitle;
+        document.getElementById('eucHitsLbl').innerText = t.eucHits;
+        document.getElementById('eucStepsLbl').innerText = t.eucSteps;
+        document.getElementById('eucBpmLbl').innerText = t.eucBpm;
+        document.getElementById('eucPresetLbl').innerText = t.eucPreset;
+        document.getElementById('eucPreset').options[0].text = t.eucPresetPlaceholder;
+        document.getElementById('eucHint').innerText = t.eucHint;
+        eucSetLabel();
+        eucRender();
+        tapSetLabels();
+        document.getElementById('beatTitle').innerText = t.beatTitle;
+        document.getElementById('beatSubLbl').innerText = t.beatSub;
+        document.getElementById('beatBpmLbl').innerText = t.beatBpm;
+        document.getElementById('beatHint').innerText = t.beatHint;
+        document.getElementById('beatListLbl').innerText = t.beatListLbl;
+        document.getElementById('beatNew').innerText = t.beatNew;
+        document.getElementById('beatNowLbl').innerText = t.beatNowLbl;
+        const bs = document.getElementById('beatSub');
+        for (let i = 0; i < bs.options.length; i++) if (t.beatSubOpts[i]) bs.options[i].text = t.beatSubOpts[i];
+        beatSetLabels();
+        document.getElementById('vanishTitle').innerText = t.vanishTitle;
+        document.getElementById('vanishBpmLbl').innerText = t.vanishBpm;
+        document.getElementById('vanishHint').innerText = t.vanishHint;
+        document.getElementById('vanishLead').innerText = t.vanishLead;
+        document.getElementById('echoTitle').innerText = t.echoTitle;
+        document.getElementById('echoBpmLbl').innerText = t.echoBpm;
+        document.getElementById('echoHint').innerText = t.echoHint;
+        document.getElementById('echoLevelLbl').innerText = t.echoLevelLbl;
+        document.getElementById('echoPlay').innerText = t.echoPlayBtn;
+        document.getElementById('echoRetry').innerText = t.echoRetryBtn;
+        document.getElementById('echoNext').innerText = t.echoNextBtn;
+        document.getElementById('beatRetry').innerText = t.echoRetryBtn;
+        document.getElementById('beatNextBtn').innerText = t.echoNextBtn;
+        echoLevelFill();
+        micSync();
+        moreSync();
     }
 
     function toggleLang() {
@@ -197,6 +713,7 @@
     }
 
     function initGrid(pattern) {
+        if (typeof tap !== 'undefined' && tap.active) tapAbort();
         const g = document.getElementById('grid'); if (!g) return; g.innerHTML = '';
         for(let i=0; i<16; i++) {
             const c = document.createElement('div'); c.id = 's'+i;
@@ -221,6 +738,17 @@
     function applyLatinStyle() {
         const val = document.getElementById('styleSelect').value;
         if (latinStyles[val]) initGrid(latinStyles[val]);
+    }
+
+    // a cold AudioContext (phone, LINE's browser) can take a moment: nothing is scheduled until it really runs
+    function withAudio(fn) {
+        resumeAudio();
+        if (!audioCtx) { fn(); return; }
+        if (audioCtx.state === 'running') { fn(); return; }
+        var started = false;
+        var run = function () { if (started) return; started = true; setTimeout(fn, 60); };
+        try { audioCtx.resume().then(run).catch(run); } catch (e) { run(); }
+        setTimeout(run, 500);
     }
 
     function resumeAudio() {
@@ -250,7 +778,7 @@
             const cell = document.getElementById('s' + step);
             if (cell) {
                 const isNote = cell.classList.contains('note');
-                createClick(audioCtx, isNote?document.getElementById('strongSound').value:document.getElementById('weakSound').value, nextStepTime, parseFloat(isNote?document.getElementById('strongVol').value:document.getElementById('weakVol').value), audioCtx.destination);
+                createClick(audioCtx, isNote?document.getElementById('strongSound').value:document.getElementById('weakSound').value, nextStepTime, parseFloat(isNote?document.getElementById('strongVol').value:document.getElementById('weakVol').value), (runGain || audioCtx.destination));
             }
             let s = step; 
             setTimeout(() => {
@@ -265,8 +793,9 @@
 
     function togglePlay() {
         resumeAudio();
+        if (tap.active) tapAbort();
         if (isPlaying) { clearTimeout(timer); isPlaying = false; }
-        else { step = 0; nextStepTime = audioCtx.currentTime + 0.05; isPlaying = true; scheduler(); }
+        else { if (euc.playing) eucStop(); step = 0; nextStepTime = audioCtx.currentTime + 0.05; isPlaying = true; scheduler(); }
         setPlayLabel();
     }
 
@@ -334,6 +863,1294 @@
         if (tail.length > 0) chunks.push(tail);
         downloadBlob(new Blob(chunks, {type:'audio/mpeg'}), `Perfect_Click_${bpm}.mp3`);
     }
+
+
+    // ---------- 歐幾里得節奏（第二張卡） ----------
+    const euc = { k: 3, n: 8, bpm: 100, playing: false, step: 0, nextTime: 0, timer: null };
+    const EUC_NAMES = {
+        '3,8':  { zh: 'tresillo（拉丁）', en: 'tresillo (Latin)' },
+        '4,9':  { zh: 'aksak（土耳其）', en: 'aksak (Turkish)' },
+        '7,12': { zh: '非洲鐘形節奏', en: 'African bell pattern' },
+        '5,8':  { zh: 'cinquillo 家族', en: 'cinquillo family' },
+        '9,16': { zh: 'son clave 的感覺', en: 'son clave feel' }
+    };
+
+    // Bjorklund: the canonical Euclidean distribution, rotated to start on a hit.
+    function eucPattern(k, n) {
+        k = Math.max(0, Math.min(k, n));
+        if (k === 0) return new Array(n).fill(0);
+        if (k === n) return new Array(n).fill(1);
+        let counts = [], remainders = [k], divisor = n - k, level = 0;
+        while (true) {
+            counts.push(Math.floor(divisor / remainders[level]));
+            remainders.push(divisor % remainders[level]);
+            divisor = remainders[level];
+            level++;
+            if (remainders[level] <= 1) break;
+        }
+        counts.push(divisor);
+        const pat = [];
+        (function build(lv) {
+            if (lv === -1) { pat.push(0); }
+            else if (lv === -2) { pat.push(1); }
+            else {
+                for (let i = 0; i < counts[lv]; i++) build(lv - 1);
+                if (remainders[lv] !== 0) build(lv - 2);
+            }
+        })(level);
+        const out = pat.slice(0, n);
+        const first = out.indexOf(1);
+        return first > 0 ? out.slice(first).concat(out.slice(0, first)) : out;
+    }
+
+    function eucGrouping(pat) {
+        const n = pat.length, idx = [];
+        for (let i = 0; i < n; i++) if (pat[i]) idx.push(i);
+        if (!idx.length) return '';
+        const gaps = [];
+        for (let j = 0; j < idx.length; j++) {
+            const next = (j + 1 < idx.length) ? idx[j + 1] : idx[0] + n;
+            gaps.push(next - idx[j]);
+        }
+        return gaps.join(' + ');
+    }
+
+    function eucRender() {
+        document.getElementById('eucKVal').innerText = euc.k;
+        document.getElementById('eucNVal').innerText = euc.n;
+        document.getElementById('eucBVal').innerText = euc.bpm;
+        const pat = eucPattern(euc.k, euc.n);
+        const g = document.getElementById('eucGrid');
+        g.innerHTML = '';
+        for (let i = 0; i < euc.n; i++) {
+            const c = document.createElement('div');
+            c.className = 'cell' + (pat[i] ? ' note' : '');
+            c.id = 'euc' + i;
+            c.innerText = pat[i] ? '1' : '0';
+            c.onclick = () => {
+                if (!pat[i]) return;
+                resumeAudio();
+                createClick(audioCtx, document.getElementById('strongSound').value, audioCtx.currentTime + 0.01, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
+            };
+            g.appendChild(c);
+        }
+        const t = STRINGS[lang];
+        const nm = EUC_NAMES[euc.k + ',' + euc.n];
+        document.getElementById('eucGrp').innerText = (nm ? (lang === 'zh' ? nm.zh : nm.en) + ' · ' : '') + t.eucGroup + ' ' + eucGrouping(pat);
+        document.getElementById('eucKMinus').disabled = euc.k <= 1;
+        document.getElementById('eucKPlus').disabled = euc.k >= euc.n;
+        document.getElementById('eucNMinus').disabled = euc.n <= 2;
+        document.getElementById('eucNPlus').disabled = euc.n >= 16;
+        document.getElementById('eucBMinus').disabled = euc.bpm <= 40;
+        document.getElementById('eucBPlus').disabled = euc.bpm >= 200;
+        const key = euc.k + ',' + euc.n;
+        document.getElementById('eucPreset').value = (EUC_NAMES[key] || ['2,5','5,12','4,7','7,16'].indexOf(key) >= 0) ? key : '';
+        eucSetLabel();
+    }
+
+    function eucSetLabel() {
+        document.getElementById('eucPlay').innerText = euc.playing ? STRINGS[lang].playStop : STRINGS[lang].playStart;
+    }
+
+    function eucScheduler() {
+        while (euc.nextTime < audioCtx.currentTime + 0.1) {
+            const idx = euc.step;
+            const pat = eucPattern(euc.k, euc.n);
+            if (pat[idx]) {
+                createClick(audioCtx, document.getElementById('strongSound').value, euc.nextTime, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
+            }
+            const when = euc.nextTime;
+            setTimeout(() => {
+                document.querySelectorAll('#eucGrid .cell').forEach(c => c.classList.remove('active-step'));
+                const el = document.getElementById('euc' + idx); if (el) el.classList.add('active-step');
+            }, (when - audioCtx.currentTime) * 1000);
+            euc.nextTime += (60 / euc.bpm) / 4;
+            euc.step = (euc.step + 1) % euc.n;
+        }
+        euc.timer = setTimeout(eucScheduler, 25);
+    }
+
+    function eucStop() {
+        clearTimeout(euc.timer); euc.timer = null;
+        euc.playing = false;
+        document.querySelectorAll('#eucGrid .cell').forEach(c => c.classList.remove('active-step'));
+        eucSetLabel();
+    }
+
+    function eucTogglePlay() {
+        resumeAudio();
+        if (tap.active) tapAbort();
+        if (euc.playing) { eucStop(); return; }
+        if (isPlaying) togglePlay();          // one card plays at a time
+        euc.step = 0; euc.nextTime = audioCtx.currentTime + 0.05; euc.playing = true;
+        eucSetLabel();
+        eucScheduler();
+    }
+
+    function eucApplyPreset() {
+        if (tap.active) tapAbort();
+        const v = document.getElementById('eucPreset').value;
+        if (!v) return;
+        const parts = v.split(',');
+        eucStop();
+        euc.k = parseInt(parts[0]); euc.n = parseInt(parts[1]);
+        eucRender();
+    }
+
+    function eucSetSize(dk, dn) {
+        if (tap.active) tapAbort();
+        eucStop();
+        if (dn) { euc.n = Math.max(2, Math.min(16, euc.n + dn)); euc.k = Math.max(1, Math.min(euc.k, euc.n)); }
+        if (dk) { euc.k = Math.max(1, Math.min(euc.n, euc.k + dk)); }
+        eucRender();
+    }
+
+    function eucSetBpm(d) {
+        euc.bpm = Math.max(40, Math.min(200, euc.bpm + d));
+        eucRender();
+    }
+
+
+    // ---------- 自己打 + 評分（兩張卡共用） ----------
+    const tap = { active: false, card: null, expected: [], taps: [], timers: [], endAt: 0 };
+
+    function tapPatternOf(card) {
+        if (card === 'main') {
+            const p = [];
+            for (let i = 0; i < 16; i++) {
+                const c = document.getElementById('s' + i);
+                p.push(c && c.classList.contains('note') ? 1 : 0);
+            }
+            return p;
+        }
+        return eucPattern(euc.k, euc.n);
+    }
+
+    function tapBpmOf(card) {
+        return card === 'main' ? (parseFloat(document.getElementById('bpm').value) || 80) : euc.bpm;
+    }
+
+    function tapGridId(card) { return card === 'main' ? 'grid' : 'eucGrid'; }
+    function tapPrefix(card) { return card === 'main' ? 's' : 'euc'; }
+    const TAP_IDS = {
+        main: { btn: 'tapBtnMain', pad: 'tapPadMain', res: 'tapResultMain' },
+        euc:  { btn: 'tapBtnEuc',  pad: 'tapPadEuc',  res: 'tapResultEuc' },
+        beat: { btn: 'beatTap',    pad: 'tapPadBeat', res: 'tapResultBeat' },
+        vanish: { btn: 'vanishPlay', pad: 'tapPadVanish', res: 'tapResultVanish' },
+        echo: { btn: 'echoTapBtn', pad: 'tapPadEcho', res: 'tapResultEcho' }
+    };
+    function tapPadEl(card) { return document.getElementById(TAP_IDS[card].pad); }
+    function tapResultEl(card) { return document.getElementById(TAP_IDS[card].res); }
+    function tapBtnEl(card) { return document.getElementById(TAP_IDS[card].btn); }
+
+    function clearActiveSteps() {
+        document.querySelectorAll('.cell').forEach(c => c.classList.remove('active-step'));
+    }
+
+    function tapSetLabels() {
+        const t = STRINGS[lang];
+        const idle = { main: t.tapBtn, euc: t.tapBtn, beat: t.beatTapBtn, vanish: t.vanishStart, echo: t.echoTapBtnLbl };
+        const stop = { main: t.tapStop, euc: t.tapStop, beat: t.tapStop, vanish: t.vanishStop, echo: t.vanishStop };
+        Object.keys(TAP_IDS).forEach(card => {
+            tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : idle[card];
+            const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+            tapPadEl(card).innerHTML = fine
+                ? '<span class="pad-main">' + t.tapPadFine + '</span><span class="pad-sub">' + t.tapPadFineSub + '</span>'
+                : '<span class="pad-main">' + t.tapPad + '</span>';
+        });
+        beatSetLabels();
+    }
+
+    function tapToggle(card) {
+        if (tap.active && tap.card === card) { tapFinish(); return; }
+        tapStart(card);
+    }
+
+    function tapStart(card) {
+        withAudio(function () { tapStartNow(card); });
+    }
+
+    function tapStartNow(card) {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        resumeAudio();
+        stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
+        tap.expected = []; tap.taps = []; tap.timers = [];
+        tap.active = true; tap.card = card;
+        tapResultEl(card).innerText = '';
+        tapPadEl(card).classList.add('on');
+        const t = STRINGS[lang];
+        tapResultEl(card).innerText = t.tapReady;
+        tapSetLabels();
+
+        const bpm = tapBpmOf(card), stepDur = 60 / bpm / 4;
+        const pat = tapPatternOf(card), n = pat.length;
+        const countIn = 16;        // four beats of clicks before the first cycle
+        const cycles = 4;
+        const total = countIn + cycles * n;
+        const t0 = audioCtx.currentTime + 0.15;
+        const gridId = tapGridId(card), prefix = tapPrefix(card);
+
+        for (let i = 0; i < total; i++) {
+            const when = t0 + i * stepDur;
+            const step = (i < countIn) ? (i % 16) : ((i - countIn) % n);
+            if (step % 4 === 0) {
+                // the four beats before the exercise sound different from the beats of the exercise
+                if (i < countIn) createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+                else createClick(audioCtx, 'highClick', when, (step === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+            }
+            if (i >= countIn && pat[step]) tap.expected.push(when);
+            if (i >= countIn) tap.timers.push(setTimeout(() => {
+                document.querySelectorAll('#' + gridId + ' .cell').forEach(c => c.classList.remove('active-step'));
+                const el = document.getElementById(prefix + step);
+                if (el) el.classList.add('active-step');
+            }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        tap.endAt = t0 + total * stepDur;
+        const mCells = [], mWant = [];
+        for (let c = 0; c < cycles; c++) for (let i = 0; i < n; i++) {
+            mCells.push(t0 + (countIn + c * n + i) * stepDur);
+            mWant.push(pat[i] ? 1 : 0);
+        }
+        setRunMeta(mCells, mWant, n, 'cmpCycle', null, true);
+        tap.timers.push(setTimeout(tapFinish, Math.max(0, (tap.endAt - audioCtx.currentTime) * 1000) + 150));
+    }
+
+    var lastTapAt = 0;
+
+    function tapHit(ev, at) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (!tap.active) return;
+        // one press must count once: a held space bar repeats, and a touch can arrive as pointerdown + click
+        var stamp = (audioCtx ? audioCtx.currentTime : 0);
+        if (stamp && stamp - lastTapAt < 0.045) return;
+        lastTapAt = stamp;
+        tap.taps.push(typeof at === 'number' ? at : audioCtx.currentTime);
+        createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, (runGain || audioCtx.destination));
+        const pad = tapPadEl(tap.card);
+        pad.classList.add('hit');
+        setTimeout(() => pad.classList.remove('hit'), 90);
+    }
+
+    function tapAbort() {
+        stopRunAudio();
+        tap.timers.forEach(clearTimeout); tap.timers = [];
+        if (tap.card === 'beat') beatStop();
+        if (tap.card === 'vanish') vanishStop();
+        if (tap.card === 'echo') echoStop();
+        tap.active = false;
+        Object.keys(TAP_IDS).forEach(card => tapPadEl(card).classList.remove('on'));
+        clearActiveSteps();
+        tapSetLabels();
+    }
+
+    function resultHTML(parts) {
+        return parts.filter(Boolean).map(p => '<span class="ri">' + p + '</span>').join('　');
+    }
+
+    function medianOf(arr) {
+        const a = arr.slice().sort((x, y) => x - y);
+        if (!a.length) return 0;
+        const m = Math.floor(a.length / 2);
+        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    }
+
+
+    // ---------- 每張卡的說明（短句在上、長的收合；中英跟著語言切換） ----------
+    const MORE = {
+        zh: {
+            open: '更多說明 ▾', close: '收起說明 ▴',
+            brief: {
+                main: '一小節切成 16 格，綠格是重音。按播放聽，或按「自己打」跟著打；12 種風格可以直接選。',
+                euc: '打點數和分格數丟給歐幾里得演算法，排出平均分散的節奏；常用例子可以直接套。',
+                beat: '每一拍換一個節奏，連續 8 拍；先按播放聽一次，再按自己打。',
+                vanish: '節拍器會愈來愈小聲到完全不見，你要自己維持速度打完 24 下。',
+                echo: '先聽一小節，再把它打回去；一共 5 關，音符從四分到十六分。'
+            },
+            more: {
+                main: '<b>這是什麼</b><br>4/4 一小節切成 16 格，一格一個十六分音符。綠色＝重音（鼓邊），深色＝輕音（腳踏鼓）。<br><b>怎麼用</b><br>重音數 3–10 決定一小節幾個重音，按「隨機重音」重抽；「12 種風格選擇」會把 BPM、重音數和重音位置一次換成那個風格的典型節奏。<br><b>自己打（評分）</b><br>先預備 4 拍，接著連續 4 圈都由你打。打完給準確度、原題對照（上排原題、下排你打的）和點點圖（往上＝早、往下＝晚、中線＝剛好）。電腦按空白鍵，手機點下方敲擊區。<br><b>輸出</b><br>「生成無雜音 WAV／MP3」把目前的節奏存成音檔，可以拿去當伴奏。',
+                euc: '<b>這是什麼</b><br>把 N 個打點平均分在 M 格裡（歐幾里得演算法），排出來的節奏通常聽起來很順、很有世界音樂的味道。<br><b>例子</b><br>3 個打點、8 格＝1 0 0 1 0 0 1 0（tresillo，分組 3+3+2）。<br><b>怎麼用</b><br>改打點數／分格數／BPM 會即時重排；「常用例子」可以直接套經典節奏。每個組合的第一格一定有打點。<br><b>自己打（評分）</b><br>先預備 4 拍，再連續 4 圈都由你打；結果有準確度、原題對照和點點圖。',
+                beat: '<b>這是什麼</b><br>練「每一拍都是不同的節奏」還能穩住拍子：連續 8 拍，每拍一個新節奏。<br><b>怎麼用</b><br>每拍幾格可以選 4 格（十六分）、3 格（三連音）、6 格（六連音）。左邊列出這個格數所有可能的節奏（4 格 15 種、3 格 7 種、6 格 63 種），右邊「現在打」是這一題；按「換題」重抽。<br><b>自己打（評分）</b><br>先預備 4 拍，再一次 8 拍；結果會標出是第幾拍出錯，並給點點圖。',
+                vanish: '<b>這是什麼</b><br>練「沒有節拍器也能穩住」：節拍器會愈來愈小聲，最後完全不見，你要自己把速度撐住。<br><b>怎麼打</b><br>預備 4 下（聲音不一樣）之後開始，每拍一下、一共 24 下（6 小節）。<br><b>看結果</b><br>分兩段：有節拍器時的平均偏差、消失之後的平均偏差。兩個差很多代表你原本是靠節拍器撐著；差很小代表你心裡有自己的拍子。<br><b>小提示</b><br>用耳機聽最準；如果有開拍手輸入，喇叭的聲音可能被當成拍手。',
+                echo: '<b>這是什麼</b><br>聽一小節、打回去，練「聽完馬上記住再打」的能力。<br><b>流程</b><br>按「播放（先聽）」：4 下預備拍之後播題目，可以多聽幾次。按「打回去（評分）」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示。<br><b>5 關</b><br>四分音符 1–2 小節、八分音符 1–2 小節、最後十六分音符 1 小節。過了自動換下一關；卡住可以按「重打同一題」。'
+            }
+        },
+        en: {
+            open: 'More ▾', close: 'Less ▴',
+            brief: {
+                main: '16 cells to a bar, green cells are the accents. Press play to listen, or press Tap it yourself and play along; the 12 styles can be picked directly.',
+                euc: 'Give the hit count and the step count to the Euclidean algorithm and it spreads the hits evenly; the common examples can be applied in one click.',
+                beat: 'One new rhythm per beat, eight beats in a row. Listen once with play, then tap it yourself.',
+                vanish: 'The metronome fades to nothing; keep the tempo yourself and play all 24 hits.',
+                echo: 'Listen to one bar, then play it back. Five levels, from quarter notes to sixteenths.'
+            },
+            more: {
+                main: '<b>What this is</b><br>A 4/4 bar cut into 16 cells, one sixteenth note each. Green = accent (rim), dark = light (hat).<br><b>How to use it</b><br>Accent count 3–10 sets how many accents a bar has; Random accent draws a new set; the 12-style menu sets BPM, accent count and accent positions to that style in one go.<br><b>Tap it yourself</b><br>Four beats of count-in, then four rounds that are all yours. You get accuracy, the pattern above and your taps below, and the timing chart (up = early, down = late, centre line = on the beat). Space bar on a computer, the pad on a phone.<br><b>Export</b><br>Clean WAV / MP3 saves the current pattern as an audio file you can practise with.',
+                euc: '<b>What this is</b><br>N hits spread over M steps by the Euclidean algorithm; the result usually sounds even and a little like world music.<br><b>Example</b><br>3 hits over 8 steps = 1 0 0 1 0 0 1 0 (tresillo, grouped 3+3+2).<br><b>How to use it</b><br>Change hits / steps / BPM and the pattern updates at once; the common examples apply a classic rhythm. The first step of every pattern is always a hit.<br><b>Tap it yourself</b><br>Four beats of count-in, then four rounds; you get accuracy, the pattern comparison and the timing chart.',
+                beat: '<b>What this is</b><br>Training a different rhythm on every beat while the pulse stays steady: eight beats, one new rhythm each.<br><b>How to use it</b><br>Cells per beat can be 4 (sixteenths), 3 (triplets) or 6 (sextuplets). The left list shows every possible rhythm for that grid (15 for 4 cells, 7 for 3, 63 for 6); the right side shows the one to play now. New pattern draws another.<br><b>Tap it yourself</b><br>Four beats of count-in, then eight beats; the result says which beat went wrong and shows the timing chart.',
+                vanish: '<b>What this is</b><br>Training a steady tempo with no metronome: the click gets quieter and then disappears, and you keep the pulse.<br><b>How to play</b><br>Four count-in clicks (a different sound), then one hit per beat, 24 hits in all (six bars).<br><b>Reading the result</b><br>Two parts: the average offset while the click was there, and the average offset after it vanished. A big gap means the click was carrying you; a small gap means you had the pulse yourself.<br><b>Tip</b><br>Headphones are the most accurate; if clap input is on, speaker sound can be taken as a clap.',
+                echo: '<b>What this is</b><br>Listen to a bar and play it back: training the memory between hearing and playing.<br><b>Flow</b><br>Play (listen first): four count-in clicks, then the pattern, and you can listen as often as you like. Play it back: four count-in clicks, then it is your turn straight away, the pattern is not played again and the cells keep showing it.<br><b>Five levels</b><br>Quarter notes 1–2 bars, eighth notes 1–2 bars, then sixteenths for 1 bar. Passing moves you up; Retry the same one repeats it.'
+            }
+        }
+    };
+
+    function toggleMore(k) {
+        const el = document.getElementById(k + 'More');
+        if (!el) return;
+        el.classList.toggle('on');
+        moreSync();
+    }
+
+    function moreSync() {
+        const t = MORE[lang] || MORE.zh;
+        ['main', 'euc', 'beat', 'vanish', 'echo'].forEach(function (k) {
+            const b = document.getElementById(k + 'Brief');
+            const m = document.getElementById(k + 'More');
+            const btn = document.getElementById(k + 'MoreBtn');
+            if (b) b.textContent = t.brief[k];
+            if (m) m.innerHTML = t.more[k];
+            if (btn) btn.textContent = (m && m.classList.contains('on')) ? t.close : t.open;
+        });
+    }
+
+    // ---------- 原題 vs 我打的（每張 自己打 卡共用） ----------
+    let runMeta = null;
+
+    function setRunMeta(cells, want, groupSize, labelKind, gap, chart) {
+        const sp = cells.length > 1 ? Math.abs(cells[1] - cells[0]) : 0.15;
+        // half a cell either side: a tap always belongs to the beat it is nearest to
+        runMeta = { cells: cells, want: want, groupSize: groupSize, labelKind: labelKind, gap: gap || null, chart: !!chart, win: Math.min(0.3, Math.max(0.05, sp * 0.5)) };
+    }
+
+    // one dot per hit: above the centre line = early, below = late, in milliseconds
+    function timingChartHTML(match, st, cardW, offset) {
+        const m = runMeta, t = STRINGS[lang];
+        if (!m || !m.chart || m.cells.length < 3) return '';
+        const pts = [];
+        const off = offset || 0;
+        m.cells.forEach((c, i) => { const v = match[i]; if (v) pts.push({ t: c, err: (v.err - off) * 1000, st: st[i] }); });
+        if (pts.length < 2) return '';
+        // the viewBox is as wide as the box it sits in, so one unit is one pixel on any screen
+        const VW = Math.max(280, Math.round(cardW || 600)), VH = 200, ML = 44, MR = 10, MT = 18, MB = 14;
+        const plotW = VW - ML - MR, plotH = VH - MT - MB;
+        const midY = MT + plotH / 2;
+        let maxAbs = 0;
+        pts.forEach(p => { maxAbs = Math.max(maxAbs, Math.abs(p.err)); });
+        const range = Math.max(60, Math.ceil(maxAbs / 20) * 20);
+        const yOf = ms => midY + (ms / range) * (plotH / 2);
+        const t0 = m.cells[0], t1 = m.cells[m.cells.length - 1];
+        const span = (t1 - t0) || 1;
+        const xOf = tm => ML + ((tm - t0) / span) * plotW;
+        const COL = { hit: '#2ecc71', near: '#a3e635', early: '#4aa3ff', late: '#b06cf0', miss: '#c0392b', extra: '#e67e22', off: '#33405c' };
+        const spacing = plotW / Math.max(1, pts.length - 1);
+        const dotR = Math.max(3.5, Math.min(7, spacing * 0.3));
+        let g = '<span class="tchartWrap"><span class="tchartLbl">' + t.tchartLbl + '</span>';
+        g += '<svg class="tchart" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none">';
+        if (m.gap) {
+            let start = -1;
+            for (let i = 0; i <= m.cells.length; i++) {
+                const isGap = i < m.cells.length && m.gap[i];
+                if (isGap && start < 0) start = i;
+                if (!isGap && start >= 0) {
+                    const xa = xOf(m.cells[start]) - 9, xb = xOf(m.cells[i - 1]) + 9;
+                    g += '<rect x="' + xa.toFixed(1) + '" y="' + MT + '" width="' + Math.max(4, xb - xa).toFixed(1) + '" height="' + plotH + '" fill="rgba(0,214,200,0.16)"/>';
+                    start = -1;
+                }
+            }
+        }
+        [-range, -range / 2, 0, range / 2, range].forEach(v => {
+            const y = yOf(v);
+            g += '<line x1="' + ML + '" y1="' + y.toFixed(1) + '" x2="' + (VW - MR) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? '#8fa3c0' : '#26314d') + '" stroke-width="' + (v === 0 ? 1.6 : 1) + '"/>';
+            g += '<text x="' + (ML - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#8fa3c0">' + (v > 0 ? '+' + v : String(v)) + '</text>';
+        });
+        for (let i = 4; i < m.cells.length; i += 4) {
+            const x = xOf(m.cells[i]).toFixed(1);
+            g += '<line x1="' + x + '" y1="' + MT + '" x2="' + x + '" y2="' + (MT + plotH) + '" stroke="#243050" stroke-width="1" stroke-dasharray="3 3"/>';
+        }
+        pts.forEach(p => {
+            g += '<circle cx="' + xOf(p.t).toFixed(1) + '" cy="' + yOf(p.err).toFixed(1) + '" r="' + dotR.toFixed(1) + '" fill="' + (COL[p.st] || '#8fa3c0') + '"/>';
+        });
+        g += '</svg></span>';
+        return g;
+    }
+
+    // colour states, in the same windows the score uses: on time <= 60 ms, close <= 120 ms off the run's own median
+    const CMP_ON = 0.06, CMP_CLOSE = 0.12;
+
+    function compareLegendHTML() {
+        const t = STRINGS[lang];
+        const items = [['p-hit', t.cmpHit + ' ' + SETTINGS.tol + 'ms'], ['p-near', t.cmpNear + ' ' + (SETTINGS.tol * 2) + 'ms'],
+                       ['p-early', t.cmpEarly], ['p-late', t.cmpLate], ['p-miss', t.cmpMiss], ['p-extra', t.cmpExtra]];
+        let h = '<span class="cmp-legend"><span class="lg">' + t.cmpLegend + '</span>';
+        items.forEach(pair => { h += '<span class="lg"><i class="' + pair[0] + '"></i>' + pair[1] + '</span>'; });
+        if (runMeta && runMeta.gap && runMeta.gap.some(v => v)) h += '<span class="lg"><i class="lg-gap"></i>' + t.cmpGap + '</span>';
+        return h + '</span>';
+    }
+
+    function compareBlock(r, cardW) {
+        if (!runMeta || !runMeta.cells.length || !r) return '';
+        const t = STRINGS[lang], m = runMeta;
+        const match = r.match, st = r.st;
+        const perRow = Math.max(4, Math.floor(((cardW || 600) - 10) / 20));
+        let gs = Math.max(1, m.groupSize || m.cells.length);
+        if (gs > perRow) gs = Math.max(4, Math.floor(perRow / 4) * 4);   // keep pairs inside one line
+        const groups = Math.ceil(m.cells.length / gs);
+        let html = '<span class="cmp' + (gs > 16 ? ' wide' : '') + '">';
+        html += compareLegendHTML();
+        for (let g = 0; g < groups; g++) {
+            const a = g * gs, b = Math.min(a + gs, m.cells.length);
+            if (a >= b) break;
+            html += '<span class="cmp-grp">';
+            if (groups > 1 && m.labelKind) html += '<span class="cmp-glab">' + t[m.labelKind].replace('{n}', g + 1) + '</span>';
+            html += '<span class="cmp-pair">';
+            const gapAt = i => !!(m.gap && m.gap[i]);
+            html += '<span class="cmp-row">' + m.want.slice(a, b).map((w, k) => '<i class="o-' + (w ? 'on' : 'off') + (gapAt(a + k) ? ' o-gap' : '') + '"></i>').join('') + '</span>';
+            html += '<span class="cmp-row">' + st.slice(a, b).map(v => '<i class="p-' + v + '"></i>').join('') + '</span>';
+            html += '</span></span>';
+        }
+        if (m.chart) html += timingChartHTML(match, st, cardW, r.offset);
+        return html + '</span>';
+    }
+
+    // 你的裝置與容許度：電腦的鍵盤/系統延遲比較大，先扣掉再判斷；手機不用
+    const SETTINGS = { device: 'phone', tol: 60 };
+    try { SETTINGS.device = localStorage.getItem('rmDevice') || 'phone'; } catch (e) {}
+    if (SETTINGS.device === 'pc') SETTINGS.device = 'mac';
+    try { SETTINGS.tol = parseInt(localStorage.getItem('rmTol') || '60', 10) || 60; } catch (e) {}
+
+    // Mac 量到約 85 ms（他今天在 Mac 上的實測）；Windows 還沒量過，所以不扣，畫面就顯示原始時間
+    const MAC_DELAY = 0.085;
+    function deviceDelay() { return SETTINGS.device === 'mac' ? MAC_DELAY : 0; }
+    function tolOn() { return SETTINGS.tol / 1000; }
+    function tolClose() { return (SETTINGS.tol * 2) / 1000; }
+
+    function refreshSettings() {
+        ['phone', 'mac', 'win'].forEach(function (d) {
+            const el = document.getElementById('dev' + d.charAt(0).toUpperCase() + d.slice(1));
+            if (el) el.className = 'setbtn' + (SETTINGS.device === d ? ' on' : '');
+        });
+        const tv = document.getElementById('tolVal');
+        if (tv) tv.innerText = SETTINGS.tol + ' ms';
+        const nt = document.getElementById('devNote');
+        if (nt) nt.innerText = SETTINGS.device === 'win' ? 'Windows 的延遲還沒量過，先不扣（數字是原始時間）' : '';
+    }
+
+    function setDevice(d) {
+        SETTINGS.device = d;
+        try { localStorage.setItem('rmDevice', d); } catch (e) {}
+        refreshSettings();
+    }
+
+    function setTol(d) {
+        SETTINGS.tol = Math.max(20, Math.min(200, SETTINGS.tol + d));
+        try { localStorage.setItem('rmTol', String(SETTINGS.tol)); } catch (e) {}
+        refreshSettings();
+    }
+
+    function tapLatency() {
+        if (!audioCtx) return 0;
+        return audioCtx.outputLatency || audioCtx.baseLatency || 0;
+    }
+
+    // one matching for the score and for the rows, so the two can never disagree
+    function matchAndScore(taps, until) {
+        const m = runMeta;
+        const lat = tapLatency() + deviceDelay();
+        const used = taps.map(() => false);
+        const limit = (until === undefined) ? Infinity : until;
+        const match = m.cells.map((cell, i) => {
+            if (cell > limit) return undefined;              // not due yet
+            let best = -1, bestErr = Infinity;
+            taps.forEach((u, j) => {
+                if (used[j]) return;
+                const e = Math.abs(u - (cell + lat));
+                if (e < bestErr) { bestErr = e; best = j; }
+            });
+            if (best >= 0 && bestErr <= m.win) { used[best] = true; return { j: best, err: taps[best] - (cell + lat) }; }
+            return null;
+        });
+        // the player's own constant offset (device + habit) is not a mistake: remove it, judge the spread
+        const offset = medianOf(match.filter(v => v).map(v => v.err));
+        let good = 0, fair = 0, off = 0, miss = 0, expected = 0;
+        const perHit = [];
+        const st = match.map((v, i) => {
+            if (v === undefined) { perHit.push(null); return 'off'; }
+            if (!m.want[i]) { perHit.push(null); return v ? 'extra' : 'off'; }
+            expected++;
+            if (!v) { miss++; perHit.push(null); return 'miss'; }
+            const e = Math.abs(v.err - offset);
+            perHit.push(e);
+            if (e <= tolOn()) { good++; return 'hit'; }
+            if (e <= tolClose()) { fair++; return 'near'; }
+            off++;
+            return (v.err - offset) < 0 ? 'early' : 'late';
+        });
+        // a tap on a rest counts as an extra, and so does a tap that landed near nothing at all
+        const extra = st.filter(v => v === 'extra').length + taps.filter((_, j) => !used[j]).length;
+        const total = expected + extra;          // a tap too many costs exactly what a missed one costs
+        const acc = total ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / total) : 0;
+        const hits = perHit.filter(x => x !== null);
+        const avg = hits.length ? Math.round(1000 * hits.reduce((a, b) => a + b, 0) / hits.length) : 0;
+        const signedByIndex = match.map(v => (v ? v.err : null));
+        return { good, fair, off, miss, extra, acc, avg, total, expected, perHit, signedByIndex, offset, match, st };
+    }
+
+    function tapFinish() {
+        if (!tap.active) return;
+        const card = tap.card;
+        tap.timers.forEach(clearTimeout); tap.timers = [];
+        tap.active = false;
+        tapPadEl(card).classList.remove('on');
+        clearActiveSteps();
+        tapSetLabels();
+        const t = STRINGS[lang];
+        if (!tap.taps.length) {
+            tapResultEl(card).innerText = t.tapNoTaps;
+            if (card === 'beat') beatAfterShow(true);
+            return;
+        }
+        const now = audioCtx.currentTime;
+        const finished = !tap.endAt || now >= tap.endAt - 0.08;
+        const r = matchAndScore(tap.taps, finished ? Infinity : now + 0.05);
+        if (card === 'beat') { beatStop(); beatAfterShow(true); }
+        if (card === 'vanish') {
+            vanishStop();
+            const onS = [], offS = [];
+            runMeta.cells.forEach((c, i) => {
+                const raw = r.signedByIndex[i];
+                if (raw === null || raw === undefined) return;
+                const e = raw - r.offset;
+                (vanish.phases[i] === 'off' ? offS : onS).push(e);
+            });
+            const ms = arr => arr.length ? Math.round(1000 * medianOf(arr)) : 0;
+            const signed = v => (v >= 0 ? '+' : '−') + Math.abs(v);
+            const word = v => (v >= 0 ? t.tapLate : t.tapEarly) + ' ' + Math.abs(v) + ' ms';
+            const onText = onS.length ? word(ms(onS)) : t.vanishNoData;
+            const offText = offS.length ? word(ms(offS)) : t.vanishNoData;
+            let sentence = '';
+            if (onS.length && offS.length) {
+                const d = ms(offS) - ms(onS);
+                if (Math.abs(d) < 25) sentence = t.vanishSteady;
+                else if (d < 0) sentence = t.vanishRush.replace('{d}', Math.abs(d));
+                else sentence = t.vanishDrag.replace('{d}', Math.abs(d));
+            }
+            const el = tapResultEl(card);
+            el.classList.remove('gap');
+            el.innerHTML = resultHTML([
+                offS.length ? '' : t.vanishNoGap,
+                t.tapAccuracy + ' ' + r.acc + '%',
+                t.vanishOn + ' ' + onText,
+                t.vanishOff + ' ' + offText,
+                t.tapMiss + ' ' + r.miss + t.tapTimes
+            ]) + (sentence ? '<span class="rw">' + sentence + '</span>' : '') + compareBlock(r, tapResultEl(card).clientWidth);
+            return;
+        }
+        const offMs = Math.round(r.offset * 1000);
+        const offNote = (Math.abs(offMs) >= 30)
+            ? t.tapOffset + ' ' + (offMs > 0 ? t.tapLate : t.tapEarly) + ' ' + Math.abs(offMs) + ' ms' + t.tapRemoved
+            : '';
+        tapResultEl(card).innerHTML = resultHTML([
+            t.tapAccuracy + ' ' + r.acc + '%',
+            t.tapAvg + ' ' + r.avg + ' ms',
+            offNote,
+            t.tapMiss + ' ' + r.miss + t.tapTimes,
+            t.tapExtra + ' ' + r.extra + t.tapTimes
+        ]) + compareBlock(r, tapResultEl(card).clientWidth);
+    }
+
+    function stopAllPlayback() {
+        if (isPlaying) { clearTimeout(timer); isPlaying = false; setPlayLabel(); }
+        if (euc.playing) eucStop();
+        if (beat.playing) beatStop();
+        if (vanish.running) vanishStop();
+        if (echo.running) echoStop();
+        if (tap.active) tapAbort();
+    }
+
+
+    // ---------- 一拍節奏變化（第三張卡） ----------
+    const beat = { sub: 4, bpm: 60, playing: false, patterns: [], preview: null, timers: [] };
+    const BEAT_COUNT = 8;
+
+    function beatPool(sub) {
+        const total = 1 << sub, out = [];
+        for (let m = 1; m < total; m++) {
+            const p = [];
+            for (let i = 0; i < sub; i++) p.push((m >> (sub - 1 - i)) & 1);
+            out.push(p);
+        }
+        return out;
+    }
+
+    function beatRandom(prev) {
+        const pool = beatPool(beat.sub);
+        let p = pool[Math.floor(Math.random() * pool.length)], guard = 0;
+        while (prev && guard++ < 50 && p.join('') === prev.join('')) {
+            p = pool[Math.floor(Math.random() * pool.length)];
+        }
+        return p;
+    }
+
+    function beatDraw(pat, activeCell) {
+        const g = document.getElementById('beatGrid');
+        g.style.gridTemplateColumns = 'repeat(' + beat.sub + ', 1fr)';
+        g.innerHTML = '';
+        for (let i = 0; i < beat.sub; i++) {
+            const c = document.createElement('div');
+            c.className = 'cell' + (pat[i] ? ' note' : '') + (activeCell === i ? ' active-step' : '');
+            c.id = 'beatc' + i;
+            c.innerText = pat[i] ? '1' : '0';
+            c.onclick = () => {
+                if (!pat[i]) return;
+                resumeAudio();
+                createClick(audioCtx, document.getElementById('strongSound').value, audioCtx.currentTime + 0.01, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
+            };
+            g.appendChild(c);
+        }
+    }
+
+    function beatListRender(seq, current) {
+        const box = document.getElementById('beatList');
+        if (!box) return;
+        box.innerHTML = '';
+        seq.forEach((pat, i) => {
+            const row = document.createElement('div');
+            row.className = 'beat-item' + (i === current ? ' on' : '');
+            const idx = document.createElement('span');
+            idx.className = 'idx';
+            idx.innerText = (current >= 0) ? (i + 1) : '';
+            row.appendChild(idx);
+            for (let c = 0; c < pat.length; c++) {
+                const m = document.createElement('span');
+                m.className = 'mini' + (pat[c] ? ' note' : '');
+                row.appendChild(m);
+            }
+            box.appendChild(row);
+            if (i === current && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+        });
+    }
+
+    function beatShowPreview() {
+        beat.preview = beatRandom(beat.preview);
+        beatDraw(beat.preview, -1);
+        const pool = beatPool(beat.sub).slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+        }
+        beatListRender(pool, -1);
+    }
+
+    function beatSetLabels() {
+        const el = document.getElementById('beatPlay');
+        if (el) el.innerText = beat.playing ? STRINGS[lang].beatStop : STRINGS[lang].beatPlay;
+        const bv = document.getElementById('beatBVal');
+        if (bv) bv.innerText = beat.bpm;
+    }
+
+    function beatSetSub() {
+        if (tap.active) tapAbort();
+        beatStop();
+        beat.sub = parseInt(document.getElementById('beatSub').value);
+        beat.patterns = [];
+        beat.seqSub = null;
+        beatShowPreview();
+    }
+
+    function beatSetBpm(d) {
+        beat.bpm = Math.max(40, Math.min(200, beat.bpm + d));
+        beatSetLabels();
+    }
+
+    function beatStop() {
+        stopRunAudio();
+        beat.timers.forEach(clearTimeout); beat.timers = [];
+        beat.playing = false;
+        beatSetLabels();
+    }
+
+    function beatNewSequence() {
+        if (tap.active) tapAbort();
+        beatStop();
+        beat.patterns = [];
+        for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
+        beat.seqSub = beat.sub;
+        beatListRender(beat.patterns, -1);
+        tapResultEl('beat').innerText = '';
+    }
+
+    function beatAfterShow(on) {
+        const el = document.getElementById('beatAfter');
+        if (el) el.style.display = on ? 'grid' : 'none';
+    }
+
+    function beatNextPlay() {
+        beatAfterShow(false);
+        beatNewSequence();
+        beatRun(false);
+    }
+
+    function beatTapToggle() {
+        if (tap.active && tap.card === 'beat') { tapAbort(); return; }
+        beatRun(true);
+    }
+
+    function beatTogglePlay() {
+        if (beat.playing) { beatStop(); return; }
+        beatRun(false);
+    }
+
+    function beatRun(scored) {
+        withAudio(function () { beatRunNow(scored); });
+    }
+
+    function beatRunNow(scored) {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        resumeAudio();
+        stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
+        const sub = beat.sub, bpm = beat.bpm;
+        const beatDur = 60 / bpm, cellDur = beatDur / sub;
+        const countIn = 4;
+        if (!beat.patterns.length || beat.seqSub !== sub) {
+            beat.patterns = [];
+            for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
+            beat.seqSub = sub;
+        }
+        beat.playing = !scored;
+        beat.timers = [];
+        beatListRender(beat.patterns, -1);
+        const t0 = audioCtx.currentTime + 0.15;
+        if (scored) {
+            const mCells = [], mWant = [];
+            for (let b = 0; b < BEAT_COUNT; b++) for (let c = 0; c < sub; c++) {
+                mCells.push(t0 + (countIn + b) * beatDur + c * cellDur);
+                mWant.push((beat.patterns[b] && beat.patterns[b][c]) ? 1 : 0);
+            }
+            setRunMeta(mCells, mWant, sub, 'cmpBar', null, true);
+        }
+        if (scored) {
+            beatAfterShow(false);
+            tap.active = true; tap.card = 'beat';
+            tap.expected = []; tap.taps = []; tap.timers = [];
+            tapPadEl('beat').classList.add('on');
+            tapResultEl('beat').innerText = STRINGS[lang].tapReady;
+        }
+        tapSetLabels();
+
+        for (let b = 0; b < countIn + BEAT_COUNT; b++) {
+            const bt = t0 + b * beatDur;
+            if (b < countIn) createClick(audioCtx, 'lowClick', bt, (b === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+            else createClick(audioCtx, 'highClick', bt, (b === countIn) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+            const pi = b - countIn;
+            if (pi < 0) continue;
+            const pat = beat.patterns[pi];
+            beat.timers.push(setTimeout(() => { beatDraw(pat, -1); beatListRender(beat.patterns, pi); }, Math.max(0, (bt - audioCtx.currentTime) * 1000)));
+            for (let c = 0; c < sub; c++) {
+                const when = bt + c * cellDur;
+                if (pat[c]) {
+                    if (scored) tap.expected.push(when);
+                    else createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
+                }
+                if (b >= countIn) beat.timers.push(setTimeout(() => {
+                    document.querySelectorAll('#beatGrid .cell').forEach(el => el.classList.remove('active-step'));
+                    const el = document.getElementById('beatc' + c); if (el) el.classList.add('active-step');
+                }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
+            }
+        }
+        const endAt = t0 + (countIn + BEAT_COUNT) * beatDur;
+        if (scored) tap.endAt = endAt;
+        beat.timers.push(setTimeout(() => {
+            if (scored) tapFinish(); else beatStop();
+        }, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 250));
+    }
+
+
+    // ---------- 消失的節拍器（第四張卡） ----------
+    const vanish = { bpm: 90, running: false, phases: [], timers: [] };
+
+    function vanishSetBpm(d) {
+        vanish.bpm = Math.max(40, Math.min(200, vanish.bpm + d));
+        document.getElementById('vanishBVal').innerText = vanish.bpm;
+    }
+
+    function vanishStop() {
+        const el = document.getElementById('tapResultVanish');
+        if (el) el.classList.remove('gap');
+        stopRunAudio();
+        vanish.timers.forEach(clearTimeout); vanish.timers = [];
+        vanish.running = false;
+        tapSetLabels();
+    }
+
+    function vanishToggle() {
+        if (vanish.running) { vanishStop(); if (tap.active && tap.card === 'vanish') tapAbort(); return; }
+        vanishStart();
+    }
+
+    function vanishStart() {
+        withAudio(vanishStartNow);
+    }
+
+    function vanishStartNow() {
+        resumeAudio();
+        stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
+        const bpm = vanish.bpm, beatDur = 60 / bpm;
+        const countIn = 4;              // one bar to get ready
+        const onBeats = 8;              // two bars with the metronome
+        const offBeats = 8;             // two bars without it
+        const total = countIn + onBeats + offBeats + onBeats;
+        const t0 = audioCtx.currentTime + 0.15;
+
+        tap.active = true; tap.card = 'vanish';
+        tap.expected = []; tap.taps = []; tap.timers = [];
+        vanish.phases = [];
+        vanish.running = true;
+        vanish.timers = [];
+        tapPadEl('vanish').classList.add('on');
+        tapResultEl('vanish').innerText = STRINGS[lang].vanishPh1;
+        tapSetLabels();
+
+        for (let i = 0; i < total; i++) {
+            const when = t0 + i * beatDur;
+            const inExercise = i >= countIn;
+            const k = i - countIn;
+            let phase = 'on';
+            if (inExercise && k >= onBeats && k < onBeats + offBeats) phase = 'off';
+            if (!inExercise) {
+                // count-in beats sound different from the metronome that follows
+                createClick(audioCtx, 'lowClick', when, (i === 0) ? 0.45 : 0.3, (runGain || audioCtx.destination));
+            } else if (phase === 'on') {
+                createClick(audioCtx, 'highClick', when, (k % 4 === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+            }
+            if (inExercise) { tap.expected.push(when); vanish.phases.push(phase); }
+
+            const t2 = STRINGS[lang];
+            let label;
+            if (!inExercise) {
+                label = t2.vanishReady + ' ' + (i + 1);
+            } else {
+                const bar = Math.floor(k / 4) + 1, beat = (k % 4) + 1;
+                const ph = phase === 'on' ? (k < 8 ? t2.vanishPh1 : t2.vanishPh3) : t2.vanishPh2;
+                label = ph + ' · ' + t2.vanishBar.replace('{b}', bar) + ' ' + t2.vanishBeat.replace('{n}', beat);
+            }
+            const isGap = inExercise && phase === 'off';
+            const isStart = inExercise && k === 0;
+            vanish.timers.push(setTimeout(() => {
+                const el = tapResultEl('vanish');
+                el.classList.toggle('gap', isGap || isStart);
+                const head = isGap ? t2.vanishGapBig : (isStart ? t2.vanishStartBig : label);
+                el.innerText = (isGap || isStart)
+                    ? (head + '　' + t2.vanishBar.replace('{b}', Math.floor(k / 4) + 1) + ' ' + t2.vanishBeat.replace('{n}', (k % 4) + 1))
+                    : label;
+            }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+
+        tap.endAt = t0 + total * beatDur;
+        setRunMeta(tap.expected.slice(), tap.expected.map(() => 1), 4, 'cmpBar', vanish.phases.map(p => p === 'off' ? 1 : 0), true);
+        vanish.timers.push(setTimeout(tapFinish, Math.max(0, (t0 + total * beatDur - audioCtx.currentTime) * 1000) + 150));
+    }
+
+
+    // ---------- 聽了打回去（第五張卡） ----------
+    // Levels: quarter notes 1-2 bars, eighths 1-2 bars, sixteenths 1 bar only.
+    const ECHO_LEVELS = [];
+    [[4, 2], [2, 2], [1, 1]].forEach(([st, maxBars]) => {
+        for (let b = 1; b <= maxBars; b++) ECHO_LEVELS.push({ step: st, bars: b });
+    });
+    const echo = { bpm: 80, level: 1, maxLevel: ECHO_LEVELS.length, running: false, pat: [], timers: [], mode: null, nextLevel: null };
+
+    function echoCfg(level) {
+        return ECHO_LEVELS[Math.max(0, Math.min(ECHO_LEVELS.length - 1, (level || echo.level) - 1))];
+    }
+
+    function echoRandomBar(step) {
+        step = step || 1;
+        const spots = [];
+        for (let i = 0; i < 16; i += step) spots.push(i);
+        const bar = new Array(16).fill(0);
+        const hits = Math.max(2, Math.round(spots.length * 0.6));
+        bar[spots[0]] = 1;                       // the bar always starts with a hit
+        const rest = spots.slice(1);
+        for (let i = 1; i < hits && rest.length; i++) {
+            bar[rest.splice(Math.floor(Math.random() * rest.length), 1)[0]] = 1;
+        }
+        return bar;
+    }
+
+    function echoDraw(activeStep, showPattern) {
+        const g = document.getElementById('echoGrid');
+        g.style.gridTemplateColumns = 'repeat(16, 1fr)';
+        g.innerHTML = '';
+        for (let i = 0; i < echo.pat.length; i++) {
+            const c = document.createElement('div');
+            const note = showPattern && echo.pat[i];
+            c.className = 'cell' + (note ? ' note' : '') + (activeStep === i ? ' active-step' : '');
+            c.id = 'echoc' + i;
+            c.innerText = (echo.pat.length <= 16) ? (note ? '1' : '0') : '';
+            g.appendChild(c);
+        }
+    }
+
+    function echoHighlight(step, showPattern) {
+        document.querySelectorAll('#echoGrid .cell').forEach(el => el.classList.remove('active-step'));
+        const el = document.getElementById('echoc' + step);
+        if (el) el.classList.add('active-step');
+        if (!showPattern) document.querySelectorAll('#echoGrid .cell').forEach(x => { x.classList.remove('note'); x.innerText = ''; });
+    }
+
+    function echoMakePattern() {
+        const cfg = echoCfg(echo.level);
+        echo.pat = [];
+        for (let b = 0; b < cfg.bars; b++) echo.pat = echo.pat.concat(echoRandomBar(cfg.step));
+        echoDraw(-1, true);
+        return echo.pat;
+    }
+
+    function echoAfterShow(on) {
+        const el = document.getElementById('echoAfter');
+        if (el) el.style.display = on ? 'grid' : 'none';
+    }
+
+    function echoLevelFill() {
+        const sel = document.getElementById('echoLevel');
+        if (!sel) return;
+        const names = STRINGS[lang].echoLevels;
+        sel.innerHTML = '';
+        names.forEach((name, i) => {
+            const o = document.createElement('option');
+            o.value = String(i + 1);
+            o.text = name;
+            sel.appendChild(o);
+        });
+        sel.value = String(echo.level);
+    }
+
+    function echoSetLevel() {
+        if (tap.active && tap.card === 'echo') tapAbort();
+        echoStop();
+        echo.level = parseInt(document.getElementById('echoLevel').value) || 1;
+        echo.nextLevel = null;
+        echoMakePattern();
+        echoAfterShow(false);
+        tapResultEl('echo').innerText = '';
+    }
+
+    function echoSetBpm(d) {
+        echo.bpm = Math.max(40, Math.min(200, echo.bpm + d));
+        document.getElementById('echoBVal').innerText = echo.bpm;
+    }
+
+    function echoStop() {
+        stopRunAudio();
+        echo.timers.forEach(clearTimeout); echo.timers = [];
+        echo.running = false;
+        echo.mode = null;
+        tapSetLabels();
+    }
+
+    // 播放: four count-in beats in the count-in sound, then the pattern. No scoring; press it as often as you like.
+    function echoPlayPattern() {
+        if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        withAudio(echoPlayPatternNow);
+    }
+
+    function echoPlayPatternNow() {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        resumeAudio();
+        stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
+        if (!echo.pat.length) echoMakePattern();
+        echo.running = true; echo.mode = 'listen';
+        echo.timers = [];
+        echoAfterShow(false);
+        const bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
+        const totalSteps = echo.pat.length, bars = Math.round(totalSteps / 16);
+        const countInSteps = 16;                     // four beats of the distinct count-in click
+        const t0 = audioCtx.currentTime + 0.2;
+        tapResultEl('echo').innerText = STRINGS[lang].echoListen.replace('{n}', bars);
+        echoDraw(-1, true);
+        tapSetLabels();
+        for (let s = 0; s < countInSteps; s++) {
+            const when = t0 + s * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'lowClick', when, (s === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+        }
+        for (let s = 0; s < totalSteps; s++) {
+            const when = t0 + (countInSteps + s) * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+            if (echo.pat[s]) createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
+            echo.timers.push(setTimeout(() => echoHighlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        echo.timers.push(setTimeout(() => {
+            echoStop();
+            echoDraw(-1, true);
+            tapResultEl('echo').innerText = STRINGS[lang].echoHeard;
+        }, Math.max(0, (t0 + (countInSteps + totalSteps) * stepDur - audioCtx.currentTime) * 1000) + 120));
+    }
+
+    // 打回去: four count-in beats, then it is his turn straight away. 播放 is the only place the question is heard.
+    function echoTapBack() {
+        if (echo.running) { echoStop(); if (tap.active && tap.card === 'echo') tapAbort(); return; }
+        withAudio(echoTapBackNow);
+    }
+
+    function echoTapBackNow() {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        resumeAudio();
+        stopAllPlayback();
+        stopRunAudio();
+        runGain = newRunGain();
+        if (!echo.pat.length) echoMakePattern();
+        echo.running = true; echo.mode = 'tap';
+        echo.timers = [];
+        const bpm = echo.bpm, beatDur = 60 / bpm, stepDur = beatDur / 4;
+        const totalSteps = echo.pat.length, bars = Math.round(totalSteps / 16);
+        const countInSteps = 16;
+        const t0 = audioCtx.currentTime + 0.2;
+
+        tap.active = true; tap.card = 'echo';
+        tap.expected = []; tap.taps = []; tap.timers = [];
+        tapPadEl('echo').classList.add('on');
+        tapResultEl('echo').innerText = STRINGS[lang].echoListen.replace('{n}', bars);
+        echoAfterShow(false);
+        tapSetLabels();
+        echoDraw(-1, true);
+
+        for (let s = 0; s < countInSteps; s++) {
+            const when = t0 + s * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'lowClick', when, (s === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+        }
+        const tapStart = countInSteps;
+        for (let s = 0; s < totalSteps; s++) {
+            const when = t0 + (tapStart + s) * stepDur;
+            if (s % 4 === 0) createClick(audioCtx, 'highClick', when, (s === 0) ? 0.4 : 0.26, (runGain || audioCtx.destination));
+            if (echo.pat[s]) tap.expected.push(when);
+            echo.timers.push(setTimeout(() => echoHighlight(s, true), Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        const eCells = [], eWant = [];
+        for (let s = 0; s < totalSteps; s++) {
+            eCells.push(t0 + (tapStart + s) * stepDur);
+            eWant.push(echo.pat[s] ? 1 : 0);
+        }
+        setRunMeta(eCells, eWant, 16, 'cmpBar', null, true);
+        const endAt = t0 + (tapStart + totalSteps) * stepDur;
+        tap.endAt = endAt;
+        echo.timers.push(setTimeout(echoRoundEnd, Math.max(0, (endAt - audioCtx.currentTime) * 1000) + 200));
+    }
+
+    // 下一題: a new pattern at the current level, played straight away so he can hear it.
+    function echoNext() {
+        if (tap.active && tap.card === 'echo') tapAbort();
+        echoStop();
+        if (echo.nextLevel) {
+            echo.level = echo.nextLevel;
+            echo.nextLevel = null;
+            const sel = document.getElementById('echoLevel');
+            if (sel) sel.value = String(echo.level);
+        }
+        echoMakePattern();
+        echoAfterShow(false);
+        echoPlayPattern();
+    }
+
+    function echoRoundEnd() {
+        if (!echo.running) return;
+        const t = STRINGS[lang];
+        const now = audioCtx.currentTime;
+        const finished = !tap.endAt || now >= tap.endAt - 0.08;
+        const r = matchAndScore(tap.taps, finished ? Infinity : now + 0.05);
+        echoStop();
+        tap.active = false;
+        tapPadEl('echo').classList.remove('on');
+        tapSetLabels();
+        if (!tap.taps.length) { tapResultEl('echo').innerText = t.tapNoTaps; echoAfterShow(true); return; }
+        if (r.acc >= 70 && echo.level < echo.maxLevel) {
+            const next = echo.level + 1;
+            echo.nextLevel = next;               // the level moves on when he presses 下一題
+            tapResultEl('echo').innerHTML = resultHTML([
+                t.echoRound.replace('{n}', echo.level) + ' ' + r.acc + '%',
+                t.echoNext.replace('{name}', STRINGS[lang].echoLevels[next - 1] || '')
+            ]) + compareBlock(r, tapResultEl('echo').clientWidth);
+            echoAfterShow(true);
+            return;
+        }
+        tapResultEl('echo').innerHTML = (r.acc >= 70)
+            ? resultHTML([t.echoCleared.replace('{n}', echo.maxLevel), t.tapAccuracy + ' ' + r.acc + '%']) + compareBlock(r, tapResultEl('echo').clientWidth)
+            : resultHTML([t.echoFail.replace('{n}', echo.level), t.tapAccuracy + ' ' + r.acc + '%', t.tapAvg + ' ' + r.avg + ' ms']) + compareBlock(r, tapResultEl('echo').clientWidth);
+        echoAfterShow(true);
+    }
+
+
+    // ---------- 拍手輸入（麥克風，不用雲端） ----------
+    // Onsets are found in an AudioWorklet, block by block, so the tap time is the sample where the clap started
+    // rather than "the next animation frame after I noticed it".
+    const CLAP_WORKLET = `
+class ClapDetector extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.floor = 0.005;
+    this.last = -10;
+    this.prev = 0;
+  }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    let sum = 0, sumDiff = 0, first = -1;
+    for (let i = 0; i < ch.length; i++) {
+      const x = ch[i];
+      const d = x - this.prev;
+      this.prev = x;
+      sum += x * x;
+      sumDiff += d * d;
+      if (first < 0 && Math.abs(x) > 0.04) first = i;
+    }
+    const n = ch.length;
+    const rms = Math.sqrt(sum / n);
+    const diffRms = Math.sqrt(sumDiff / n);
+    this.floor = this.floor * 0.995 + rms * 0.005;
+    if (rms > Math.max(0.012, this.floor * 3) && (currentTime - this.last) > 0.1) {
+      this.last = currentTime;
+      const idx = first >= 0 ? first : 0;
+      this.port.postMessage({ t: currentTime + idx / sampleRate, rms: rms, hf: diffRms / Math.max(0.001, rms) });
+    }
+    return true;
+  }
+}
+registerProcessor('clap-detector', ClapDetector);
+`;
+    const clap = { on: false, stream: null, analyser: null, raf: null, node: null, last: 0, floor: 0.008, moduleLoaded: false, mode: 'worklet', debug: [] };
+
+    function clapWorkletUrl() {
+        if (!clap.url) clap.url = URL.createObjectURL(new Blob([CLAP_WORKLET], { type: 'application/javascript' }));
+        return clap.url;
+    }
+
+    async function clapAttach(stream) {
+        clap.stream = stream;
+        if (clap.mode === 'worklet' && audioCtx.audioWorklet) {
+            if (!clap.moduleLoaded) {
+                await audioCtx.audioWorklet.addModule(clapWorkletUrl());
+                clap.moduleLoaded = true;
+            }
+            const src = audioCtx.createMediaStreamSource(stream);
+            const node = new AudioWorkletNode(audioCtx, 'clap-detector');
+            node.port.onmessage = ev => {
+                const d = ev.data;
+                clap.debug.push({ t: d.t, hf: d.hf, rms: d.rms });
+                if (clap.debug.length > 200) clap.debug.shift();
+                if (d.hf < 0.30) return;                       // the page's own clicks are near-pure tones
+                if (audioCtx.currentTime - clap.last < 0.09) return;
+                clap.last = audioCtx.currentTime;
+                tapHit(null, d.t);
+            };
+            const sink = audioCtx.createGain();
+            sink.gain.value = 0;
+            src.connect(node);
+            node.connect(sink);
+            sink.connect(audioCtx.destination);
+            clap.node = node;
+            return;
+        }
+        // fallback: look at the analyser once per animation frame
+        const src = audioCtx.createMediaStreamSource(stream);
+        const an = audioCtx.createAnalyser();
+        an.fftSize = 1024;
+        an.smoothingTimeConstant = 0.2;
+        src.connect(an);
+        clap.analyser = an;
+        clapLoop();
+    }
+
+    function micBtns() { return Array.from(document.querySelectorAll('button[data-mic]')); }
+    function micSync() {
+        const t = STRINGS[lang];
+        micBtns().forEach(b => { b.classList.toggle('on', clap.on); b.innerText = clap.on ? t.micOn : t.micOff; });
+        document.querySelectorAll('.mic-row .mic-level').forEach(el => el.classList.toggle('on', clap.on));
+        document.querySelectorAll('.mic-row .mic-note').forEach(n => {
+            n.innerText = t.micHint;
+            n.style.display = clap.on ? 'block' : 'none';
+        });
+    }
+
+    async function clapToggle() {
+        if (clap.on) { clapStop(); return; }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+            });
+            resumeAudio();
+            await clapAttach(stream);
+            clap.on = true;
+            micSync();
+        } catch (e) {
+            micBtns().forEach(b => b.innerText = STRINGS[lang].micDenied);
+        }
+    }
+
+    function clapStop() {
+        if (clap.raf) cancelAnimationFrame(clap.raf);
+        if (clap.node) { try { clap.node.disconnect(); } catch (e) {} clap.node = null; }
+        if (clap.stream) clap.stream.getTracks().forEach(t => t.stop());
+        clap.on = false; clap.stream = null; clap.analyser = null;
+        micSync();
+    }
+
+    function clapLoop() {
+        if (!clap.analyser) return;
+        const an = clap.analyser;
+        const time = new Float32Array(an.fftSize);
+        const freq = new Uint8Array(an.frequencyBinCount);
+        an.getFloatTimeDomainData(time);
+        let sum = 0;
+        for (let i = 0; i < time.length; i++) sum += time[i] * time[i];
+        const rms = Math.sqrt(sum / time.length);
+        const barW = Math.min(100, Math.round(rms * 400)) + '%';
+        document.querySelectorAll('.mic-row .mic-level i').forEach(bar => { bar.style.width = barW; });
+        const now = audioCtx.currentTime;
+        if (rms > Math.max(0.02, clap.floor * 4) && now - clap.last > 0.12) {
+            an.getByteFrequencyData(freq);
+            const binHz = audioCtx.sampleRate / 2 / freq.length;
+            const peak = (lo, hi) => { let b = 0; for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) b = Math.max(b, freq[i]); return b; };
+            const band = (lo, hi) => { let t = 0, n = 0; for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) { t += freq[i]; n++; } return n ? t / n : 0; };
+            const lowMax = peak(300, 1500), high = band(2000, 8000);
+            if (high > 40 && high / Math.max(1, lowMax) > 0.45) {
+                clap.last = now;
+                clap.debug.push({ t: now, hf: high / Math.max(1, lowMax), rms });
+                tapHit();
+            }
+        }
+        clap.floor = clap.floor * 0.98 + rms * 0.02;
+        clap.raf = requestAnimationFrame(clapLoop);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('eucKMinus').onclick = () => eucSetSize(-1, 0);
+        document.getElementById('eucKPlus').onclick = () => eucSetSize(1, 0);
+        document.getElementById('eucNMinus').onclick = () => eucSetSize(0, -1);
+        document.getElementById('eucNPlus').onclick = () => eucSetSize(0, 1);
+        document.getElementById('eucBMinus').onclick = () => eucSetBpm(-2);
+        document.getElementById('eucBPlus').onclick = () => eucSetBpm(2);
+        document.getElementById('beatBMinus').onclick = () => beatSetBpm(-2);
+        document.getElementById('beatBPlus').onclick = () => beatSetBpm(2);
+        document.getElementById('vanishBMinus').onclick = () => vanishSetBpm(-2);
+        document.getElementById('vanishBPlus').onclick = () => vanishSetBpm(2);
+        document.getElementById('echoBMinus').onclick = () => echoSetBpm(-2);
+        document.getElementById('echoBPlus').onclick = () => echoSetBpm(2);
+        echoLevelFill();
+        beatShowPreview();
+        echoMakePattern();
+        refreshSettings();
+        document.addEventListener('keydown', ev => {
+            if (!tap.active) return;
+            if (ev.code === 'Space' || ev.key === ' ') { ev.preventDefault(); if (ev.repeat) return; tapHit(); }
+        });
+        beatShowPreview();
+    });
 
     document.addEventListener('DOMContentLoaded', () => { initGrid(latinStyles.son32); applyLang(); });
 </script>
