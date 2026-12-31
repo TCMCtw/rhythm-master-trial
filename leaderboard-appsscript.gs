@@ -158,3 +158,25 @@ function topRows_(game) {
              plays: Number(r[5]) || 0, updated: r[8] ? new Date(r[8]).toISOString() : '' };
   });
 }
+
+/**
+ * 一次性設定：分享試算表（ylchu@tcmc.org.tw 檢視＋知道連結者可檢視）、清空測試資料、印出網址。
+ * 在編輯器選 setup 按「執行」，到「執行項目」看記錄裡的 SHEET_URL。
+ */
+function setup() {
+  var ss = ss_();
+  var id = ss.getId();
+  var url = ss.getUrl();
+  var shared = [];
+  try { ss.addViewer('ylchu@tcmc.org.tw'); shared.push('viewer:ylchu'); } catch (e) { shared.push('viewer-fail:' + e); }
+  try {
+    DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    shared.push('anyone-with-link:view');
+  } catch (e) { shared.push('link-fail:' + e); }
+  var sh = sheet_();
+  var last = sh.getLastRow();
+  if (last > 1) { sh.deleteRows(2, last - 1); shared.push('cleared:' + (last - 1)); }
+  Logger.log('SHEET_URL=' + url);
+  Logger.log('SHARE=' + shared.join(' | '));
+  return url;
+}
