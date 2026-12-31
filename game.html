@@ -158,7 +158,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.20 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.21 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -577,9 +577,14 @@
     function showFinale(quiet) {
         G.stars = G.stars || loadStars();
         var total = G.stars.reduce(function (a, b) { return a + b; }, 0);
-        document.getElementById('finaleTotal').textContent = '★ ' + total + ' / ' + (STYLES.length * 3);
         var perfect = G.stars.filter(function (v) { return v === 3; }).length;
-        document.getElementById('finaleLine').textContent = '12 個風格都過了，總共 ' + total + ' 顆星，其中 ' + perfect + ' 關拿到三顆星。';
+        var done = allCleared();
+        document.getElementById('finaleTitle').textContent = done ? '🏆 12 關全部過關！' : '🏆 我的成績';
+        document.getElementById('finaleTotal').textContent = '★ ' + total + ' / ' + (STYLES.length * 3);
+        var missing = G.stars.filter(function (v) { return !v; }).length;
+        document.getElementById('finaleLine').textContent = done
+            ? ('12 個風格都過了，總共 ' + total + ' 顆星，其中 ' + perfect + ' 關拿到三顆星。')
+            : ('目前 ' + total + ' 顆星，還有 ' + missing + ' 關沒有星星（其中 ' + perfect + ' 關是三顆星）。');
         var box = document.getElementById('finaleLevels');
         box.innerHTML = '';
         STYLES.forEach(function (st, i) {
@@ -907,7 +912,11 @@
 
     function syncFinaleButton() {
         var b = document.getElementById('btnFinaleOpen');
-        if (b) b.style.display = allCleared() ? 'inline-block' : 'none';
+        if (!b) return;
+        // 全部過關，或至少打到最後一關（舊版打過的人沒有星星紀錄）就給入口
+        var open = allCleared() || (G.unlocked >= STYLES.length);
+        b.style.display = open ? 'inline-block' : 'none';
+        b.textContent = allCleared() ? '🏆 總成績 / 名人榜' : '🏆 我的成績 / 名人榜';
     }
 
     function pickLevel(n) {
