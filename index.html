@@ -439,7 +439,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.28 測試版',
+            txtVersion: 'v1.29 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -456,7 +456,8 @@
             tapPadSub: '電腦可按空白鍵',
             tapPadFine: '按空白鍵打',
             tapPadFineSub: '也可以點這裡',
-            tapReady: '預備 {n} 拍，然後跟著節拍打',
+            tapReady: '預備 4 拍，然後跟著節拍打',
+            beatReady: '預備 {n} 下，然後跟著節拍打',
             tapAccuracy: '準確度',
             tapAvg: '平均誤差',
             tapMiss: '沒打到',
@@ -546,7 +547,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.28 test build',
+            txtVersion: 'v1.29 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -563,7 +564,8 @@
             tapPadSub: 'on a computer, press the space bar',
             tapPadFine: 'Press the space bar',
             tapPadFineSub: 'or tap here',
-            tapReady: '{n} beats to get ready, then tap with the beat',
+            tapReady: 'Four beats to get ready, then tap with the beat',
+            beatReady: '{n} taps to get ready, then play along',
             tapAccuracy: 'Accuracy',
             tapAvg: 'average error',
             tapMiss: 'missed',
@@ -1074,8 +1076,11 @@
         withAudio(function () { tapStartNow(card); });
     }
 
-    function readyText(beats) {
-        return STRINGS[lang].tapReady.replace('{n}', beats);
+    function readyText() {
+        return STRINGS[lang].tapReady;
+    }
+    function beatReadyText(n) {
+        return STRINGS[lang].beatReady.replace('{n}', n);
     }
 
     function tapStartNow(card) {
@@ -1089,7 +1094,7 @@
         tapResultEl(card).innerText = '';
         tapPadEl(card).classList.add('on');
         const t = STRINGS[lang];
-        tapResultEl(card).innerText = readyText(4);
+        tapResultEl(card).innerText = readyText();
         tapSetLabels();
 
         const bpm = tapBpmOf(card), stepDur = 60 / bpm / 4;
@@ -1625,9 +1630,10 @@
         runGain = newRunGain();
         const sub = beat.sub, bpm = beat.bpm;
         const beatDur = 60 / bpm, cellDur = beatDur / sub;
-        // 預備拍數跟著每拍格數（3 格 3 下、4 格 4 下、6 格 6 下），每下間隔＝題目的一拍
-        // （Ray 2027-01-01：預備拍要跟播放的速度一樣，6 拍就 6 下）
+        // 預備拍：每拍幾格就預備幾下，一下＝一格，速率跟等一下要打的音符一樣（BPM×格數）
+        // （Ray 2027-01-01：預備拍要跟要打的速度一樣；6 格就是 1 拍內 6 下）
         const countIn = sub;
+        const leadIn = countIn * cellDur;      // 預備拍總長＝一拍
         if (!beat.patterns.length || beat.seqSub !== sub) {
             beat.patterns = [];
             for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
@@ -1640,7 +1646,7 @@
         if (scored) {
             const mCells = [], mWant = [];
             for (let b = 0; b < BEAT_COUNT; b++) for (let c = 0; c < sub; c++) {
-                mCells.push(t0 + (countIn + b) * beatDur + c * cellDur);
+                mCells.push(t0 + leadIn + b * beatDur + c * cellDur);
                 mWant.push((beat.patterns[b] && beat.patterns[b][c]) ? 1 : 0);
             }
             setRunMeta(mCells, mWant, sub, 'cmpBar', null, true);
@@ -1650,31 +1656,33 @@
             tap.active = true; tap.card = 'beat';
             tap.expected = []; tap.taps = []; tap.timers = [];
             tapPadEl('beat').classList.add('on');
-            tapResultEl('beat').innerText = readyText(sub);
+            tapResultEl('beat').innerText = beatReadyText(sub);
         }
         tapSetLabels();
 
-        for (let b = 0; b < countIn + BEAT_COUNT; b++) {
-            const bt = t0 + b * beatDur;
-            if (b < countIn) createClick(audioCtx, 'lowClick', bt, (b === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
-            else createClick(audioCtx, 'highClick', bt, (b === countIn) ? 0.5 : 0.3, (runGain || audioCtx.destination));
-            const pi = b - countIn;
-            if (pi < 0) continue;
-            const pat = beat.patterns[pi];
-            beat.timers.push(setTimeout(() => { beatDraw(pat, -1); beatListRender(beat.patterns, pi); }, Math.max(0, (bt - audioCtx.currentTime) * 1000)));
+        // 預備拍：每格一下，全部落在一拍之內
+        for (let i = 0; i < countIn; i++) {
+            createClick(audioCtx, 'lowClick', t0 + i * cellDur, (i === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
+        }
+        // 題目：8 拍，每拍一個新節奏
+        for (let b = 0; b < BEAT_COUNT; b++) {
+            const bt = t0 + leadIn + b * beatDur;
+            createClick(audioCtx, 'highClick', bt, (b === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
+            const pat = beat.patterns[b];
+            beat.timers.push(setTimeout(() => { beatDraw(pat, -1); beatListRender(beat.patterns, b); }, Math.max(0, (bt - audioCtx.currentTime) * 1000)));
             for (let c = 0; c < sub; c++) {
                 const when = bt + c * cellDur;
                 if (pat[c]) {
                     if (scored) tap.expected.push(when);
                     else createClick(audioCtx, document.getElementById('strongSound').value, when, parseFloat(document.getElementById('strongVol').value), (runGain || audioCtx.destination));
                 }
-                if (b >= countIn) beat.timers.push(setTimeout(() => {
+                beat.timers.push(setTimeout(() => {
                     document.querySelectorAll('#beatGrid .cell').forEach(el => el.classList.remove('active-step'));
                     const el = document.getElementById('beatc' + c); if (el) el.classList.add('active-step');
                 }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
             }
         }
-        const endAt = t0 + (countIn + BEAT_COUNT) * beatDur;
+        const endAt = t0 + leadIn + BEAT_COUNT * beatDur;
         if (scored) tap.endAt = endAt;
         beat.timers.push(setTimeout(() => {
             if (scored) tapFinish(); else beatStop();
