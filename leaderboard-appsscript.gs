@@ -227,10 +227,7 @@ function setup() {
   var url = ss.getUrl();
   var shared = [];
   try { ss.addViewer('ylchu@tcmc.org.tw'); shared.push('viewer:ylchu'); } catch (e) { shared.push('viewer-fail:' + e); }
-  try {
-    DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    shared.push('anyone-with-link:view');
-  } catch (e) { shared.push('link-fail:' + e); }
+  // 不開「知道連結者可檢視」：表裡有 history 分頁，公開連結會把每個人的紀錄攤開
   var sh = sheet_();
   var last = sh.getLastRow();
   if (last > 1) { sh.deleteRows(2, last - 1); shared.push('cleared:' + (last - 1)); }
