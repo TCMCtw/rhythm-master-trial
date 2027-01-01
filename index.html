@@ -292,7 +292,7 @@
         </div>
         <div>
             <label id="beatBpmLbl">BPM 速度</label>
-            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">80</span><button id="beatBPlus" type="button">+</button></div>
+            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">90</span><button id="beatBPlus" type="button">+</button></div>
         </div>
     </div>
 
@@ -441,7 +441,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.34 測試版',
+            txtVersion: 'v1.35 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -551,7 +551,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.34 test build',
+            txtVersion: 'v1.35 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1504,7 +1504,7 @@
 
 
     // ---------- 一拍節奏變化（第三張卡） ----------
-    const beat = { sub: 4, bpm: 80, playing: false, patterns: [], preview: null, timers: [] };
+    const beat = { sub: 4, bpm: 90, playing: false, patterns: [], preview: null, timers: [] };
     const BEAT_COUNT = 8;
 
     function beatPool(sub) {
