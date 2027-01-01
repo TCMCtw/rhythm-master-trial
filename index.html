@@ -383,6 +383,7 @@
     <p id="tapResultEcho" class="tap-result"></p>
     <div id="echoAfter" class="play-row" style="display: none; grid-template-columns: 1fr;">
         <button id="echoNext" class="btn-play" type="button" onclick="echoNext()">下一題</button>
+        <button id="echoNextLevel" class="btn alt" type="button" style="display:none" onclick="echoGoNextLevel()">下一關</button>
         <button id="echoRestart" class="btn alt" type="button" style="display:none" onclick="echoRestartFromOne()">再玩一次（從第 1 關）</button>
     </div>
     <p id="echoHint" class="euc-hint">先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。</p>
@@ -440,7 +441,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.32 測試版',
+            txtVersion: 'v1.33 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -515,6 +516,7 @@
             echoRetryBtn: '重打（同一題）',
             echoNextBtn: '下一題',
             echoRestartBtn: '再玩一次（從第 1 關）',
+            echoNextLevelBtn: '下一關',
             echoHeard: '聽完了，按「打回去」換你打',
             echoListen: '預備 4 下，換你打（{n} 小節）',
             echoYourTurn: '換你打（{n} 小節）',
@@ -549,7 +551,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.32 test build',
+            txtVersion: 'v1.33 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -624,6 +626,7 @@
             echoRetryBtn: 'Retry (same)',
             echoNextBtn: 'New pattern',
             echoRestartBtn: 'Play again (from level 1)',
+            echoNextLevelBtn: 'Next level',
             echoHeard: 'Heard it - press Tap it back when ready',
             echoListen: 'Four count-in beats, then your turn ({n} bar(s))',
             echoYourTurn: 'Your turn ({n} bar(s))',
@@ -709,6 +712,7 @@
         document.getElementById('echoPlay').innerText = t.echoPlayBtn;
         document.getElementById('echoNext').innerText = t.echoNextBtn;
         document.getElementById('echoRestart').innerText = t.echoRestartBtn;
+        document.getElementById('echoNextLevel').innerText = t.echoNextLevelBtn;
         document.getElementById('beatNextBtn').innerText = t.echoNextBtn;
         echoLevelFill();
         micSync();
@@ -1855,12 +1859,14 @@
     }
 
     // 第 5 關（最後一關）打完可以一直練，另外給一顆「再玩一次（從第 1 關）」
-    function echoRestartVisible(on) {
+    function echoRestartVisible(atLast) {
         const b = document.getElementById('echoRestart');
+        const n = document.getElementById('echoNextLevel');
         const row = document.getElementById('echoAfter');
         if (!b || !row) return;
-        b.style.display = on ? 'block' : 'none';
-        row.style.gridTemplateColumns = on ? '1fr 1fr' : '1fr';
+        b.style.display = atLast ? 'block' : 'none';
+        if (n) n.style.display = atLast ? 'none' : 'block';
+        row.style.gridTemplateColumns = '1fr 1fr';
     }
 
     function echoRestartFromOne() {
@@ -2012,16 +2018,25 @@
     }
 
     // 下一題: a new pattern at the current level, played straight away so he can hear it.
+    // 下一題：同一關再抽一題（可以一直練同一關）
     function echoNext() {
         if (tap.active && tap.card === 'echo') tapAbort();
         echoStop();
         echoRestartVisible(false);
-        if (echo.nextLevel) {
-            echo.level = echo.nextLevel;
-            echo.nextLevel = null;
-            const sel = document.getElementById('echoLevel');
-            if (sel) sel.value = String(echo.level);
-        }
+        echoMakePattern();
+        echoAfterShow(false);
+        echoPlayPattern();
+    }
+
+    // 下一關：進到下一關，也是隨機新題
+    function echoGoNextLevel() {
+        if (tap.active && tap.card === 'echo') tapAbort();
+        echoStop();
+        echoRestartVisible(false);
+        echo.level = Math.min(echo.maxLevel, echo.level + 1);
+        echo.nextLevel = null;
+        const sel = document.getElementById('echoLevel');
+        if (sel) sel.value = String(echo.level);
         echoMakePattern();
         echoAfterShow(false);
         echoPlayPattern();
