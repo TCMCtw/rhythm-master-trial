@@ -321,8 +321,7 @@
     </div>
     <button id="tapPadBeat" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultBeat" class="tap-result"></p>
-    <div id="beatAfter" class="play-row" style="display: none;">
-        <button id="beatRetry" class="btn-play" type="button" onclick="beatRun(true)">重打（同一題）</button>
+    <div id="beatAfter" class="play-row" style="display: none; grid-template-columns: 1fr;">
         <button id="beatNextBtn" class="btn-play" type="button" onclick="beatNextPlay()">下一題</button>
     </div>
     <p id="beatHint" class="euc-hint">每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。</p>
@@ -382,8 +381,7 @@
     </div>
     <button id="tapPadEcho" class="tap-pad" type="button" onpointerdown="tapHit(event)">換你打（點這裡）</button>
     <p id="tapResultEcho" class="tap-result"></p>
-    <div id="echoAfter" class="play-row" style="display: none;">
-        <button id="echoRetry" class="btn-play" type="button" onclick="echoTapBack()">重打（同一題）</button>
+    <div id="echoAfter" class="play-row" style="display: none; grid-template-columns: 1fr;">
         <button id="echoNext" class="btn-play" type="button" onclick="echoNext()">下一題</button>
     </div>
     <p id="echoHint" class="euc-hint">先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。</p>
@@ -441,7 +439,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.25 測試版',
+            txtVersion: 'v1.26 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -453,6 +451,7 @@
             eucHint: '4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。',
             tapBtn: '🎯 自己打（評分）',
             tapStop: '■ 停止評分',
+            tapRetry: '重打（同一題）',
             tapPad: '跟著打（點這裡）',
             tapPadSub: '電腦可按空白鍵',
             tapPadFine: '按空白鍵打',
@@ -547,7 +546,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.25 test build',
+            txtVersion: 'v1.26 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -559,6 +558,7 @@
             eucHint: '4 steps = 1 beat; hits use the accent sound above; each cycle starts on the first cell.',
             tapBtn: '🎯 Tap it yourself',
             tapStop: '■ Stop scoring',
+            tapRetry: 'Retry (same)',
             tapPad: 'Tap here',
             tapPadSub: 'on a computer, press the space bar',
             tapPadFine: 'Press the space bar',
@@ -702,9 +702,7 @@
         document.getElementById('echoHint').innerText = t.echoHint;
         document.getElementById('echoLevelLbl').innerText = t.echoLevelLbl;
         document.getElementById('echoPlay').innerText = t.echoPlayBtn;
-        document.getElementById('echoRetry').innerText = t.echoRetryBtn;
         document.getElementById('echoNext').innerText = t.echoNextBtn;
-        document.getElementById('beatRetry').innerText = t.echoRetryBtn;
         document.getElementById('beatNextBtn').innerText = t.echoNextBtn;
         echoLevelFill();
         micSync();
@@ -1017,7 +1015,7 @@
 
 
     // ---------- 自己打 + 評分（兩張卡共用） ----------
-    const tap = { active: false, card: null, expected: [], taps: [], timers: [], endAt: 0 };
+    const tap = { active: false, card: null, expected: [], taps: [], timers: [], endAt: 0, done: {} };
 
     function tapPatternOf(card) {
         if (card === 'main') {
@@ -1057,7 +1055,8 @@
         const idle = { main: t.tapBtn, euc: t.tapBtn, beat: t.beatTapBtn, vanish: t.vanishStart, echo: t.echoTapBtnLbl };
         const stop = { main: t.tapStop, euc: t.tapStop, beat: t.tapStop, vanish: t.vanishStop, echo: t.vanishStop };
         Object.keys(TAP_IDS).forEach(card => {
-            tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : idle[card];
+            const settled = !(tap.active && tap.card === card) && tap.done[card];
+            tapBtnEl(card).innerText = (tap.active && tap.card === card) ? stop[card] : (settled ? t.tapRetry : idle[card]);
             const fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
             tapPadEl(card).innerHTML = fine
                 ? '<span class="pad-main">' + t.tapPadFine + '</span><span class="pad-sub">' + t.tapPadFineSub + '</span>'
@@ -1082,7 +1081,7 @@
         stopRunAudio();
         runGain = newRunGain();
         tap.expected = []; tap.taps = []; tap.timers = [];
-        tap.active = true; tap.card = card;
+        tap.active = true; tap.card = card; tap.done[card] = false;
         tapResultEl(card).innerText = '';
         tapPadEl(card).classList.add('on');
         const t = STRINGS[lang];
@@ -1411,6 +1410,8 @@
         tapSetLabels();
         const t = STRINGS[lang];
         if (!tap.taps.length) {
+            tap.done[card] = true;
+            tapSetLabels();
             tapResultEl(card).innerText = t.tapNoTaps;
             if (card === 'beat') beatAfterShow(true);
             return;
@@ -1418,6 +1419,8 @@
         const now = audioCtx.currentTime;
         const finished = !tap.endAt || now >= tap.endAt - 0.08;
         const r = matchAndScore(tap.taps, finished ? Infinity : now + 0.05);
+        tap.done[card] = true;
+        tapSetLabels();
         if (card === 'beat') { beatStop(); beatAfterShow(true); }
         if (card === 'vanish') {
             vanishStop();
@@ -1919,7 +1922,7 @@
         const countInSteps = 16;
         const t0 = audioCtx.currentTime + 0.2;
 
-        tap.active = true; tap.card = 'echo';
+        tap.active = true; tap.card = 'echo'; tap.done['echo'] = false;
         tap.expected = []; tap.taps = []; tap.timers = [];
         tapPadEl('echo').classList.add('on');
         tapResultEl('echo').innerText = STRINGS[lang].echoListen.replace('{n}', bars);
@@ -1972,6 +1975,7 @@
         const r = matchAndScore(tap.taps, finished ? Infinity : now + 0.05);
         echoStop();
         tap.active = false;
+        tap.done['echo'] = true;
         tapPadEl('echo').classList.remove('on');
         tapSetLabels();
         if (!tap.taps.length) { tapResultEl('echo').innerText = t.tapNoTaps; echoAfterShow(true); return; }
