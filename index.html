@@ -34,8 +34,8 @@
         .euc-hint { font-size: 11px; color: #8FA3A0; margin: 6px 0 0 0; line-height: 1.6; }
         .play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
         .btn-tap { background: #8e44ad; color: #fff; height: 45px; font-size: 13px; margin-top: 8px; }
-        .tap-pad { display: none; background: #34495e; color: #fff; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #7f8c8d; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-        .tap-pad.on { display: block; }
+        .tap-pad { display: block; background: #2b3a4a; color: #9fb3c0; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #46586a; opacity: 0.6; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: opacity 0.15s, background 0.15s, border-color 0.15s; }
+        .tap-pad.on { background: #34495e; color: #fff; border-color: #7f8c8d; opacity: 1; }
         .tap-pad .pad-sub { display: block; font-size: 12px; font-weight: normal; opacity: 0.75; margin-top: 4px; }
         .tap-pad.hit { background: #2ecc71; border-color: #2ecc71; }
         .tap-result .ri { white-space: nowrap; }
@@ -143,11 +143,11 @@
 <button id="btnLang" class="btn-lang" onclick="toggleLang()">EN</button>
 
 <div class="setbar">
-    <span class="setlbl">你的裝置</span>
+    <span class="setlbl" id="setDevLbl">你的裝置</span>
     <button class="setbtn" id="devPhone" type="button" onclick="setDevice('phone')">手機</button>
     <button class="setbtn" id="devMac" type="button" onclick="setDevice('mac')">Mac</button>
     <button class="setbtn" id="devWin" type="button" onclick="setDevice('win')">Windows</button>
-    <span class="setlbl">容許度</span>
+    <span class="setlbl" id="setTolLbl">容許度</span>
     <button class="setbtn" type="button" onclick="setTol(-10)">−</button>
     <span id="tolVal">60 ms</span>
     <button class="setbtn" type="button" onclick="setTol(10)">＋</button>
@@ -440,6 +440,9 @@
             lblStrong: '🟩 重音音色', lblWeak: '⬛ 輕音音色',
             strongOpts: ['鼓邊 (Rim)', '高音節拍'],
             weakOpts: ['腳踏鈸 (Hat)', '低音節拍', '靜音'],
+            setDevLbl: '你的裝置', setTolLbl: '容許度',
+            devPhone: '手機', devMac: 'Mac', devWin: 'Windows',
+            devNoteWin: 'Windows 的延遲還沒量過，先不扣（數字是原始時間）',
             lblBpm: 'BPM 速度', lblAccentCount: '重音數 (3-10)',
             accentUnit: ' 個',
             btnRandom: '🎲 隨機重音',
@@ -448,7 +451,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.43 測試版',
+            txtVersion: 'v1.44 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -553,6 +556,9 @@
             lblStrong: '🟩 Accent sound', lblWeak: '⬛ Weak-beat sound',
             strongOpts: ['Rimshot (Rim)', 'High click'],
             weakOpts: ['Hi-hat (Hat)', 'Low click', 'Silent'],
+            setDevLbl: 'Device', setTolLbl: 'Tolerance',
+            devPhone: 'Phone', devMac: 'Mac', devWin: 'Windows',
+            devNoteWin: 'Windows latency has not been measured yet, so nothing is subtracted (times are raw)',
             lblBpm: 'Tempo (BPM)', lblAccentCount: 'Accent count (3-10)',
             accentUnit: '',
             btnRandom: '🎲 Random accents',
@@ -561,7 +567,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.43 test build',
+            txtVersion: 'v1.44 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -673,6 +679,12 @@
         document.documentElement.lang = (lang === 'zh') ? 'zh-Hant' : 'en';
         document.title = t.docTitle;
         document.getElementById('appTitle').innerText = t.appTitle;
+        const sdl = document.getElementById('setDevLbl'); if (sdl) sdl.innerText = t.setDevLbl;
+        const stl = document.getElementById('setTolLbl'); if (stl) stl.innerText = t.setTolLbl;
+        [['devPhone', t.devPhone], ['devMac', t.devMac], ['devWin', t.devWin]].forEach(function (pair) {
+            const el = document.getElementById(pair[0]); if (el) el.innerText = pair[1];
+        });
+        refreshSettings();
         document.getElementById('lblStrong').innerText = t.lblStrong;
         document.getElementById('lblWeak').innerText = t.lblWeak;
         const ss = document.getElementById('strongSound');
@@ -1125,6 +1137,7 @@
         tap.active = true; tap.card = card; tap.done[card] = false;
         tapResultEl(card).innerText = '';
         tapPadEl(card).classList.add('on');
+        tapPadFocus(card);
         const t = STRINGS[lang];
         tapResultEl(card).innerText = readyText();
         tapSetLabels();
@@ -1163,6 +1176,15 @@
     }
 
     var lastTapAt = 0;
+
+    // 開始練習時把打擊區帶進畫面（手機上很容易落在畫面外，Ray 2027-01-01）；
+    // 「聽了打回去」用 nearest，免得把上面的原題格子捲掉
+    function tapPadFocus(card) {
+        const el = tapPadEl(card);
+        if (!el || !el.scrollIntoView) return;
+        try { el.scrollIntoView({ block: (card === 'echo') ? 'nearest' : 'center' }); }
+        catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    }
 
     function tapHit(ev, at) {
         if (ev && ev.preventDefault) ev.preventDefault();
@@ -1380,7 +1402,7 @@
         const tv = document.getElementById('tolVal');
         if (tv) tv.innerText = SETTINGS.tol + ' ms';
         const nt = document.getElementById('devNote');
-        if (nt) nt.innerText = SETTINGS.device === 'win' ? 'Windows 的延遲還沒量過，先不扣（數字是原始時間）' : '';
+        if (nt) nt.innerText = SETTINGS.device === 'win' ? (STRINGS[lang] || STRINGS.zh).devNoteWin : '';
     }
 
     function setDevice(d) {
@@ -1453,10 +1475,12 @@
         tapSetLabels();
         const t = STRINGS[lang];
         if (!tap.taps.length) {
+            // 一下都沒打到也要把這張卡收乾淨，否則「重打」第一次會被當成停止而沒反應
+            if (card === 'vanish') vanishStop();
+            if (card === 'beat') { beatStop(); beatAfterShow(true); }
             tap.done[card] = true;
             tapSetLabels();
             tapResultEl(card).innerText = t.tapNoTaps;
-            if (card === 'beat') beatAfterShow(true);
             return;
         }
         const now = audioCtx.currentTime;
@@ -1692,6 +1716,7 @@
             tap.active = true; tap.card = 'beat';
             tap.expected = []; tap.taps = []; tap.timers = [];
             tapPadEl('beat').classList.add('on');
+            tapPadFocus('beat');
             tapResultEl('beat').innerText = beatReadyText(sub);
         }
         tapSetLabels();
@@ -1786,6 +1811,7 @@
         vanish.running = true;
         vanish.timers = [];
         tapPadEl('vanish').classList.add('on');
+        tapPadFocus('vanish');
         tapResultEl('vanish').innerText = STRINGS[lang].vanishPh1;
         tapSetLabels();
 
@@ -2102,6 +2128,7 @@
         tap.active = true; tap.card = 'echo'; tap.done['echo'] = false;
         tap.expected = []; tap.taps = []; tap.timers = [];
         tapPadEl('echo').classList.add('on');
+        tapPadFocus('echo');
         tapResultEl('echo').innerText = STRINGS[lang].echoListen.replace('{n}', bars);
         echoAfterShow(false);
         tapSetLabels();
