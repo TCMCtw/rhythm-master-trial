@@ -218,7 +218,7 @@ function topRows_(game) {
 }
 
 /**
- * 一次性設定：分享試算表（ylchu@tcmc.org.tw 檢視＋知道連結者可檢視）、清空測試資料、印出網址。
+ * 一次性設定：試算表只分享給 ylchu@tcmc.org.tw 檢視（不開公開連結）、清空測試資料、印出網址。
  * 在編輯器選 setup 按「執行」，到「執行項目」看記錄裡的 SHEET_URL。
  */
 function setup() {
