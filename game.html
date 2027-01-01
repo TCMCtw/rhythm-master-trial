@@ -158,7 +158,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.24 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.25 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -633,7 +633,7 @@
     }
     function lbPayload() {
         return { game: LB_GAME, pid: G.pid, name: (G.name || '').slice(0, 12), stars: lbTotalStars(), score: lbScore(), plays: G.plays || 0,
-                 detail: G.stars.join(','), best: G.best.join(','), ver: 'v0.17' };
+                 detail: G.stars.join(','), best: G.best.join(','), ver: 'v0.25' };
     }
     function lbMsg(t, color) {
         var el = document.getElementById('lbMsg');
@@ -645,15 +645,15 @@
     }
     function lbCheck(name, done) {
         if (!LB_ENDPOINT) { done(false); return; }
-        var cbName = '__lbChk' + Math.floor(Math.random() * 1e6);
+        var url = LB_ENDPOINT + (LB_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=check&game=' + encodeURIComponent(LB_GAME) +
+                  '&name=' + encodeURIComponent(name) + '&pid=' + encodeURIComponent(G.pid) + '&t=' + Date.now();
         var fired = false;
-        window[cbName] = function (d) { if (fired) return; fired = true; done(!!(d && d.taken)); try { delete window[cbName]; } catch (e) {} };
-        var sc = document.createElement('script');
-        sc.src = LB_ENDPOINT + (LB_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=check&game=' + encodeURIComponent(LB_GAME) +
-                 '&name=' + encodeURIComponent(name) + '&pid=' + encodeURIComponent(G.pid) + '&callback=' + cbName + '&t=' + Date.now();
-        sc.onerror = function () { if (fired) return; fired = true; done(false); };
-        document.body.appendChild(sc);
-        setTimeout(function () { if (!fired) { fired = true; done(false); try { delete window[cbName]; } catch (e) {} } }, 8000);
+        var finish = function (taken) { if (fired) return; fired = true; done(!!taken); };
+        setTimeout(function () { finish(false); }, 8000);
+        fetch(url, { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { finish(d && d.taken); })
+            .catch(function () { finish(false); });
     }
     function lbSubmit() {
         var inp = document.getElementById('lbName');
@@ -678,22 +678,31 @@
     function lbPost() {
         var btn = document.getElementById('lbSubmit');
         var p = lbPayload();
-        fetch(LB_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
-            .catch(function () {})
-            .then(function () {
+        fetch(LB_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d && d.ok === false && d.error === 'name_taken') {
+                    btn.disabled = false; btn.textContent = '上榜';
+                    lbMsg('這個名字已經有人用了，換一個');
+                    return;
+                }
+                btn.textContent = '已上榜 ✓';
+                setTimeout(function () { btn.disabled = false; btn.textContent = '更新我的成績'; lbLoad(); }, 1800);
+            })
+            .catch(function () {
                 btn.textContent = '已上榜 ✓';
                 setTimeout(function () { btn.disabled = false; btn.textContent = '更新我的成績'; lbLoad(); }, 1800);
             });
     }
     function lbLoad() {
         if (!LB_ENDPOINT) return;
-        var cbName = '__lbCb' + Math.floor(Math.random() * 1e6);
-        window[cbName] = function (data) { lbRender(data); try { delete window[cbName]; } catch (e) {} };
-        var sc = document.createElement('script');
-        sc.src = LB_ENDPOINT + (LB_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=list&game=' + encodeURIComponent(LB_GAME) + '&callback=' + cbName + '&t=' + Date.now();
-        sc.onerror = function () { lbRender(null); };
-        document.body.appendChild(sc);
-        setTimeout(function () { if (window[cbName]) { lbRender(null); try { delete window[cbName]; } catch (e) {} } }, 8000);
+        var url = LB_ENDPOINT + (LB_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=list&game=' + encodeURIComponent(LB_GAME) + '&t=' + Date.now();
+        var done = false;
+        setTimeout(function () { if (!done) { done = true; lbRender(null); } }, 8000);
+        fetch(url, { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (done) return; done = true; lbRender(d); })
+            .catch(function () { if (done) return; done = true; lbRender(null); });
     }
     function lbRender(data) {
         var board = document.getElementById('lbBoard');
