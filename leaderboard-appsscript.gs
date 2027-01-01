@@ -234,6 +234,22 @@ function setup() {
   var hs = historySheet_();
   var hlast = hs.getLastRow();
   if (hlast > 1) { hs.deleteRows(2, hlast - 1); shared.push('cleared-history:' + (hlast - 1)); }
+
+  // 刪掉建立試算表時附的空白預設分頁，只留 leaderboard / history
+  var all = ss.getSheets();
+  for (var i = all.length - 1; i >= 0; i--) {
+    var nm = all[i].getName();
+    if (nm === SHEET_NAME || nm === HISTORY_NAME) continue;
+    if (all[i].getLastRow() === 0) { ss.deleteSheet(all[i]); shared.push('dropped:' + nm); }
+  }
+  // 標題列加粗、凍結，leaderboard 排第一個
+  var lb = sheet_();
+  lb.getRange(1, 1, 1, 10).setFontWeight('bold');
+  lb.setFrozenRows(1);
+  hs.getRange(1, 1, 1, 7).setFontWeight('bold');
+  hs.setFrozenRows(1);
+  ss.setActiveSheet(lb);
+  ss.moveActiveSheet(1);
   Logger.log('SHEET_URL=' + url);
   Logger.log('SHARE=' + shared.join(' | '));
   return url;
