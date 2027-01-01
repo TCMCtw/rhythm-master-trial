@@ -283,16 +283,16 @@
 
     <div class="controls" style="margin-top: 8px;">
         <div>
-            <label id="beatSubLbl">每拍幾格</label>
+            <label id="beatSubLbl">一小節幾拍</label>
             <select id="beatSub" onchange="beatSetSub()">
-                <option value="4">4 格 · 16 分</option>
-                <option value="3">3 格 · 三連音</option>
-                <option value="6">6 格 · 六連音</option>
+                <option value="4">4 格 · 4/4</option>
+                <option value="3">3 格 · 3/4</option>
+                <option value="6">6 格 · 6/4</option>
             </select>
         </div>
         <div>
             <label id="beatBpmLbl">BPM 速度</label>
-            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">60</span><button id="beatBPlus" type="button">+</button></div>
+            <div class="euc-stepper"><button id="beatBMinus" type="button">−</button><span class="val" id="beatBVal">80</span><button id="beatBPlus" type="button">+</button></div>
         </div>
     </div>
 
@@ -324,7 +324,7 @@
     <div id="beatAfter" class="play-row" style="display: none; grid-template-columns: 1fr;">
         <button id="beatNextBtn" class="btn-play" type="button" onclick="beatNextPlay()">下一題</button>
     </div>
-    <p id="beatHint" class="euc-hint">每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。</p>
+    <p id="beatHint" class="euc-hint">每小節換一個節奏，一次 8 小節；4 格＝4/4（15 種）、3 格＝3/4（7 種）、6 格＝6/4（63 種），一格一拍。先按播放聽一次，再按自己打。</p>
 </div>
 
 <div class="container" id="vanishCard">
@@ -439,7 +439,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.29 測試版',
+            txtVersion: 'v1.30 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -457,7 +457,7 @@
             tapPadFine: '按空白鍵打',
             tapPadFineSub: '也可以點這裡',
             tapReady: '預備 4 拍，然後跟著節拍打',
-            beatReady: '預備 {n} 下，然後跟著節拍打',
+            beatReady: '預備 {n} 拍，然後跟著節拍打',
             tapAccuracy: '準確度',
             tapAvg: '平均誤差',
             tapMiss: '沒打到',
@@ -473,8 +473,8 @@
             micDenied: '麥克風沒開起來，請允許麥克風權限。',
             micHint: '拍手會代替點擊；用耳機最準，喇叭放出來的聲音可能被當成拍手。',
             beatTitle: '一拍節奏變化',
-            beatSub: '每拍幾格',
-            beatSubOpts: ['4 格 · 16 分', '3 格 · 三連音', '6 格 · 六連音'],
+            beatSub: '一小節幾拍',
+            beatSubOpts: ['4 格 · 4/4', '3 格 · 3/4', '6 格 · 6/4'],
             beatBpm: 'BPM 速度',
             beatPlay: '▶ 播放',
             beatStop: '■ 停止',
@@ -482,7 +482,7 @@
             beatTapBtn: '🎯 自己打',
             beatNew: '換題',
 
-            beatHint: '每拍換一個節奏，一次 8 拍；4 格有 15 種、3 格有 7 種、6 格有 63 種。先按播放聽一次，再按自己打。',
+            beatHint: '每小節換一個節奏，一次 8 小節；4 格＝4/4（15 種）、3 格＝3/4（7 種）、6 格＝6/4（63 種），一格一拍。先按播放聽一次，再按自己打。',
             vanishTitle: '消失的節拍器',
             vanishBpm: 'BPM 速度',
             vanishStart: '▶ 開始（自己打）',
@@ -547,7 +547,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.29 test build',
+            txtVersion: 'v1.30 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -565,7 +565,7 @@
             tapPadFine: 'Press the space bar',
             tapPadFineSub: 'or tap here',
             tapReady: 'Four beats to get ready, then tap with the beat',
-            beatReady: '{n} taps to get ready, then play along',
+            beatReady: '{n} beats to get ready, then play along',
             tapAccuracy: 'Accuracy',
             tapAvg: 'average error',
             tapMiss: 'missed',
@@ -581,8 +581,8 @@
             micDenied: 'The microphone did not start. Please allow microphone access.',
             micHint: 'Claps replace taps; headphones give the cleanest result, speaker sound may be taken as a clap.',
             beatTitle: 'One-beat rhythm drills',
-            beatSub: 'Cells per beat',
-            beatSubOpts: ['4 cells · 16ths', '3 cells · triplets', '6 cells · sextuplets'],
+            beatSub: 'Beats per bar',
+            beatSubOpts: ['4 cells · 4/4', '3 cells · 3/4', '6 cells · 6/4'],
             beatBpm: 'Tempo (BPM)',
             beatPlay: '▶ Play',
             beatStop: '■ Stop',
@@ -590,7 +590,7 @@
             beatTapBtn: '🎯 Tap it',
             beatNew: 'New set',
 
-            beatHint: 'One new rhythm per beat, eight beats at a time; 15 patterns at 4 cells, 7 at 3 cells, 63 at 6 cells. Press play to hear it once, then tap it yourself.',
+            beatHint: 'One new rhythm per bar, eight bars at a time; 4 cells = 4/4 (15 patterns), 3 cells = 3/4 (7), 6 cells = 6/4 (63), one cell per beat. Press play to hear it once, then tap it yourself.',
             vanishTitle: 'Vanishing metronome',
             vanishBpm: 'Tempo (BPM)',
             vanishStart: '▶ Start (tap it yourself)',
@@ -1177,14 +1177,14 @@
             brief: {
                 main: '一小節切成 16 格，綠格是重音。按播放聽，或按「自己打」跟著打；12 種風格可以直接選。',
                 euc: '打點數和分格數丟給歐幾里得演算法，排出平均分散的節奏；常用例子可以直接套。',
-                beat: '每一拍換一個節奏，連續 8 拍；先按播放聽一次，再按自己打。',
+                beat: '每小節換一個節奏，連續 8 小節；先按播放聽一次，再按自己打。',
                 vanish: '節拍器會愈來愈小聲到完全不見，你要自己維持速度打完 24 下。',
                 echo: '先聽一小節，再把它打回去；一共 5 關，音符從四分到十六分。'
             },
             more: {
                 main: '<b>這是什麼</b><br>4/4 一小節切成 16 格，一格一個十六分音符。綠色＝重音（鼓邊），深色＝輕音（腳踏鼓）。<br><b>怎麼用</b><br>重音數 3–10 決定一小節幾個重音，按「隨機重音」重抽；「12 種風格選擇」會把 BPM、重音數和重音位置一次換成那個風格的典型節奏。<br><b>自己打（評分）</b><br>先預備 4 拍，接著連續 4 圈都由你打。打完給準確度、原題對照（上排原題、下排你打的）和點點圖（往上＝早、往下＝晚、中線＝剛好）。電腦按空白鍵，手機點下方敲擊區。<br><b>輸出</b><br>「生成無雜音 WAV／MP3」把目前的節奏存成音檔，可以拿去當伴奏。',
                 euc: '<b>這是什麼</b><br>把 N 個打點平均分在 M 格裡（歐幾里得演算法），排出來的節奏通常聽起來很順、很有世界音樂的味道。<br><b>例子</b><br>3 個打點、8 格＝1 0 0 1 0 0 1 0（tresillo，分組 3+3+2）。<br><b>怎麼用</b><br>改打點數／分格數／BPM 會即時重排；「常用例子」可以直接套經典節奏。每個組合的第一格一定有打點。<br><b>自己打（評分）</b><br>先預備 4 拍，再連續 4 圈都由你打；結果有準確度、原題對照和點點圖。',
-                beat: '<b>這是什麼</b><br>練「每一拍都是不同的節奏」還能穩住拍子：連續 8 拍，每拍一個新節奏。<br><b>怎麼用</b><br>每拍幾格可以選 4 格（十六分）、3 格（三連音）、6 格（六連音）。左邊列出這個格數所有可能的節奏（4 格 15 種、3 格 7 種、6 格 63 種），右邊「現在打」是這一題；按「換題」重抽。<br><b>自己打（評分）</b><br>先預備 4 拍，再一次 8 拍；結果會標出是第幾拍出錯，並給點點圖。',
+                beat: '<b>這是什麼</b><br>練「每小節都是不同的節奏」還能穩住拍子：連續 8 小節，每小節一個新節奏。<br><b>怎麼用</b><br>一小節幾拍可以選 4 拍（4/4）、3 拍（3/4）、6 拍（6/4），一格就是一拍。左邊列出這個拍數所有可能的節奏（4 拍 15 種、3 拍 7 種、6 拍 63 種），右邊「現在打」是這一題；按「換題」重抽。<br><b>自己打（評分）</b><br>先預備一小節（幾拍就幾下，速度就是頁面上的 BPM），再一次 8 小節；結果會標出是第幾小節出錯，並給點點圖。',
                 vanish: '<b>這是什麼</b><br>練「沒有節拍器也能穩住」：節拍器會愈來愈小聲，最後完全不見，你要自己把速度撐住。<br><b>怎麼打</b><br>預備 4 下（聲音不一樣）之後開始，每拍一下、一共 24 下（6 小節）。<br><b>看結果</b><br>分兩段：有節拍器時的平均偏差、消失之後的平均偏差。兩個差很多代表你原本是靠節拍器撐著；差很小代表你心裡有自己的拍子。<br><b>小提示</b><br>用耳機聽最準；如果有開拍手輸入，喇叭的聲音可能被當成拍手。',
                 echo: '<b>這是什麼</b><br>聽一小節、打回去，練「聽完馬上記住再打」的能力。<br><b>流程</b><br>按「播放（先聽）」：4 下預備拍之後播題目，可以多聽幾次。按「打回去（評分）」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示。<br><b>5 關</b><br>四分音符 1–2 小節、八分音符 1–2 小節、最後十六分音符 1 小節。過了自動換下一關；卡住可以按「重打同一題」。'
             }
@@ -1194,14 +1194,14 @@
             brief: {
                 main: '16 cells to a bar, green cells are the accents. Press play to listen, or press Tap it yourself and play along; the 12 styles can be picked directly.',
                 euc: 'Give the hit count and the step count to the Euclidean algorithm and it spreads the hits evenly; the common examples can be applied in one click.',
-                beat: 'One new rhythm per beat, eight beats in a row. Listen once with play, then tap it yourself.',
+                beat: 'One new rhythm per bar, eight bars in a row. Listen once with play, then tap it yourself.',
                 vanish: 'The metronome fades to nothing; keep the tempo yourself and play all 24 hits.',
                 echo: 'Listen to one bar, then play it back. Five levels, from quarter notes to sixteenths.'
             },
             more: {
                 main: '<b>What this is</b><br>A 4/4 bar cut into 16 cells, one sixteenth note each. Green = accent (rim), dark = light (hat).<br><b>How to use it</b><br>Accent count 3–10 sets how many accents a bar has; Random accent draws a new set; the 12-style menu sets BPM, accent count and accent positions to that style in one go.<br><b>Tap it yourself</b><br>Four beats of count-in, then four rounds that are all yours. You get accuracy, the pattern above and your taps below, and the timing chart (up = early, down = late, centre line = on the beat). Space bar on a computer, the pad on a phone.<br><b>Export</b><br>Clean WAV / MP3 saves the current pattern as an audio file you can practise with.',
                 euc: '<b>What this is</b><br>N hits spread over M steps by the Euclidean algorithm; the result usually sounds even and a little like world music.<br><b>Example</b><br>3 hits over 8 steps = 1 0 0 1 0 0 1 0 (tresillo, grouped 3+3+2).<br><b>How to use it</b><br>Change hits / steps / BPM and the pattern updates at once; the common examples apply a classic rhythm. The first step of every pattern is always a hit.<br><b>Tap it yourself</b><br>Four beats of count-in, then four rounds; you get accuracy, the pattern comparison and the timing chart.',
-                beat: '<b>What this is</b><br>Training a different rhythm on every beat while the pulse stays steady: eight beats, one new rhythm each.<br><b>How to use it</b><br>Cells per beat can be 4 (sixteenths), 3 (triplets) or 6 (sextuplets). The left list shows every possible rhythm for that grid (15 for 4 cells, 7 for 3, 63 for 6); the right side shows the one to play now. New pattern draws another.<br><b>Tap it yourself</b><br>Four beats of count-in, then eight beats; the result says which beat went wrong and shows the timing chart.',
+                beat: '<b>What this is</b><br>Training a different rhythm in every bar while the pulse stays steady: eight bars, one new rhythm each.<br><b>How to use it</b><br>Beats per bar can be 4 (4/4), 3 (3/4) or 6 (6/4), one cell per beat. The left list shows every possible rhythm for that bar length (15 for 4, 7 for 3, 63 for 6); the right side shows the one to play now. New pattern draws another.<br><b>Tap it yourself</b><br>One bar of count-in (as many beats as the bar, at the BPM on the page), then eight bars; the result says which bar went wrong and shows the timing chart.',
                 vanish: '<b>What this is</b><br>Training a steady tempo with no metronome: the click gets quieter and then disappears, and you keep the pulse.<br><b>How to play</b><br>Four count-in clicks (a different sound), then one hit per beat, 24 hits in all (six bars).<br><b>Reading the result</b><br>Two parts: the average offset while the click was there, and the average offset after it vanished. A big gap means the click was carrying you; a small gap means you had the pulse yourself.<br><b>Tip</b><br>Headphones are the most accurate; if clap input is on, speaker sound can be taken as a clap.',
                 echo: '<b>What this is</b><br>Listen to a bar and play it back: training the memory between hearing and playing.<br><b>Flow</b><br>Play (listen first): four count-in clicks, then the pattern, and you can listen as often as you like. Play it back: four count-in clicks, then it is your turn straight away, the pattern is not played again and the cells keep showing it.<br><b>Five levels</b><br>Quarter notes 1–2 bars, eighth notes 1–2 bars, then sixteenths for 1 bar. Passing moves you up; Retry the same one repeats it.'
             }
@@ -1487,7 +1487,7 @@
 
 
     // ---------- 一拍節奏變化（第三張卡） ----------
-    const beat = { sub: 4, bpm: 60, playing: false, patterns: [], preview: null, timers: [] };
+    const beat = { sub: 4, bpm: 80, playing: false, patterns: [], preview: null, timers: [] };
     const BEAT_COUNT = 8;
 
     function beatPool(sub) {
@@ -1629,11 +1629,11 @@
         stopRunAudio();
         runGain = newRunGain();
         const sub = beat.sub, bpm = beat.bpm;
-        const beatDur = 60 / bpm, cellDur = beatDur / sub;
-        // 預備拍：每拍幾格就預備幾下，一下＝一格，速率跟等一下要打的音符一樣（BPM×格數）
-        // （Ray 2027-01-01：預備拍要跟要打的速度一樣；6 格就是 1 拍內 6 下）
+        const beatDur = 60 / bpm, cellDur = beatDur;   // 一格＝一拍（選 N 格就是 N/4 一小節）
+        // 預備拍：一格一下，也就是一拍一下，共 sub 下＝一小節
+        // （Ray 2027-01-01：選 6 格＝6/4，一格一拍，預備 6 下也照頁面上的 BPM）
         const countIn = sub;
-        const leadIn = countIn * cellDur;      // 預備拍總長＝一拍
+        const leadIn = countIn * cellDur;      // 預備拍總長＝一小節
         if (!beat.patterns.length || beat.seqSub !== sub) {
             beat.patterns = [];
             for (let i = 0; i < BEAT_COUNT; i++) beat.patterns.push(beatRandom(beat.patterns[i - 1] || beat.preview));
@@ -1646,7 +1646,7 @@
         if (scored) {
             const mCells = [], mWant = [];
             for (let b = 0; b < BEAT_COUNT; b++) for (let c = 0; c < sub; c++) {
-                mCells.push(t0 + leadIn + b * beatDur + c * cellDur);
+                mCells.push(t0 + leadIn + b * sub * beatDur + c * cellDur);
                 mWant.push((beat.patterns[b] && beat.patterns[b][c]) ? 1 : 0);
             }
             setRunMeta(mCells, mWant, sub, 'cmpBar', null, true);
@@ -1664,9 +1664,9 @@
         for (let i = 0; i < countIn; i++) {
             createClick(audioCtx, 'lowClick', t0 + i * cellDur, (i === 0) ? 0.45 : 0.32, (runGain || audioCtx.destination));
         }
-        // 題目：8 拍，每拍一個新節奏
+        // 題目：8 小節，每小節一個新節奏，一小節 sub 拍
         for (let b = 0; b < BEAT_COUNT; b++) {
-            const bt = t0 + leadIn + b * beatDur;
+            const bt = t0 + leadIn + b * sub * beatDur;
             createClick(audioCtx, 'highClick', bt, (b === 0) ? 0.5 : 0.3, (runGain || audioCtx.destination));
             const pat = beat.patterns[b];
             beat.timers.push(setTimeout(() => { beatDraw(pat, -1); beatListRender(beat.patterns, b); }, Math.max(0, (bt - audioCtx.currentTime) * 1000)));
@@ -1682,7 +1682,7 @@
                 }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
             }
         }
-        const endAt = t0 + leadIn + BEAT_COUNT * beatDur;
+        const endAt = t0 + leadIn + BEAT_COUNT * sub * beatDur;
         if (scored) tap.endAt = endAt;
         beat.timers.push(setTimeout(() => {
             if (scored) tapFinish(); else beatStop();
