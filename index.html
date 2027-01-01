@@ -451,7 +451,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.44 測試版',
+            txtVersion: 'v1.45 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -567,7 +567,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.44 test build',
+            txtVersion: 'v1.45 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -2240,7 +2240,7 @@ class ClapDetector extends AudioWorkletProcessor {
     const rms = Math.sqrt(sum / n);
     const diffRms = Math.sqrt(sumDiff / n);
     this.floor = this.floor * 0.995 + rms * 0.005;
-    if (rms > Math.max(0.012, this.floor * 3) && (currentTime - this.last) > 0.1) {
+    if (rms > Math.max(0.004, this.floor * 2) && (currentTime - this.last) > 0.1) {
       this.last = currentTime;
       const idx = first >= 0 ? first : 0;
       this.port.postMessage({ t: currentTime + idx / sampleRate, rms: rms, hf: diffRms / Math.max(0.001, rms) });
@@ -2270,8 +2270,8 @@ registerProcessor('clap-detector', ClapDetector);
                 const d = ev.data;
                 clap.debug.push({ t: d.t, hf: d.hf, rms: d.rms });
                 if (clap.debug.length > 200) clap.debug.shift();
-                if (d.hf < 0.30) return;                       // the page's own clicks are near-pure tones
-                if (audioCtx.currentTime - clap.last < 0.09) return;
+                if (d.hf < 0.26) return;                       // the page's own clicks are near-pure tones (measured 0.09-0.20)
+                if (audioCtx.currentTime - clap.last < 0.07) return;
                 clap.last = audioCtx.currentTime;
                 tapHit(null, d.t);
             };
@@ -2339,13 +2339,13 @@ registerProcessor('clap-detector', ClapDetector);
         const barW = Math.min(100, Math.round(rms * 400)) + '%';
         document.querySelectorAll('.mic-row .mic-level i').forEach(bar => { bar.style.width = barW; });
         const now = audioCtx.currentTime;
-        if (rms > Math.max(0.02, clap.floor * 4) && now - clap.last > 0.12) {
+        if (rms > Math.max(0.008, clap.floor * 2.5) && now - clap.last > 0.1) {
             an.getByteFrequencyData(freq);
             const binHz = audioCtx.sampleRate / 2 / freq.length;
             const peak = (lo, hi) => { let b = 0; for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) b = Math.max(b, freq[i]); return b; };
             const band = (lo, hi) => { let t = 0, n = 0; for (let i = Math.floor(lo / binHz); i < Math.min(freq.length, Math.ceil(hi / binHz)); i++) { t += freq[i]; n++; } return n ? t / n : 0; };
             const lowMax = peak(300, 1500), high = band(2000, 8000);
-            if (high > 40 && high / Math.max(1, lowMax) > 0.45) {
+            if (high > 40 && high / Math.max(1, lowMax) > 0.32) {
                 clap.last = now;
                 clap.debug.push({ t: now, hf: high / Math.max(1, lowMax), rms });
                 tapHit();
