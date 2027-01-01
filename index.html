@@ -448,7 +448,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.38 測試版',
+            txtVersion: 'v1.39 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -536,6 +536,7 @@
             echoLevelLbl: '關卡（每一關都可以直接選）',
             cmpLegend: '上排是原題，下排是你打的',
             cmpHit: '準', cmpNear: '差一點', cmpEarly: '早', cmpLate: '晚', cmpMiss: '漏打', cmpExtra: '多打', cmpGap: '節拍器消失',
+            tchartNone: '這次沒有打中可以畫的點。',
             tchartLbl: '每一下一個點：中線＝剛好，往上＝早，往下＝晚（左邊是毫秒；已扣掉裝置延遲與整場偏移，跟分數和顏色同一個算法）',
             cmpCycle: '第 {n} 圈',
             cmpBar: '第 {n} 小節',
@@ -560,7 +561,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.38 test build',
+            txtVersion: 'v1.39 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -648,6 +649,7 @@
             echoLevelLbl: 'Level (any level can be picked directly)',
             cmpLegend: 'Top row: the pattern. Bottom row: your taps',
             cmpHit: 'on time', cmpNear: 'close', cmpEarly: 'early', cmpLate: 'late', cmpMiss: 'missed', cmpExtra: 'extra', cmpGap: 'metronome off',
+            tchartNone: 'No matched hits to plot this time.',
             tchartLbl: 'One dot per hit: centre line = on the beat, above = early, below = late (ms on the left; device delay and the run offset are already removed, the same basis as the score and the colours)',
             cmpCycle: 'cycle {n}',
             cmpBar: 'bar {n}',
@@ -1273,7 +1275,8 @@
         const pts = [];
         const off = offset || 0;
         m.cells.forEach((c, i) => { const v = match[i]; if (v) pts.push({ t: c, err: (v.err - off) * 1000, st: st[i] }); });
-        if (pts.length < 2) return '';
+        // 只要這張卡有跑過就畫圖：只有一顆點也照畫，沒有點時畫空圖加一行說明
+
         // the viewBox is as wide as the box it sits in, so one unit is one pixel on any screen
         const VW = Math.max(280, Math.round(cardW || 600)), VH = 200, ML = 44, MR = 10, MT = 18, MB = 14;
         const plotW = VW - ML - MR, plotH = VH - MT - MB;
@@ -1289,6 +1292,7 @@
         const spacing = plotW / Math.max(1, pts.length - 1);
         const dotR = Math.max(3.5, Math.min(7, spacing * 0.3));
         let g = '<span class="tchartWrap"><span class="tchartLbl">' + t.tchartLbl + '</span>';
+        if (!pts.length) g += '<span class="tchartLbl" style="color:#ff8fab">' + t.tchartNone + '</span>';
         g += '<svg class="tchart" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none">';
         if (m.gap) {
             let start = -1;
