@@ -448,7 +448,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.42 測試版',
+            txtVersion: 'v1.43 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -561,7 +561,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.42 test build',
+            txtVersion: 'v1.43 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1847,14 +1847,9 @@
         const spots = [];
         for (let i = 0; i < 16; i += step) spots.push(i);
         const bar = new Array(16).fill(0);
-        // 每一小節的音數從稀疏到密集都有可能：最少約三分之一，最多一拍一下
-        const minHits = Math.max(2, Math.round(spots.length * 0.35));
-        const hits = minHits + Math.floor(Math.random() * (spots.length - minHits + 1));
-        bar[spots[0]] = 1;                       // the bar always starts with a hit
-        const rest = spots.slice(1);
-        for (let i = 1; i < hits && rest.length; i++) {
-            bar[rest.splice(Math.floor(Math.random() * rest.length), 1)[0]] = 1;
-        }
+        // 每一種「哪些拍有音」的組合機率一樣（Ray 2027-01-01）：在 2^n-1 個非空組合裡均勻抽一個
+        const mask = 1 + Math.floor(Math.random() * ((1 << spots.length) - 1));
+        for (let k = 0; k < spots.length; k++) if ((mask >> k) & 1) bar[spots[k]] = 1;
         return bar;
     }
 
@@ -1888,11 +1883,7 @@
     }
 
     function echoBarCount(spots) {
-        const n = spots - 1;
-        const minHits = Math.max(2, Math.round(spots * 0.35));
-        let c = 0;
-        for (let extra = Math.max(0, minHits - 1); extra <= n; extra++) c += echoComb(n, extra);
-        return c;
+        return Math.pow(2, spots) - 1;      // 每一個非空組合
     }
 
     function echoSpaceSize(cfg) {
@@ -1907,16 +1898,11 @@
         if (echo.barCache[step]) return echo.barCache[step];
         const spots = [];
         for (let i = 0; i < 16; i += step) spots.push(i);
-        const n = spots.length - 1;
-        const minHits = Math.max(2, Math.round(spots.length * 0.35));
+        const n = spots.length;
         const out = [];
-        for (let m = 0; m < (1 << n); m++) {
-            let extra = 0;
-            for (let k = 0; k < n; k++) if ((m >> k) & 1) extra++;
-            if (1 + extra < minHits) continue;
+        for (let m = 1; m < (1 << n); m++) {
             const bar = new Array(16).fill(0);
-            bar[spots[0]] = 1;
-            for (let k = 0; k < n; k++) if ((m >> k) & 1) bar[spots[k + 1]] = 1;
+            for (let k = 0; k < n; k++) if ((m >> k) & 1) bar[spots[k]] = 1;
             out.push(bar);
         }
         echo.barCache[step] = out;
