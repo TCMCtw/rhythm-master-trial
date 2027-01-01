@@ -448,7 +448,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.41 測試版',
+            txtVersion: 'v1.42 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -561,7 +561,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.41 test build',
+            txtVersion: 'v1.42 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1900,23 +1900,79 @@
         return Math.pow(echoBarCount(spots), cfg.bars);
     }
 
+    // 小池子（第 1 關只有 7 種、第 2 關 49 種、第 3 關 120 種）用洗牌袋：整池輪完才重來
+    // 大池子（第 4、5 關上萬種）記住最近 40 題不重複
+    function echoBarList(step) {
+        echo.barCache = echo.barCache || {};
+        if (echo.barCache[step]) return echo.barCache[step];
+        const spots = [];
+        for (let i = 0; i < 16; i += step) spots.push(i);
+        const n = spots.length - 1;
+        const minHits = Math.max(2, Math.round(spots.length * 0.35));
+        const out = [];
+        for (let m = 0; m < (1 << n); m++) {
+            let extra = 0;
+            for (let k = 0; k < n; k++) if ((m >> k) & 1) extra++;
+            if (1 + extra < minHits) continue;
+            const bar = new Array(16).fill(0);
+            bar[spots[0]] = 1;
+            for (let k = 0; k < n; k++) if ((m >> k) & 1) bar[spots[k + 1]] = 1;
+            out.push(bar);
+        }
+        echo.barCache[step] = out;
+        return out;
+    }
+
+    function echoPatternAt(cfg, idx) {
+        const list = echoBarList(cfg.step);
+        let pat = [];
+        for (let b = 0; b < cfg.bars; b++) {
+            const i = idx % list.length;
+            idx = Math.floor(idx / list.length);
+            pat = list[i].concat(pat);
+        }
+        return pat;
+    }
+
+    function echoShuffleBag(cfg) {
+        const list = echoBarList(cfg.step);
+        const total = Math.pow(list.length, cfg.bars);
+        echo.bags = echo.bags || {};
+        let bag = echo.bags[echo.level];
+        if (!bag || bag.total !== total || bag.pos >= bag.order.length) {
+            const order = [];
+            for (let i = 0; i < total; i++) order.push(i);
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const t = order[i]; order[i] = order[j]; order[j] = t;
+            }
+            bag = echo.bags[echo.level] = { total: total, order: order, pos: 0 };
+        }
+        return echoPatternAt(cfg, bag.order[bag.pos++]);
+    }
+
     function echoMakePattern() {
         tapFresh('echo');
         const cfg = echoCfg(echo.level);
         const total = echoSpaceSize(cfg);
-        const cap = Math.max(4, Math.min(total, 40));
-        echo.used = echo.used || {};
-        let used = echo.used[echo.level];
-        if (!used) used = echo.used[echo.level] = new Set();
-        if (used.size >= cap) used.clear();
-        let pat = [], key = '', guard = 0;
-        do {
-            pat = [];
-            for (let b = 0; b < cfg.bars; b++) pat = pat.concat(echoRandomBar(cfg.step));
-            key = pat.join('');
-        } while ((used.has(key) || key === echo.lastKey) && guard++ < 80);
-        used.add(key);
-        echo.lastKey = key;
+        let pat;
+        if (total <= 5000) {
+            pat = echoShuffleBag(cfg);
+        } else {
+            const cap = 40;
+            echo.used = echo.used || {};
+            let used = echo.used[echo.level];
+            if (!used) used = echo.used[echo.level] = new Set();
+            if (used.size >= cap) used.clear();
+            let key = '', guard = 0;
+            do {
+                pat = [];
+                for (let b = 0; b < cfg.bars; b++) pat = pat.concat(echoRandomBar(cfg.step));
+                key = pat.join('');
+            } while ((used.has(key) || key === echo.lastKey) && guard++ < 80);
+            used.add(key);
+            echo.lastKey = key;
+        }
         echo.pat = pat;
         echoDraw(-1, true);
         return echo.pat;
