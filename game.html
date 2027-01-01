@@ -57,6 +57,19 @@
     #lbBoard .rk { color: #8fa3c0; width: 34px; }
     #lbBoard .nm { text-align: left; }
     #lbBoard .st { color: #ffd166; }
+    #myStats { width: 100%; max-width: 560px; margin: 14px 0 0 0; }
+    #myBox { display: none; margin-top: 10px; background: rgba(19,27,45,0.85); border: 1px solid #24304a; border-radius: 12px; padding: 10px 12px; text-align: left; }
+    #myCode { font-size: 12.5px; color: #b9c8de; text-align: center; margin: 0 0 8px 0; line-height: 1.6; }
+    #myCode b { font-size: 22px; letter-spacing: 4px; color: #ffd166; display: block; margin: 2px 0 4px 0; }
+    #myList table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    #myList th { color: #8fa3c0; font-weight: normal; font-size: 11px; padding: 3px 4px; border-bottom: 1px solid #24304a; text-align: left; }
+    #myList td { padding: 4px; border-bottom: 1px solid #1a2233; color: #cfe0f5; }
+    #myList .st { color: #ffd166; }
+    #myRestore { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #24304a; }
+    #myRestore p { font-size: 12px; color: #9fb3d1; margin: 0 0 6px 0; }
+    #myRestore input { height: 38px; border-radius: 9px; border: 1px solid #3a4a66; background: #131b2d; color: #fff; font-size: 15px; padding: 0 10px; }
+    #myName { width: 110px; }
+    #myCodeIn { width: 120px; letter-spacing: 2px; }
     #lbNote { font-size: 11.5px; color: #6f7f9c; margin-top: 6px; }
     #finalePanel h1 { font-size: 28px; letter-spacing: 1px; text-shadow: 0 0 26px rgba(255,209,102,0.55); }
     .finaleBig { font-size: 34px; font-weight: 800; color: #ffd166; margin: 6px 0 2px 0; letter-spacing: 2px; }
@@ -107,6 +120,8 @@
         <div class="moreBox" id="moreBox">
             <p>按「先聽示範」會先數 4 拍、播一小節示範，然後停下來等你按「開始打」。按下之後連續跑完 4 輪：第 1 輪直接換你打（示範已經聽過），第 2～4 輪先聽一小節、再換你打一小節，中間不會停。連續打中會累積 Combo。</p>
             <p>打完第 4 輪直接進成績，不會再多播一小節。成績的點點圖：中線＝剛好、往上＝早、往下＝晚（毫秒，已扣掉裝置延遲）。</p>
+            <p>名人榜只留每個人最好的一次成績，排序是星星多的在前，同星星比總分，再同分比次數少的在前。想看自己每一次的成績，在總成績頁按「看我的成績」：同一台裝置直接看得到自己的復原碼和每一次紀錄。換手機或電腦時，才需要「名字＋復原碼」把成績接回來。</p>
+            <p class="en">The leaderboard keeps only each player's best run. On the results screen, "看我的成績" shows your own recovery code and every run on this device; the code is only needed when you switch to another device.</p>
             <p class="en">Every level is one Latin style: listen to a one-bar demo, then play that bar back. Four rounds run without stopping and 70% passes. The timing chart puts the centre line on the beat, above it early, below it late.</p>
         </div>
         <p class="rule">70% 過關（1 顆星）　85%（2 顆）　95%（3 顆）</p>
@@ -120,6 +135,18 @@
         <p id="gDevNote" style="color:#e67e22; font-size:12px;"></p>
         <button class="btn" id="btnStart">▶ 先聽示範（預備 4 拍）</button>
         <div id="lvRow"></div>
+        <div id="myStats">
+            <button class="btn alt lbBtn" id="btnMyStats">看我的成績 / 我的復原碼</button>
+            <div id="myBox">
+                <div id="myCode"></div>
+                <div id="myList"></div>
+                <div id="myRestore">
+                    <p>換手機或電腦時，用名字＋復原碼把自己的成績接回來（同一台裝置不用）。</p>
+                    <div class="lbRow"><input id="myName" maxlength="12" placeholder="名字"><input id="myCodeIn" inputmode="numeric" maxlength="6" placeholder="6 碼復原碼"><button class="btn lbBtn" id="btnRestore">接回</button></div>
+                    <p id="myMsg"></p>
+                </div>
+            </div>
+        </div>
         <button class="btn" id="btnFinaleOpen" style="display:none; margin-top:14px">🏆 總成績 / 名人榜</button>
     </div>
 
@@ -158,7 +185,7 @@
         <button class="btn" id="btnFinaleAgain">再玩一次（從第 1 關）</button>
         <button class="btn alt" id="btnFinaleBack">回到關卡選單</button>
     </div>
-    <div id="foot">v0.25 測試版 · 設計：朱元雷</div>
+    <div id="foot">v0.26 測試版 · 設計：朱元雷</div>
 </div>
 <script>
 (function () {
@@ -633,7 +660,7 @@
     }
     function lbPayload() {
         return { game: LB_GAME, pid: G.pid, name: (G.name || '').slice(0, 12), stars: lbTotalStars(), score: lbScore(), plays: G.plays || 0,
-                 detail: G.stars.join(','), best: G.best.join(','), ver: 'v0.25' };
+                 detail: G.stars.join(','), best: G.best.join(','), ver: 'v0.26' };
     }
     function lbMsg(t, color) {
         var el = document.getElementById('lbMsg');
@@ -687,6 +714,9 @@
                     return;
                 }
                 btn.textContent = '已上榜 ✓';
+                lbHistory('pid=' + encodeURIComponent(G.pid), function (h) {
+                    if (h && h.code) lbMsg('已上榜 ✓ 你的復原碼 ' + h.code + '（可以截圖存著；不存也行，這台裝置隨時看得到）', '#57d9a3');
+                });
                 setTimeout(function () { btn.disabled = false; btn.textContent = '更新我的成績'; lbLoad(); }, 1800);
             })
             .catch(function () {
@@ -719,6 +749,69 @@
         });
         h += '</table><div id="lbNote">排序：星星多者在前，同星星比總分，再同分比次數（少的在前）。</div>';
         board.innerHTML = h;
+    }
+    function lbFmtTime(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+    }
+    function lbHistory(q, cb) {
+        if (!LB_ENDPOINT) { cb(null); return; }
+        var url = LB_ENDPOINT + (LB_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=history&game=' + encodeURIComponent(LB_GAME) + '&' + q + '&t=' + Date.now();
+        var done = false;
+        var finish = function (d) { if (done) return; done = true; cb(d); };
+        setTimeout(function () { finish(null); }, 8000);
+        fetch(url, { cache: 'no-store' })
+            .then(function (r) { return r.json(); })
+            .then(finish)
+            .catch(function () { finish(null); });
+    }
+    function myRender(rows, code) {
+        var box = document.getElementById('myBox');
+        if (!box) return;
+        box.style.display = 'block';
+        var codeEl = document.getElementById('myCode');
+        if (code) {
+            codeEl.innerHTML = '你的復原碼<b>' + lbEsc(code) + '</b>換手機或電腦時才用得到；這台裝置隨時看得到，可以截圖存著，不存也行。';
+        } else {
+            codeEl.innerHTML = '';
+        }
+        var listEl = document.getElementById('myList');
+        if (!rows || !rows.length) {
+            listEl.innerHTML = '<p style="font-size:12.5px;color:#8fa3c0;margin:0">還沒有上榜紀錄。上名人榜之後，每一次的成績都會留在這裡。</p>';
+            return;
+        }
+        var h = '<table><tr><th>時間</th><th>星星</th><th>總分</th><th>次數</th></tr>';
+        rows.slice(0, 12).forEach(function (r) {
+            h += '<tr><td>' + lbFmtTime(r.at) + '</td><td class="st">' + (Number(r.stars) || 0) + '/36</td><td>' + (Number(r.score) || 0) + '</td><td>' + (Number(r.plays) || 0) + '</td></tr>';
+        });
+        h += '</table>';
+        if (rows.length > 12) h += '<p style="font-size:11.5px;color:#8fa3c0;margin:6px 0 0 0">只列出最近 12 次。</p>';
+        listEl.innerHTML = h;
+    }
+    function myOpen() {
+        var box = document.getElementById('myBox');
+        if (box && box.style.display === 'block') { box.style.display = 'none'; return; }
+        var listEl = document.getElementById('myList');
+        if (listEl) listEl.innerHTML = '<p style="font-size:12.5px;color:#8fa3c0;margin:0">讀取中…</p>';
+        lbHistory('pid=' + encodeURIComponent(G.pid), function (d) {
+            if (!d || d.ok === false) { myRender([], ''); return; }
+            myRender(d.rows || [], d.code || '');
+        });
+    }
+    function myRestore() {
+        var n = (document.getElementById('myName').value || '').trim().slice(0, 12);
+        var c = (document.getElementById('myCodeIn').value || '').trim();
+        var msg = document.getElementById('myMsg');
+        if (!n || !/^[0-9]{6}$/.test(c)) { msg.textContent = '名字和 6 碼復原碼都要填'; msg.style.color = '#ff8fab'; return; }
+        msg.textContent = '查詢中…'; msg.style.color = '#9fb3d1';
+        lbHistory('name=' + encodeURIComponent(n) + '&code=' + encodeURIComponent(c), function (d) {
+            if (!d || d.ok === false) { msg.textContent = '名字或復原碼不對，再確認一下'; msg.style.color = '#ff8fab'; return; }
+            msg.textContent = '接回來了 ✓'; msg.style.color = '#57d9a3';
+            myRender(d.rows || [], d.code || c);
+        });
     }
     function lbEsc(t) { return String(t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
@@ -950,6 +1043,9 @@
         pickLevel(1); start();
     });
     document.getElementById('lbSubmit').addEventListener('click', function () { lbSubmit(); });
+    document.getElementById('btnMyStats').addEventListener('click', function () { myOpen(); });
+    document.getElementById('btnRestore').addEventListener('click', function () { myRestore(); });
+    document.getElementById('myCodeIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') myRestore(); });
     document.getElementById('lbSkip').addEventListener('click', function () {
         document.getElementById('lbAsk').style.display = 'none';
         lbLoad();
