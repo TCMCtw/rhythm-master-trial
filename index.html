@@ -6,6 +6,8 @@
     <title>節奏大師 - 旗艦 12 風格版</title>
     <style>
         body { font-family: -apple-system, sans-serif; background: #121212; color: white; text-align: center; padding: 10px; margin: 0; overflow-x: hidden; }
+        /* 手機（含 LINE／Safari 底部工具列）不要把內容壓在螢幕最下緣 */
+        body { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
         .container { background: #1e1e1e; padding: 12px; border-radius: 15px; max-width: 100%; margin: auto; border: 1px solid #444; box-sizing: border-box; }
         .mixer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #2a2a2a; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
         .mixer-channel { display: flex; flex-direction: column; gap: 3px; text-align: left; font-size: 10px; }
@@ -1684,6 +1686,7 @@
     function beatAfterShow(on) {
         const el = document.getElementById('beatAfter');
         if (el) el.style.display = on ? 'grid' : 'none';
+        if (on) actionsIntoView(el);
     }
 
     function beatNextPlay() {
@@ -2038,9 +2041,18 @@
         echoPlayPattern();
     }
 
+    // 結果出來後把「下一題／下一關」帶到畫面中間：手機上它原本貼在螢幕最下緣，
+    // 被 Safari／LINE 的底部工具列蓋住就按不到（Ray 2027-01-01）
+    function actionsIntoView(el) {
+        if (!el || !el.scrollIntoView) return;
+        try { el.scrollIntoView({ block: 'center' }); }
+        catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    }
+
     function echoAfterShow(on) {
         const el = document.getElementById('echoAfter');
         if (el) el.style.display = on ? 'grid' : 'none';
+        if (on) actionsIntoView(el);
     }
 
     function echoLevelFill() {
