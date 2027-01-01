@@ -32,6 +32,9 @@
         .euc-stepper .val { min-width: 54px; text-align: center; font-size: 18px; font-weight: bold; }
         .euc-grp { font-size: 12px; color: #8FA3A0; margin: 2px 0 8px 0; min-height: 16px; }
         .euc-hint { font-size: 11px; color: #8FA3A0; margin: 6px 0 0 0; line-height: 1.6; }
+        .manuals { font-size: 12px; color: #8FA3A0; margin: 10px 0 0 0; text-align: center; }
+        .manuals a { color: #2FBFAA; text-decoration: none; margin: 0 6px; }
+        .manuals a:hover { text-decoration: underline; }
         .play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; }
         .btn-tap { background: #8e44ad; color: #fff; height: 45px; font-size: 13px; margin-top: 8px; }
         .tap-pad { display: block; background: #2b3a4a; color: #9fb3c0; height: 110px; font-size: 18px; margin-top: 8px; border: 2px dashed #46586a; opacity: 0.6; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: opacity 0.15s, background 0.15s, border-color 0.15s; }
@@ -273,10 +276,11 @@
     <button id="tapPadEuc" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultEuc" class="tap-result"></p>
     <p id="eucHint" class="euc-hint">4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。</p>
+    <p class="manuals"><a href="rhythm-master-euc-manual-zh.html" target="_blank" rel="noopener">使用手冊（中文）</a>·<a href="rhythm-master-euc-manual-en.html" target="_blank" rel="noopener">User guide (EN)</a></p>
 </div>
 
 <div class="container" id="beatCard">
-    <h4 id="beatTitle" style="margin: 0 0 10px 0; color: #f1c40f;">一拍節奏變化</h4>
+    <h4 id="beatTitle" style="margin: 0 0 10px 0; color: #f1c40f;">每小節換一個節奏</h4>
     <p class="card-brief" id="beatBrief"></p>
     <button class="more-btn" type="button" id="beatMoreBtn" onclick="toggleMore('beat')"></button>
     <div class="card-more" id="beatMore"></div>
@@ -325,6 +329,7 @@
         <button id="beatNextBtn" class="btn-play" type="button" onclick="beatNextPlay()">下一題</button>
     </div>
     <p id="beatHint" class="euc-hint">每小節換一個節奏，一次 8 小節；4 格＝4/4（15 種）、3 格＝3/4（7 種）、6 格＝6/4（63 種），一格一拍。先按播放聽一次，再按自己打。</p>
+    <p class="manuals"><a href="rhythm-master-beat-manual-zh.html" target="_blank" rel="noopener">使用手冊（中文）</a>·<a href="rhythm-master-beat-manual-en.html" target="_blank" rel="noopener">User guide (EN)</a></p>
 </div>
 
 <div class="container" id="vanishCard">
@@ -355,6 +360,7 @@
     <button id="tapPadVanish" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultVanish" class="tap-result"></p>
     <p id="vanishHint" class="euc-hint">一小節 4 拍。預備 4 拍（聲音不一樣）之後就開始打，每拍一下，一共 24 下；節拍器消失時不要停。</p>
+    <p class="manuals"><a href="rhythm-master-vanish-manual-zh.html" target="_blank" rel="noopener">使用手冊（中文）</a>·<a href="rhythm-master-vanish-manual-en.html" target="_blank" rel="noopener">User guide (EN)</a></p>
 </div>
 
 <div class="container" id="echoCard">
@@ -394,6 +400,7 @@
         <button id="echoRestart" class="btn alt" type="button" style="display:none" onclick="echoRestartFromOne()">再玩一次（從第 1 關）</button>
     </div>
     <p id="echoHint" class="euc-hint">先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。</p>
+    <p class="manuals"><a href="rhythm-master-echo-manual-zh.html" target="_blank" rel="noopener">使用手冊（中文）</a>·<a href="rhythm-master-echo-manual-en.html" target="_blank" rel="noopener">User guide (EN)</a></p>
 </div>
 
 <footer>
@@ -451,7 +458,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.45 測試版',
+            txtVersion: 'v2.1 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -484,7 +491,7 @@
             micOff: '🎤 用拍手代替點擊（麥克風）',
             micDenied: '麥克風沒開起來，請允許麥克風權限。',
             micHint: '拍手會代替點擊；用耳機最準，喇叭放出來的聲音可能被當成拍手。',
-            beatTitle: '一拍節奏變化',
+            beatTitle: '每小節換一個節奏',
             beatSub: '一小節幾拍',
             beatSubOpts: ['4 格 · 4/4', '3 格 · 3/4', '6 格 · 6/4'],
             beatBpm: 'BPM 速度',
@@ -567,7 +574,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.45 test build',
+            txtVersion: 'v2.1 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -600,7 +607,7 @@
             micOff: '🎤 Clap instead of tapping (microphone)',
             micDenied: 'The microphone did not start. Please allow microphone access.',
             micHint: 'Claps replace taps; headphones give the cleanest result, speaker sound may be taken as a clap.',
-            beatTitle: 'One-beat rhythm drills',
+            beatTitle: 'A new rhythm every bar',
             beatSub: 'Beats per bar',
             beatSubOpts: ['4 cells · 4/4', '3 cells · 3/4', '6 cells · 6/4'],
             beatBpm: 'Tempo (BPM)',
@@ -795,6 +802,21 @@
     function resumeAudio() {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
         if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    // 點擊回饋音：極短的高頻「答」聲，當下就響（不排程、不加緩起），
+    // 跟節拍器的 600/1200 Hz 分得開，也不會拖著蓋住下一拍
+    function createTick(ctx, time, vol, target) {
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, time);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.012);
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(2600, time);
+        o.connect(g);
+        g.connect(target || ctx.destination);
+        o.start(time);
+        o.stop(time + 0.015);
     }
 
     function createClick(ctx, type, time, vol, target) {
@@ -1194,7 +1216,9 @@
         if (stamp && stamp - lastTapAt < 0.045) return;
         lastTapAt = stamp;
         tap.taps.push(typeof at === 'number' ? at : audioCtx.currentTime);
-        createClick(audioCtx, 'lowClick', audioCtx.currentTime + 0.005, 0.4, (runGain || audioCtx.destination));
+        // 拍手進來的（ev 是 null）不加電子回饋音：手拍下去本身就聽得到，
+        // 再加一個聲音只會變成兩個聲音（Ray 2027-01-01）。點螢幕的才補一聲。
+        if (ev) createTick(audioCtx, audioCtx.currentTime, 0.3, (runGain || audioCtx.destination));
         const pad = tapPadEl(tap.card);
         pad.classList.add('hit');
         setTimeout(() => pad.classList.remove('hit'), 90);
