@@ -448,7 +448,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.39 測試版',
+            txtVersion: 'v1.40 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -519,7 +519,7 @@
             echoTitle: '聽了打回去',
             echoBpm: 'BPM 速度',
             echoStart: '▶ 開始',
-            echoHint: '先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關都可以直接選。',
+            echoHint: '先按「播放」聽 4 下預備拍＋題目，可以多聽幾次（只有這裡會播題目）。再按「打回去」：4 下預備拍之後直接換你打，不會再播一次題目，格子上的原題會一直顯示著。一共 5 關：四分音符 1 到 2 小節，八分音符 1 到 2 小節，最後十六分音符 1 小節。每一關的題目音數都從稀疏到密集隨機出，第 1 關也會有一拍一下的最基本題；空很多的題目比較難，因為中間沒有依靠。每一關都可以直接選。',
             echoPlayBtn: '▶ 播放（先聽）',
             echoTapBtnLbl: '🎯 打回去（評分）',
             echoRetryBtn: '重打（同一題）',
@@ -561,7 +561,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.39 test build',
+            txtVersion: 'v1.40 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -632,7 +632,7 @@
             echoTitle: 'Listen and tap it back',
             echoBpm: 'Tempo (BPM)',
             echoStart: '▶ Start',
-            echoHint: 'Press Play to hear four count-in beats and the pattern - listen as often as you like (this is the only place the question is played). Then press Tap it back: four count-in beats and it is your turn straight away, with the pattern still shown in the grid. Five levels: quarter notes 1 to 2 bars, eighths 1 to 2 bars, then sixteenths for 1 bar. Any level can be picked directly.',
+            echoHint: 'Press Play to hear four count-in beats and the pattern - listen as often as you like (this is the only place the question is played). Then press Tap it back: four count-in beats and it is your turn straight away, with the pattern still shown in the grid. Five levels: quarter notes 1 to 2 bars, eighths 1 to 2 bars, then sixteenths for 1 bar. Every level draws patterns from sparse to dense: level 1 also gives the basic one-hit-per-beat bar, and the sparse ones are harder because there is nothing to lean on. Any level can be picked directly.',
             echoPlayBtn: '▶ Play (listen)',
             echoTapBtnLbl: '🎯 Tap it back (scored)',
             echoRetryBtn: 'Retry (same)',
@@ -1847,7 +1847,9 @@
         const spots = [];
         for (let i = 0; i < 16; i += step) spots.push(i);
         const bar = new Array(16).fill(0);
-        const hits = Math.max(2, Math.round(spots.length * 0.6));
+        // 每一小節的音數從稀疏到密集都有可能：最少約三分之一，最多一拍一下
+        const minHits = Math.max(2, Math.round(spots.length * 0.35));
+        const hits = minHits + Math.floor(Math.random() * (spots.length - minHits + 1));
         bar[spots[0]] = 1;                       // the bar always starts with a hit
         const rest = spots.slice(1);
         for (let i = 1; i < hits && rest.length; i++) {
