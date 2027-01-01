@@ -231,6 +231,9 @@ function setup() {
   var sh = sheet_();
   var last = sh.getLastRow();
   if (last > 1) { sh.deleteRows(2, last - 1); shared.push('cleared:' + (last - 1)); }
+  var hs = historySheet_();
+  var hlast = hs.getLastRow();
+  if (hlast > 1) { hs.deleteRows(2, hlast - 1); shared.push('cleared-history:' + (hlast - 1)); }
   Logger.log('SHEET_URL=' + url);
   Logger.log('SHARE=' + shared.join(' | '));
   return url;
