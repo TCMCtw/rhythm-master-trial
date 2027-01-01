@@ -448,7 +448,7 @@
             btnExport: '💾 生成示範音 WAV',
             exportHint: '匯出的是上面這組節奏的示範音（照你的重音、音色與音量設定），不是你打的聲音。',
             btnExportMp3: '💾 生成示範音 MP3',
-            txtVersion: 'v1.40 測試版',
+            txtVersion: 'v1.41 測試版',
             mp3Unavailable: 'MP3 編碼器未載入，請重新整理頁面後再試。',
             eucTitle: '歐幾里得節奏',
             eucHits: '打幾下（hits）',
@@ -561,7 +561,7 @@
             btnExport: '💾 Export demo WAV',
             exportHint: 'This exports the demo of the pattern above (with your accent, sound and volume settings), not your own playing.',
             btnExportMp3: '💾 Export demo MP3',
-            txtVersion: 'v1.40 test build',
+            txtVersion: 'v1.41 test build',
             mp3Unavailable: 'MP3 encoder did not load. Refresh the page and try again.',
             eucTitle: 'Euclidean rhythm',
             eucHits: 'Hits',
@@ -1879,15 +1879,44 @@
         if (!showPattern) document.querySelectorAll('#echoGrid .cell').forEach(x => { x.classList.remove('note'); x.innerText = ''; });
     }
 
+    // 每一關記住最近出過的題目：小池子（例如第 1 關只有 7 種）會整池輪完才重來，
+    // 大池子則至少記住最近 40 題不重複（Ray 2027-01-01：玩五次有兩次一樣）
+    function echoComb(n, k) {
+        let r = 1;
+        for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+        return Math.round(r);
+    }
+
+    function echoBarCount(spots) {
+        const n = spots - 1;
+        const minHits = Math.max(2, Math.round(spots * 0.35));
+        let c = 0;
+        for (let extra = Math.max(0, minHits - 1); extra <= n; extra++) c += echoComb(n, extra);
+        return c;
+    }
+
+    function echoSpaceSize(cfg) {
+        const spots = Math.max(1, Math.floor(16 / (cfg.step || 1)));
+        return Math.pow(echoBarCount(spots), cfg.bars);
+    }
+
     function echoMakePattern() {
         tapFresh('echo');
         const cfg = echoCfg(echo.level);
-        const prev = echo.pat.join('');
-        let pat = [], guard = 0;
+        const total = echoSpaceSize(cfg);
+        const cap = Math.max(4, Math.min(total, 40));
+        echo.used = echo.used || {};
+        let used = echo.used[echo.level];
+        if (!used) used = echo.used[echo.level] = new Set();
+        if (used.size >= cap) used.clear();
+        let pat = [], key = '', guard = 0;
         do {
             pat = [];
             for (let b = 0; b < cfg.bars; b++) pat = pat.concat(echoRandomBar(cfg.step));
-        } while (prev && pat.join('') === prev && guard++ < 30);
+            key = pat.join('');
+        } while ((used.has(key) || key === echo.lastKey) && guard++ < 80);
+        used.add(key);
+        echo.lastKey = key;
         echo.pat = pat;
         echoDraw(-1, true);
         return echo.pat;
