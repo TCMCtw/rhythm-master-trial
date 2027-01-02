@@ -101,6 +101,9 @@
         .setbar .setbtn { width: auto; height: 28px; min-width: 0; padding: 0 10px; font-size: 12px; border-radius: 8px;
             background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
         .setbar .setbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
+        /* 每張卡可以用網址直接跳過去（#eucCard 等）；留出上方設定列的高度，標題不會被蓋住 */
+        #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 100px; }
+        @media (min-width: 700px) { #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 60px; } }
         #tolVal { color: #ffd166; font-weight: bold; min-width: 52px; text-align: center; }
     </style>
     <style id="layoutV124">
