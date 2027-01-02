@@ -279,7 +279,7 @@
     </div>
     <div class="euc-row">
         <label id="eucBpmLbl">BPM 速度</label>
-        <div class="euc-stepper"><button id="eucBMinus" type="button">−</button><span class="val" id="eucBVal">100</span><button id="eucBPlus" type="button">+</button></div>
+        <div class="euc-stepper"><button id="eucBMinus" type="button">−</button><span class="val" id="eucBVal">80</span><button id="eucBPlus" type="button">+</button></div>
     </div>
 
 
@@ -297,7 +297,7 @@
     </div>
     <button id="tapPadEuc" class="tap-pad" type="button" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultEuc" class="tap-result"></p>
-    <p id="eucHint" class="euc-hint">4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。</p>
+    <p id="eucHint" class="euc-hint">4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。按「自己打（評分）」會先預備 4 拍，接著由你打 4 圈。</p>
     <p class="manuals"><a href="rhythm-master-euc-manual-zh.html" target="_blank" rel="noopener">使用手冊（中文）</a>·<a href="rhythm-master-euc-manual-en.html" target="_blank" rel="noopener">User guide (EN)</a></p>
 </div>
 
@@ -489,7 +489,7 @@
             eucPreset: '常用例子',
             eucPresetPlaceholder: '-- 選擇例子 --',
             eucGroup: '分組',
-            eucHint: '4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。',
+            eucHint: '4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。按「自己打（評分）」會先預備 4 拍，接著由你打 4 圈。',
             tapBtn: '🎯 自己打（評分）',
             tapStop: '■ 停止評分',
             tapRetry: '重打（同一題）',
@@ -497,7 +497,7 @@
             tapPadSub: '電腦可按空白鍵',
             tapPadFine: '按空白鍵打',
             tapPadFineSub: '也可以點這裡',
-            tapReady: '預備 4 拍，然後跟著節拍打',
+            tapReady: '預備 4 拍（4 下），接著由你打 4 圈',
             beatReady: '預備 {n} 拍，然後跟著節拍打',
             tapAccuracy: '準確度',
             tapAvg: '平均誤差',
@@ -605,7 +605,7 @@
             eucPreset: 'Common examples',
             eucPresetPlaceholder: '-- Select an example --',
             eucGroup: 'grouping',
-            eucHint: '4 steps = 1 beat; hits use the accent sound above; each cycle starts on the first cell.',
+            eucHint: '4 steps = 1 beat; hits use the accent sound above; each cycle starts on the first cell. Tap it yourself gives four beats of count-in, then four rounds are yours.',
             tapBtn: '🎯 Tap it yourself',
             tapStop: '■ Stop scoring',
             tapRetry: 'Retry (same)',
@@ -613,7 +613,7 @@
             tapPadSub: 'on a computer, press the space bar',
             tapPadFine: 'Press the space bar',
             tapPadFineSub: 'or tap here',
-            tapReady: 'Four beats to get ready, then tap with the beat',
+            tapReady: 'Four beats of count-in, then four rounds are yours',
             beatReady: '{n} beats to get ready, then play along',
             tapAccuracy: 'Accuracy',
             tapAvg: 'average error',
@@ -951,7 +951,7 @@
 
 
     // ---------- 歐幾里得節奏（第二張卡） ----------
-    const euc = { k: 3, n: 8, bpm: 100, playing: false, step: 0, nextTime: 0, timer: null };
+    const euc = { k: 3, n: 8, bpm: 80, playing: false, step: 0, nextTime: 0, timer: null };
     const EUC_NAMES = {
         '3,8':  { zh: 'tresillo（拉丁）', en: 'tresillo (Latin)' },
         '4,9':  { zh: 'aksak（土耳其）', en: 'aksak (Turkish)' },
@@ -1276,7 +1276,7 @@
             open: '更多說明 ▾', close: '收起說明 ▴',
             brief: {
                 main: '一小節切成 16 格，綠格是重音。按播放聽，或按「自己打」跟著打；12 種風格可以直接選。',
-                euc: '打點數和分格數丟給歐幾里得演算法，排出平均分散的節奏；常用例子可以直接套。',
+                euc: '打點數和分格數丟給歐幾里得演算法，排出平均分散的節奏；常用例子可以直接套。按「自己打」會先預備 4 拍，接著由你打 4 圈。',
                 beat: '每小節換一個節奏，連續 8 小節；先按播放聽一次，再按自己打。',
                 vanish: '節拍器響幾下之後直接消失（不是漸弱），中間自己維持速度，結尾節拍器會再出現讓你對拍。',
                 echo: '先聽一小節，再把它打回去；一共 5 關，音符從四分到十六分。'
@@ -1293,7 +1293,7 @@
             open: 'More ▾', close: 'Less ▴',
             brief: {
                 main: '16 cells to a bar, green cells are the accents. Press play to listen, or press Tap it yourself and play along; the 12 styles can be picked directly.',
-                euc: 'Give the hit count and the step count to the Euclidean algorithm and it spreads the hits evenly; the common examples can be applied in one click.',
+                euc: 'Give the hit count and the step count to the Euclidean algorithm and it spreads the hits evenly; the common examples can be applied in one click. Tap it yourself gives four beats of count-in, then four rounds are yours.',
                 beat: 'One new rhythm per bar, eight bars in a row. Listen once with play, then tap it yourself.',
                 vanish: 'The click stops dead after a set number of beats (no fade); hold the tempo yourself, and the click comes back at the end so you can check.',
                 echo: 'Listen to one bar, then play it back. Five levels, from quarter notes to sixteenths.'
