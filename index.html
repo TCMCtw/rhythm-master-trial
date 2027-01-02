@@ -77,6 +77,9 @@
         .cmp-row i.o-off.o-gap { background: linear-gradient(90deg, #2b2b2b 0 50%, #00d6c8 50% 100%); }
         .cmp-row i.p-miss { background: #3a1f1f; border: 1px solid #c0392b; }
         .cmp-row i.p-extra { background: #e67e22; }
+        /* 多打、但沒落在任何一格附近：格子右上角一個橘色角標（Ray 2027-01-02） */
+        .cmp-row i.has-extra { position: relative; }
+        .cmp-row i.has-extra::after { content: ''; position: absolute; right: 0; top: 0; border-style: solid; border-width: 0 7px 7px 0; border-color: transparent #e67e22 transparent transparent; }
         .cmp-row i.p-off { background: #1c1c1c; }
         #beatGrid { margin: 10px 0 4px 0; }
         #appTitle, #eucTitle, #beatTitle, #vanishTitle, #echoTitle { font-size: 27px !important; line-height: 1.25; }
@@ -1337,12 +1340,14 @@
     }
 
     // one dot per hit: above the centre line = early, below = late, in milliseconds
-    function timingChartHTML(match, st, cardW, offset) {
+    function timingChartHTML(match, st, cardW, offset, orphans) {
         const m = runMeta, t = STRINGS[lang];
         if (!m || !m.chart || m.cells.length < 3) return '';
         const pts = [];
         const off = offset || 0;
         m.cells.forEach((c, i) => { const v = match[i]; if (v) pts.push({ t: c, err: (v.err - off) * 1000, st: st[i] }); });
+        // 沒有落在任何一格附近的多打，也畫成橘點（x 用實際時間，夾在圖內）
+        (orphans || []).forEach(o => { pts.push({ t: o.t, err: (o.err - off) * 1000, st: 'extra', clamp: true }); });
         // 只要這張卡有跑過就畫圖：只有一顆點也照畫，沒有點時畫空圖加一行說明
 
         // the viewBox is as wide as the box it sits in, so one unit is one pixel on any screen
@@ -1355,7 +1360,8 @@
         const yOf = ms => midY + (ms / range) * (plotH / 2);
         const t0 = m.cells[0], t1 = m.cells[m.cells.length - 1];
         const span = (t1 - t0) || 1;
-        const xOf = tm => ML + ((tm - t0) / span) * plotW;
+        const xOfRaw = tm => ML + ((tm - t0) / span) * plotW;
+        const xOf = tm => Math.max(ML, Math.min(VW - MR, xOfRaw(tm)));
         const COL = { hit: '#2ecc71', near: '#a3e635', early: '#4aa3ff', late: '#b06cf0', miss: '#c0392b', extra: '#e67e22', off: '#33405c' };
         const spacing = plotW / Math.max(1, pts.length - 1);
         const dotR = Math.max(3.5, Math.min(7, spacing * 0.3));
@@ -1407,6 +1413,8 @@
         if (!runMeta || !runMeta.cells.length || !r) return '';
         const t = STRINGS[lang], m = runMeta;
         const match = r.match, st = r.st;
+        const orc = {};
+        (r.orphans || []).forEach(o => { orc[o.cell] = (orc[o.cell] || 0) + 1; });
         const perRow = Math.max(4, Math.floor(((cardW || 600) - 10) / 20));
         let gs = Math.max(1, m.groupSize || m.cells.length);
         if (gs > perRow) gs = Math.max(4, Math.floor(perRow / 4) * 4);   // keep pairs inside one line
@@ -1421,10 +1429,10 @@
             html += '<span class="cmp-pair">';
             const gapAt = i => !!(m.gap && m.gap[i]);
             html += '<span class="cmp-row">' + m.want.slice(a, b).map((w, k) => '<i class="o-' + (w ? 'on' : 'off') + (gapAt(a + k) ? ' o-gap' : '') + '"></i>').join('') + '</span>';
-            html += '<span class="cmp-row">' + st.slice(a, b).map(v => '<i class="p-' + v + '"></i>').join('') + '</span>';
+            html += '<span class="cmp-row">' + st.slice(a, b).map((v, k) => '<i class="p-' + v + (orc[a + k] ? ' has-extra' : '') + '"></i>').join('') + '</span>';
             html += '</span></span>';
         }
-        if (m.chart) html += timingChartHTML(match, st, cardW, r.offset);
+        if (m.chart) html += timingChartHTML(match, st, cardW, r.offset, r.orphans);
         return html + '</span>';
     }
 
@@ -1501,14 +1509,28 @@
             off++;
             return (v.err - offset) < 0 ? 'early' : 'late';
         });
+        // 多打又沒落在任何一格附近（例如同一格連打兩下，第二下搶不到格子）的敲擊，
+        // 以前只算進「多打幾下」，格子和點點圖上都看不到（Ray 2027-01-02 LINE 回報）。
+        // 現在每一顆都記到最近的一格：格子右上角畫橘色角標、點點圖上畫一顆橘點。
+        const orphans = [];
+        taps.forEach((u, j) => {
+            if (used[j]) return;
+            let bi = -1, bd = Infinity;
+            m.cells.forEach((c, i) => {
+                if (c > limit) return;
+                const d = Math.abs(u - (c + lat));
+                if (d < bd) { bd = d; bi = i; }
+            });
+            if (bi >= 0) orphans.push({ j: j, t: u, cell: bi, err: u - (m.cells[bi] + lat) });
+        });
         // a tap on a rest counts as an extra, and so does a tap that landed near nothing at all
-        const extra = st.filter(v => v === 'extra').length + taps.filter((_, j) => !used[j]).length;
+        const extra = st.filter(v => v === 'extra').length + orphans.length;
         const total = expected + extra;          // a tap too many costs exactly what a missed one costs
         const acc = total ? Math.round(100 * (good + fair * 0.6 + off * 0.25) / total) : 0;
         const hits = perHit.filter(x => x !== null);
         const avg = hits.length ? Math.round(1000 * hits.reduce((a, b) => a + b, 0) / hits.length) : 0;
         const signedByIndex = match.map(v => (v ? v.err : null));
-        return { good, fair, off, miss, extra, acc, avg, total, expected, perHit, signedByIndex, offset, match, st };
+        return { good, fair, off, miss, extra, acc, avg, total, expected, perHit, signedByIndex, offset, match, st, orphans };
     }
 
     function tapFinish() {
