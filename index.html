@@ -246,6 +246,7 @@
     <p id="exportHint" class="export-hint"></p>
     <button id="tapPadMain" class="tap-pad" onpointerdown="tapHit(event)">跟著打（點這裡）</button>
     <p id="tapResultMain" class="tap-result"></p>
+    <p id="mainHint" class="euc-hint"></p>
 
 </div>
 
@@ -353,7 +354,7 @@
     <div id="beatAfter" class="play-row" style="display: none; grid-template-columns: 1fr;">
         <button id="beatNextBtn" class="btn-play" type="button" onclick="beatNextPlay()">下一題</button>
     </div>
-    <p id="beatHint" class="euc-hint">每小節換一個節奏，一次 8 小節；4 格＝4/4（15 種）、3 格＝3/4（7 種）、6 格＝6/4（63 種），一格一拍。先按播放聽一次，再按自己打。</p>
+    <p id="beatHint" class="euc-hint">每小節換一個節奏，一次 8 小節；4 格＝4/4（15 種）、3 格＝3/4（7 種）、6 格＝6/4（63 種），一格一拍。先按播放聽一次，再按自己打。按「自己打（評分）」會先預備一小節（幾拍就幾下），接著由你打 8 小節。</p>
     <p class="manuals"><a href="rhythm-master-beat-manual-zh.html" target="_blank" rel="noopener">使用手冊（中文）</a>·<a href="rhythm-master-beat-manual-en.html" target="_blank" rel="noopener">User guide (EN)</a></p>
 </div>
 
@@ -492,6 +493,7 @@
             eucPreset: '常用例子',
             eucPresetPlaceholder: '-- 選擇例子 --',
             eucGroup: '分組',
+            mainHint: '按「自己打（評分）」會先預備 4 拍，接著由你打 4 圈；電腦按空白鍵，手機點上面的敲擊區。',
             eucHint: '4 格 = 1 拍；打擊聲用上面的重音音色，每圈從第一格開始。按「自己打（評分）」會先預備 4 拍，接著由你打 4 圈。',
             tapBtn: '🎯 自己打（評分）',
             tapStop: '■ 停止評分',
@@ -526,7 +528,7 @@
             beatTapBtn: '🎯 自己打',
             beatNew: '換題',
 
-            beatHint: '每小節換一個節奏，一次 8 小節；4 格＝4/4（15 種）、3 格＝3/4（7 種）、6 格＝6/4（63 種），一格一拍。先按播放聽一次，再按自己打。',
+            beatHint: '每小節換一個節奏，一次 8 小節；4 格＝4/4（15 種）、3 格＝3/4（7 種）、6 格＝6/4（63 種），一格一拍。先按播放聽一次，再按自己打。按「自己打（評分）」會先預備一小節（幾拍就幾下），接著由你打 8 小節。',
             vanishTitle: '消失的節拍器',
             vanishBpm: 'BPM 速度',
             vanishGapLbl: '節拍器響幾下後消失',
@@ -608,6 +610,7 @@
             eucPreset: 'Common examples',
             eucPresetPlaceholder: '-- Select an example --',
             eucGroup: 'grouping',
+            mainHint: 'Tap it yourself gives four beats of count-in, then four rounds are yours. Space bar on a computer, the pad above on a phone.',
             eucHint: '4 steps = 1 beat; hits use the accent sound above; each cycle starts on the first cell. Tap it yourself gives four beats of count-in, then four rounds are yours.',
             tapBtn: '🎯 Tap it yourself',
             tapStop: '■ Stop scoring',
@@ -642,7 +645,7 @@
             beatTapBtn: '🎯 Tap it',
             beatNew: 'New set',
 
-            beatHint: 'One new rhythm per bar, eight bars at a time; 4 cells = 4/4 (15 patterns), 3 cells = 3/4 (7), 6 cells = 6/4 (63), one cell per beat. Press play to hear it once, then tap it yourself.',
+            beatHint: 'One new rhythm per bar, eight bars at a time; 4 cells = 4/4 (15 patterns), 3 cells = 3/4 (7), 6 cells = 6/4 (63), one cell per beat. Press play to hear it once, then tap it yourself. Tap it yourself gives one bar of count-in, then eight bars are yours.',
             vanishTitle: 'Vanishing metronome',
             vanishBpm: 'Tempo (BPM)',
             vanishGapLbl: 'Clicks before it stops',
@@ -734,6 +737,7 @@
         document.getElementById('btnExport').innerText = t.btnExport;
         document.getElementById('btnExportMp3').innerText = t.btnExportMp3;
         document.getElementById('exportHint').innerText = t.exportHint;
+        document.getElementById('mainHint').innerText = t.mainHint;
         document.getElementById('txtVersion').innerText = t.txtVersion;
         document.getElementById('txtMade').innerText = t.txtMade;
         document.getElementById('txtLicense').innerHTML = t.txtLicense;
@@ -1278,9 +1282,9 @@
         zh: {
             open: '更多說明 ▾', close: '收起說明 ▴',
             brief: {
-                main: '一小節切成 16 格，綠格是重音。按播放聽，或按「自己打」跟著打；12 種風格可以直接選。',
+                main: '一小節切成 16 格，綠格是重音。按播放聽，或按「自己打」跟著打；12 種風格可以直接選。按「自己打」會先預備 4 拍，接著由你打 4 圈。',
                 euc: '打點數和分格數丟給歐幾里得演算法，排出平均分散的節奏；常用例子可以直接套。按「自己打」會先預備 4 拍，接著由你打 4 圈。',
-                beat: '每小節換一個節奏，連續 8 小節；先按播放聽一次，再按自己打。',
+                beat: '每小節換一個節奏，連續 8 小節；先按播放聽一次，再按自己打。按「自己打」會先預備一小節（幾拍就幾下），接著由你打 8 小節。',
                 vanish: '節拍器響幾下之後直接消失（不是漸弱），中間自己維持速度，結尾節拍器會再出現讓你對拍。',
                 echo: '先聽一小節，再把它打回去；一共 5 關，音符從四分到十六分。'
             },
@@ -1295,9 +1299,9 @@
         en: {
             open: 'More ▾', close: 'Less ▴',
             brief: {
-                main: '16 cells to a bar, green cells are the accents. Press play to listen, or press Tap it yourself and play along; the 12 styles can be picked directly.',
+                main: '16 cells to a bar, green cells are the accents. Press play to listen, or press Tap it yourself and play along; the 12 styles can be picked directly. Tap it yourself gives four beats of count-in, then four rounds are yours.',
                 euc: 'Give the hit count and the step count to the Euclidean algorithm and it spreads the hits evenly; the common examples can be applied in one click. Tap it yourself gives four beats of count-in, then four rounds are yours.',
-                beat: 'One new rhythm per bar, eight bars in a row. Listen once with play, then tap it yourself.',
+                beat: 'One new rhythm per bar, eight bars in a row. Listen once with play, then tap it yourself. Tap it yourself gives one bar of count-in (one click per beat), then eight bars are yours.',
                 vanish: 'The click stops dead after a set number of beats (no fade); hold the tempo yourself, and the click comes back at the end so you can check.',
                 echo: 'Listen to one bar, then play it back. Five levels, from quarter notes to sixteenths.'
             },
