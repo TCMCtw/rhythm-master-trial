@@ -102,6 +102,21 @@
             background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
         .setbar .setbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
         /* 每張卡可以用網址直接跳過去（#eucCard 等）；留出上方設定列的高度，標題不會被蓋住 */
+        /* 每張卡用自己的主色：頂端一條色帶＋標題同色，卡片之間留白，一眼看出分界（Ray 2027-01-02） */
+        #mainCard { --acc: #f1c40f; }
+        #eucCard { --acc: #2fbfaa; }
+        #beatCard { --acc: #8e9bff; }
+        #vanishCard { --acc: #ff8f6b; }
+        #echoCard { --acc: #4fb0ff; }
+        #mainCard, #eucCard, #beatCard, #vanishCard, #echoCard {
+            border-top: 4px solid var(--acc);
+            margin-top: 16px;
+            box-shadow: 0 -1px 0 0 var(--acc) inset;
+        }
+        #mainCard > h4, #eucCard > h4, #beatCard > h4, #vanishCard > h4, #echoCard > h4 {
+            color: var(--acc) !important;
+            letter-spacing: 0.02em;
+        }
         #mainCard, #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 100px; }
         @media (min-width: 700px) { #mainCard, #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 60px; } }
         #tolVal { color: #ffd166; font-weight: bold; min-width: 52px; text-align: center; }
