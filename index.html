@@ -252,20 +252,7 @@
     <button class="more-btn" type="button" id="eucMoreBtn" onclick="toggleMore('euc')"></button>
     <div class="card-more" id="eucMore"></div>
 
-    <div class="euc-row">
-        <label id="eucHitsLbl">打幾下（hits）</label>
-        <div class="euc-stepper"><button id="eucKMinus" type="button">−</button><span class="val" id="eucKVal">3</span><button id="eucKPlus" type="button">+</button></div>
-    </div>
-    <div class="euc-row">
-        <label id="eucStepsLbl">分幾格（steps）</label>
-        <div class="euc-stepper"><button id="eucNMinus" type="button">−</button><span class="val" id="eucNVal">8</span><button id="eucNPlus" type="button">+</button></div>
-    </div>
-    <div class="euc-row">
-        <label id="eucBpmLbl">BPM 速度</label>
-        <div class="euc-stepper"><button id="eucBMinus" type="button">−</button><span class="val" id="eucBVal">100</span><button id="eucBPlus" type="button">+</button></div>
-    </div>
-
-    <div class="controls" style="margin-top: 8px;">
+    <div class="controls" style="margin: 10px 0 12px 0;">
         <div style="grid-column: 1 / -1;">
             <label id="eucPresetLbl">常用例子</label>
             <select id="eucPreset" onchange="eucApplyPreset()">
@@ -281,6 +268,20 @@
             </select>
         </div>
     </div>
+
+    <div class="euc-row">
+        <label id="eucHitsLbl">打幾下（hits）</label>
+        <div class="euc-stepper"><button id="eucKMinus" type="button">−</button><span class="val" id="eucKVal">3</span><button id="eucKPlus" type="button">+</button></div>
+    </div>
+    <div class="euc-row">
+        <label id="eucStepsLbl">分幾格（steps）</label>
+        <div class="euc-stepper"><button id="eucNMinus" type="button">−</button><span class="val" id="eucNVal">8</span><button id="eucNPlus" type="button">+</button></div>
+    </div>
+    <div class="euc-row">
+        <label id="eucBpmLbl">BPM 速度</label>
+        <div class="euc-stepper"><button id="eucBMinus" type="button">−</button><span class="val" id="eucBVal">100</span><button id="eucBPlus" type="button">+</button></div>
+    </div>
+
 
     <div id="eucGrid" class="grid"></div>
     <p id="eucGrp" class="euc-grp"></p>
