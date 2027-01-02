@@ -102,8 +102,8 @@
             background: #1b2336; color: #cfe0f5; border: 1px solid #2c3a58; margin: 0; }
         .setbar .setbtn.on { background: #2ecc71; color: #06231a; border-color: #2ecc71; font-weight: bold; }
         /* 每張卡可以用網址直接跳過去（#eucCard 等）；留出上方設定列的高度，標題不會被蓋住 */
-        #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 100px; }
-        @media (min-width: 700px) { #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 60px; } }
+        #mainCard, #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 100px; }
+        @media (min-width: 700px) { #mainCard, #eucCard, #beatCard, #vanishCard, #echoCard { scroll-margin-top: 60px; } }
         #tolVal { color: #ffd166; font-weight: bold; min-width: 52px; text-align: center; }
     </style>
     <style id="layoutV124">
@@ -162,8 +162,8 @@
     <span id="devNote" style="color:#e67e22;"></span>
 </div>
 
-<div class="container">
-    <h4 id="appTitle" style="margin: 0 0 10px 0; color: #f1c40f;">節奏大師 12風格旗艦版</h4>
+<div class="container" id="mainCard">
+    <h4 id="appTitle" style="margin: 0 0 10px 0; color: #f1c40f;">16beat 練習</h4>
     <p class="card-brief" id="mainBrief"></p>
     <button class="more-btn" type="button" id="mainMoreBtn" onclick="toggleMore('main')"></button>
     <div class="card-more" id="mainMore"></div>
@@ -448,7 +448,7 @@
     const STRINGS = {
         zh: {
             docTitle: '節奏大師 - 旗艦 12 風格版',
-            appTitle: '節奏大師 12風格旗艦版',
+            appTitle: '16beat 練習',
             lblStrong: '🟩 重音音色', lblWeak: '⬛ 輕音音色',
             strongOpts: ['鼓邊 (Rim)', '高音節拍'],
             weakOpts: ['腳踏鈸 (Hat)', '低音節拍', '靜音'],
@@ -564,7 +564,7 @@
         },
         en: {
             docTitle: 'Rhythm Master - 12-Style Edition',
-            appTitle: 'Rhythm Master · 12-Style Edition',
+            appTitle: '16-beat practice',
             lblStrong: '🟩 Accent sound', lblWeak: '⬛ Weak-beat sound',
             strongOpts: ['Rimshot (Rim)', 'High click'],
             weakOpts: ['Hi-hat (Hat)', 'Low click', 'Silent'],
